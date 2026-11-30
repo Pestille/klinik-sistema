@@ -22,6 +22,8 @@ Se houver diferença entre este resumo e a central, vale a central. Resumo de 30
 - Imagens realistas; imagem gerada leva o selo "imagem ilustrativa".
 - Voz: mensagens automáticas podem ser assinadas pela Dra. Maisa; respostas de IA falam como "equipe da Dra. Maisa" e nunca dizem ser a Dra. Maisa nem uma pessoa. O WhatsApp da recepção mantém a identidade da Klinik.
 
+- **Devedores** (valor vencido): por enquanto **nenhuma comunicação ativa** (campanha, convite, lista, ligação, anúncio). Se o paciente escrever, atender e passar para a recepção. Inativos que não moram mais em Campo Grande também ficam fora de listas e campanhas.
+
 ## Privacidade e segurança
 - Relatórios e listas: só primeiro nome ou final do telefone. Nunca CPF, dado de saúde ou nome completo.
 - Nunca pedir senha ou chave no chat; credenciais ficam fora dos repositórios.
