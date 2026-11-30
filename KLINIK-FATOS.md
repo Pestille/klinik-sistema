@@ -24,6 +24,7 @@ Se houver diferença entre este resumo e a central, vale a central. Resumo de 30
 - Voz: mensagens automáticas podem ser assinadas pela Dra. Maisa; respostas de IA falam como "equipe da Dra. Maisa" e nunca dizem ser a Dra. Maisa nem uma pessoa. O WhatsApp da recepção mantém a identidade da Klinik.
 
 - **Devedores** (parcela vencida há mais de 7 dias no Clinicorp, marcação automática): **sem follow-up automático** (campanha, convite, retomada automática de orçamento, público de anúncio). **Continuam nas listas da Geovana**, com o aviso "parcela em atraso" (a Geovana pode ligar). As retomadas automáticas ficam em pausa e, quando o paciente regulariza, voltam de onde pararam 2 dias depois.
+- **Atestado:** a clínica emite, dependendo do procedimento e do tempo de recuperação; a dentista decide no dia (não prometer antes nem dizer quantos dias). **Declaração de comparecimento:** emitida para qualquer atendimento, pedir na recepção.
 - **Confirmação de consulta:** lembrete (7, 5 e 3 dias antes) **não** é confirmação. Só a resposta à mensagem de confirmação (véspera ou dia) muda o status no Clinicorp para "Confirmado". A Isis nunca diz "sua consulta está confirmada". **Confirmações e lembretes de consultas marcadas continuam.** Se o paciente escrever, atender e passar para a recepção. Inativos que não moram mais em Campo Grande também ficam fora de listas e campanhas.
 
 ## Privacidade e segurança
