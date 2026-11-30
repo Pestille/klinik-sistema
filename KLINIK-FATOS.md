@@ -11,6 +11,7 @@ Se houver diferença entre este resumo e a central, vale a central. Resumo de 30
 - Klinik Odontologia · Rua Padre João Crippa, 2012, Centro, Campo Grande/MS · CEP 79002-390 · estacionamento próprio.
 - Horário: segunda a sexta, das 8h às 18h. Não atende sábado, domingo nem feriado nacional, estadual (MS) ou municipal (Campo Grande).
 - **Recesso de fim de ano: de 21/12/2026 a 03/01/2027** (clínica fechada; volta em 04/01/2027).
+- Faturamento de GTOs (SulAmérica) **não roda no recesso**: a rotina pula de 21/12/2026 a 03/01/2027 e as guias que chegarem nesse período são faturadas a partir de 04/01/2027 (decisão de 30/11/2026).
 - WhatsApp da recepção: (67) 99991-5131 (identidade da Klinik). WhatsApp de orçamentos: (67) 9236-3521 (voz da Dra. Maisa).
 - Atende a partir de 12 anos.
 - Responsável técnica: "Responsável técnica: Maisa Keffler Candia · CRO/MS 6946 · EPAO-1222". Sempre "Maisa", sem acento.
