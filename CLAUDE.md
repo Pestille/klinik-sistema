@@ -1,5 +1,10 @@
 # Klinik Sistema — Guia de Design Frontend
 
+
+## Antes de qualquer tarefa: fatos validados da Klinik
+
+Leia o arquivo [KLINIK-FATOS.md](KLINIK-FATOS.md) (horário, **recesso de 21/12/2026 a 03/01/2027**, valores, regras de comunicação e privacidade). Ele resume as decisões já tomadas pelo Rafael em outras conversas; não pergunte de novo o que já está lá. Se tiver acesso ao Google Drive, a fonte da verdade é a central dos agentes (pasta "central dos agentes", arquivo `central-AAAA-MM-DD.md` mais recente, ignorando os "substituido-…"); em caso de diferença, vale a central.
+
 ## Stack
 HTML estático + CSS inline + Vercel Serverless Node.js + Turso DB (libSQL).
 Sem bundler, sem framework JS.

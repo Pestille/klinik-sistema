@@ -1,0 +1,32 @@
+# Fatos validados da Klinik Odontologia
+
+Resumo das decisões já tomadas pelo Rafael, para qualquer agente ou sessão que trabalhe para a Klinik.
+**Antes de responder ou agir, use isto. Não pergunte de novo o que já está aqui.**
+
+**Fonte da verdade:** a central dos agentes, no Google Drive do Rafael, pasta "central dos agentes",
+arquivo `central-AAAA-MM-DD.md` mais recente (ignore os que começam com "substituido").
+Se houver diferença entre este resumo e a central, vale a central. Resumo de 30/11/2026. Este repositório é público: valores, metas e regras comerciais ficam só na central.
+
+## Clínica
+- Klinik Odontologia · Rua Padre João Crippa, 2012, Centro, Campo Grande/MS · CEP 79002-390 · estacionamento próprio.
+- Horário: segunda a sexta, das 8h às 18h. Não atende sábado, domingo nem feriado nacional, estadual (MS) ou municipal (Campo Grande).
+- **Recesso de fim de ano: de 21/12/2026 a 03/01/2027** (clínica fechada; volta em 04/01/2027).
+- WhatsApp da recepção: (67) 99991-5131 (identidade da Klinik). WhatsApp de orçamentos: (67) 9236-3521 (voz da Dra. Maisa).
+- Atende a partir de 12 anos.
+- Responsável técnica: "Responsável técnica: Maisa Keffler Candia · CRO/MS 6946 · EPAO-1222". Sempre "Maisa", sem acento.
+- Equipe que pode aparecer: Dra. Maisa, Dra. Adrieli, Dra. Fernanda, Dra. Lívia (ortodontia). Coordenação de tratamento: Geovana (recepção).
+
+## Comunicação (Código de Ética Odontológica)
+- Nunca: promessa de resultado ("sem dor", "indolor", "definitivo", "garantido", "perfeito"), superlativo, antes e depois, paciente identificado sem autorização escrita, diagnóstico individual.
+- Peça clínica pública: sem preço, desconto, parcelamento ou "grátis". O Klinik Club pode citar mensalidade e benefícios (seção 3 da central).
+- Imagens realistas; imagem gerada leva o selo "imagem ilustrativa".
+- Voz: mensagens automáticas podem ser assinadas pela Dra. Maisa; respostas de IA falam como "equipe da Dra. Maisa" e nunca dizem ser a Dra. Maisa nem uma pessoa. O WhatsApp da recepção mantém a identidade da Klinik.
+
+## Privacidade e segurança
+- Relatórios e listas: só primeiro nome ou final do telefone. Nunca CPF, dado de saúde ou nome completo.
+- Nunca pedir senha ou chave no chat; credenciais ficam fora dos repositórios.
+- Política de privacidade: https://klinikodontologia.com.br/politica-privacidade.html (pedido "não quero anúncios" é atendido em até 2 dias úteis).
+
+## Como trabalhamos
+- Site (Pestille/klinik-site): mudanças sempre num branch `claude/` e só vão para o main depois do "pode publicar" do Rafael.
+- Decisão nova do Rafael que valha para todos: registrar na central (nova versão, a antiga vira "substituido-...") e neste resumo.
