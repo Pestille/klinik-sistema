@@ -1222,10 +1222,10 @@ body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);heig
         <!-- RECEITA SAÚDE -->
         <div class="fin-sub" id="fin-receitasaude" style="padding:30px">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
-            <div style="font-size:18px;font-weight:500;color:var(--text)">Receita Saude</div>
+            <div style="font-size:18px;font-weight:500;color:var(--text)">Receita Saúde</div>
             <button onclick="abrirModalReceitaSaude()" style="background:var(--orange);color:#fff;border:none;border-radius:6px;padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;font-family:Roboto,sans-serif">+ Novo Recibo</button>
           </div>
-          <div style="font-size:13px;color:var(--text3);margin-bottom:20px">Emissao de recibos para declaracao de imposto de renda dos pacientes. Os dados sao preparados no formato exigido pela Receita Federal para upload no portal gov.br (Receita Saude).</div>
+          <div style="font-size:13px;color:var(--text3);margin-bottom:20px">Emissão de recibos para declaração de imposto de renda dos pacientes. Os dados sao preparados no formato exigido pela Receita Federal para upload no portal gov.br (Receita Saúde).</div>
           <div id="receita-saude-list"></div>
         </div>
 
@@ -1283,17 +1283,17 @@ body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);heig
 
     <!-- RELATÓRIOS -->
     <div class="page gpage" id="p-relatorios">
-      <div class="gpage-header"><div><div class="gpage-title">Relatorios</div></div></div>
+      <div class="gpage-header"><div><div class="gpage-title">Relatórios</div></div></div>
       <div class="gpage-body">
         <div class="tabs" style="flex-wrap:wrap">
-          <div class="tab active" onclick="relTab('producao',this)">Producao</div>
+          <div class="tab active" onclick="relTab('producao',this)">Produção</div>
           <div class="tab" onclick="relTab('procedimentos',this)">Procedimentos</div>
           <div class="tab" onclick="relTab('profissionais',this)">Profissionais</div>
           <div class="tab" onclick="relTab('produtividade',this)">Produtividade</div>
           <div class="tab" onclick="relTab('atendimentos',this)">Atendimentos</div>
-          <div class="tab" onclick="relTab('orcamentos',this)">Orcamentos</div>
+          <div class="tab" onclick="relTab('orcamentos',this)">Orçamentos</div>
           <div class="tab" onclick="relTab('financeiro-rel',this)">Financeiro</div>
-          <div class="tab" onclick="relTab('comissoes-rel',this)">Comissoes</div>
+          <div class="tab" onclick="relTab('comissoes-rel',this)">Comissões</div>
           <div class="tab" onclick="relTab('agendamentos-rel',this)">Agendamentos</div>
           <div class="tab" onclick="relTab('inativos',this)">Inativos</div>
         </div>
@@ -1345,7 +1345,7 @@ body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);heig
         <!-- Financeiro -->
         <div class="tab-panel" id="rel-financeiro-rel">
           <div style="display:flex;gap:12px;margin-bottom:16px;align-items:center">
-            <select id="rel-fin-periodo" style="border:1px solid #e0e0e0;border-radius:4px;padding:7px 12px;font-size:13px"><option value="1">Ultimo mes</option><option value="3" selected>Ultimos 3 meses</option><option value="6">Ultimos 6 meses</option><option value="12">Ultimo ano</option></select>
+            <select id="rel-fin-periodo" style="border:1px solid #e0e0e0;border-radius:4px;padding:7px 12px;font-size:13px"><option value="1">Último mes</option><option value="3" selected>Ultimos 3 meses</option><option value="6">Ultimos 6 meses</option><option value="12">Último ano</option></select>
             <button onclick="loadRelFinanceiro()" class="btn btn-sm" style="color:var(--orange)">Atualizar</button>
           </div>
           <div id="rel-financeiro-content" style="color:#9e9e9e;text-align:center;padding:30px">Clique Atualizar para carregar</div>
@@ -1423,7 +1423,7 @@ body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);heig
         <div style="margin-top:32px;border-top:2px solid var(--border);padding-top:24px">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
             <div>
-              <div style="font-size:16px;font-weight:500;color:var(--text)">Permissoes por Perfil</div>
+              <div style="font-size:16px;font-weight:500;color:var(--text)">Permissões por Perfil</div>
               <div style="font-size:13px;color:var(--text3)">Configure o acesso de cada perfil aos modulos do sistema</div>
             </div>
             <select id="perm-perfil-sel" onchange="loadPermissoesPerfil()" style="border:1.5px solid var(--border);border-radius:6px;padding:8px 16px;font-size:14px;color:var(--text);background:#fff;outline:none;min-width:180px">
@@ -1438,7 +1438,7 @@ body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);heig
           </div>
           <div id="perm-grid" style="margin-bottom:16px"></div>
           <div id="perm-actions" style="display:none;text-align:right">
-            <button onclick="salvarPermissoes()" style="background:var(--orange);color:#fff;border:none;border-radius:6px;padding:10px 24px;font-size:13px;font-weight:500;cursor:pointer;font-family:Roboto,sans-serif">Salvar Permissoes</button>
+            <button onclick="salvarPermissoes()" style="background:var(--orange);color:#fff;border:none;border-radius:6px;padding:10px 24px;font-size:13px;font-weight:500;cursor:pointer;font-family:Roboto,sans-serif">Salvar Permissões</button>
           </div>
         </div>
       </div>
@@ -1447,24 +1447,24 @@ body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);heig
     <!-- MODAL NOVO USUÁRIO -->
     <div class="modal-ov" id="modal-novo-usuario" onclick="if(event.target===this)closeModal('novo-usuario')">
       <div class="modal lg">
-        <div class="modal-head"><div class="modal-title">Novo Usuario</div><button class="modal-close" onclick="closeModal('novo-usuario')">✕</button></div>
+        <div class="modal-head"><div class="modal-title">Novo Usuário</div><button class="modal-close" onclick="closeModal('novo-usuario')">✕</button></div>
         <div class="modal-body">
           <div class="form-group">
-            <label class="form-label">Usuario *</label>
+            <label class="form-label">Usuário *</label>
             <div style="display:flex;align-items:center;gap:0">
               <input class="form-input" id="usr-f-usuario" placeholder="nome.sobrenome" style="border-radius:6px 0 0 6px;border-right:none" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9._-]/g,'')">
               <span style="background:var(--gray1);border:1px solid var(--border);border-left:none;border-radius:0 6px 6px 0;padding:9px 12px;font-size:14px;color:var(--text3);white-space:nowrap">@klinov</span>
             </div>
-            <div style="font-size:11px;color:var(--text3);margin-top:4px">Login do usuario no sistema (somente letras minusculas, numeros e pontos)</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:4px">Login do usuário no sistema (somente letras minúsculas, números e pontos)</div>
           </div>
           <div class="form-group"><label class="form-label">Nome Completo *</label><input class="form-input" id="usr-f-nome" placeholder="Nome completo do usuario"></div>
           <div class="form-group"><label class="form-label">Email *</label><input class="form-input" id="usr-f-email" type="email" placeholder="email.pessoal@gmail.com">
-            <div style="font-size:11px;color:var(--text3);margin-top:4px">Email pessoal do usuario. Um link de ativacao sera enviado para este endereco.</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:4px">Email pessoal do usuário. Um link de ativação será enviado para este endereço.</div>
           </div>
           <div class="form-group"><label class="form-label">Perfil *</label><select class="form-input" id="usr-f-perfil"><option value="recepcionista">Recepcionista</option><option value="dentista">Dentista</option><option value="admin">Administrador</option><option value="asb">ASB</option><option value="administrativo">Administrativo</option><option value="financeiro">Financeiro</option><option value="gestor">Gestor de relacionamento</option></select></div>
-          <div style="background:#E8F5E9;border-radius:6px;padding:12px;font-size:12px;color:#2E7D52;line-height:1.5">Um email sera enviado ao endereco informado com um link para o usuario ativar sua conta e criar sua senha de acesso.</div>
+          <div style="background:#E8F5E9;border-radius:6px;padding:12px;font-size:12px;color:#2E7D52;line-height:1.5">Um email será enviado ao endereço informado com um link para o usuário ativar sua conta e criar sua senha de acesso.</div>
         </div>
-        <div class="modal-foot"><button class="btn btn-primary" onclick="salvarUsuario()">Criar Usuario</button><button class="btn" onclick="closeModal('novo-usuario')">Cancelar</button></div>
+        <div class="modal-foot"><button class="btn btn-primary" onclick="salvarUsuario()">Criar Usuário</button><button class="btn" onclick="closeModal('novo-usuario')">Cancelar</button></div>
       </div>
     </div>
 
@@ -1665,7 +1665,7 @@ body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);heig
                   <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:8px">Google Assistente</div>
                   <ol style="font-size:12px;color:var(--text2);padding-left:16px;line-height:1.8;margin:0">
                     <li>Abra o app <strong>Google Home</strong></li>
-                    <li>Va em <strong>Rotinas</strong></li>
+                    <li>Vá em <strong>Rotinas</strong></li>
                     <li>Crie nova rotina</li>
                     <li>Gatilho: <strong>"Minha agenda"</strong></li>
                     <li>Acao: use app <strong>Tasker</strong> ou <strong>HTTP Shortcuts</strong></li>
@@ -1677,7 +1677,7 @@ body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);heig
                   <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:8px">Alexa</div>
                   <ol style="font-size:12px;color:var(--text2);padding-left:16px;line-height:1.8;margin:0">
                     <li>Abra o app <strong>Alexa</strong></li>
-                    <li>Va em <strong>Mais</strong> → <strong>Rotinas</strong></li>
+                    <li>Vá em <strong>Mais</strong> → <strong>Rotinas</strong></li>
                     <li>Crie nova rotina</li>
                     <li>Quando: <strong>"Alexa, minha agenda"</strong></li>
                     <li>Acao: <strong>Personalizada</strong></li>
@@ -3349,13 +3349,13 @@ function aprovarOrcamento(){
   m.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:10003;display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease'
   m.innerHTML=
     '<div style="background:#fff;border-radius:8px;width:400px;box-shadow:0 4px 12px rgba(0,0,0,.12);padding:24px">'+
-      '<div style="font-size:18px;font-weight:500;color:#1A1A1A;margin-bottom:16px">Aprovar Orcamento</div>'+
+      '<div style="font-size:18px;font-weight:500;color:#1A1A1A;margin-bottom:16px">Aprovar Orçamento</div>'+
       '<div style="margin-bottom:16px">'+
         '<label style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Profissional que aprovou *</label>'+
         '<select id="aprov-prof" style="width:100%;border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;color:var(--text);background:#fff;outline:none">'+
           '<option value="">Selecione...</option>'+profAprovOpts+
         '</select>'+
-        '<div style="font-size:11px;color:var(--text3);margin-top:4px">Este profissional recebera a comissao pela aprovacao do orcamento</div>'+
+        '<div style="font-size:11px;color:var(--text3);margin-top:4px">Este profissional receberá a comissão pela aprovação do orçamento</div>'+
       '</div>'+
       '<div style="display:flex;gap:8px;justify-content:flex-end">'+
         '<button onclick="document.getElementById(\'modal-aprovador\').remove()" style="background:transparent;color:#034030;border:1.5px solid #2E7D52;border-radius:6px;padding:9px 20px;font-size:13px;font-weight:500;cursor:pointer;font-family:Roboto,sans-serif">Cancelar</button>'+
@@ -3402,7 +3402,7 @@ function abrirConfigParcelas(orcId,orcData,aprovadoPor){
   m.id='config-parcelas-modal'
   m.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:10002;display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease'
 
-  var infoHtml='Orcamento #'+orcId
+  var infoHtml='Orçamento #'+orcId
   if(valorJaPago>0){
     infoHtml+=' — Total: <strong>'+fmtBrl(valorTotal-desconto)+'</strong> | Ja pago: <strong style="color:#1B5E3B">'+fmtBrl(valorJaPago)+'</strong> | <strong style="color:#E65100">Saldo restante: '+fmtBrl(valorLiq)+'</strong>'
   }else{
@@ -3413,7 +3413,7 @@ function abrirConfigParcelas(orcId,orcData,aprovadoPor){
     '<div style="background:#fff;border-radius:8px;width:560px;max-height:90vh;overflow:auto;box-shadow:0 4px 12px rgba(0,0,0,.12);padding:24px">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><div style="font-size:18px;font-weight:500;color:#1A1A1A">Configurar Pagamento</div><span onclick="fecharConfigParcelas(true)" style="cursor:pointer;font-size:22px;color:#757575;padding:4px 8px">&times;</span></div>'+
       '<div style="font-size:13px;color:var(--text3);margin-bottom:20px">'+infoHtml+'</div>'+
-      (valorJaPago>0?'<div style="background:#E8F5E9;border-radius:6px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:#2E7D52">Parcelas ja pagas foram mantidas. Configure abaixo o pagamento do saldo restante de <strong>'+fmtBrl(valorLiq)+'</strong>.</div>':'')+
+      (valorJaPago>0?'<div style="background:#E8F5E9;border-radius:6px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:#2E7D52">Parcelas já pagas foram mantidas. Configure abaixo o pagamento do saldo restante de <strong>'+fmtBrl(valorLiq)+'</strong>.</div>':'')+
 
       // Entrada
       '<div style="background:#F5F5F5;border-radius:8px;padding:16px;margin-bottom:16px">'+
@@ -3503,7 +3503,7 @@ function cpAtualizarPreview(){
   if(restante<0)restante=0
   var valorParc=numParc>0?Math.round((restante/numParc)*100)/100:restante
 
-  var formaLabel={'pix':'PIX','boleto':'Boleto','credito':'Cartão Crédito','debito':'Cartão Débito','dinheiro':'Dinheiro'}
+  var formaLabel={'pix':'PIX','boleto':'Boleto','credito':'Cartão de Crédito','debito':'Cartão de Débito','dinheiro':'Dinheiro'}
   var html='<table style="width:100%;font-size:13px;border-collapse:collapse">'
   html+='<tr style="background:#F5F5F5"><th style="padding:8px 12px;text-align:left;font-weight:500;color:var(--text3)">#</th><th style="padding:8px 12px;text-align:left;font-weight:500;color:var(--text3)">Tipo</th><th style="padding:8px 12px;text-align:left;font-weight:500;color:var(--text3)">Forma</th><th style="padding:8px 12px;text-align:left;font-weight:500;color:var(--text3)">Vencimento</th><th style="padding:8px 12px;text-align:right;font-weight:500;color:var(--text3)">Valor</th></tr>'
 
@@ -3604,25 +3604,25 @@ async function abrirDesaprovarModal(orcId){
 
   var alertHtml=''
   if(execCount>0){
-    alertHtml='<div style="background:#FFF3E0;border-radius:6px;padding:12px;margin-bottom:16px;font-size:13px;color:#E65100"><strong>Atenção:</strong> '+execCount+' procedimento(s) ja foram executados. A desaprovacao sera <strong>parcial</strong>: apenas os '+naoExecCount+' itens pendentes serao cancelados. Se o paciente pagou a mais, sera gerado um estorno.</div>'
+    alertHtml='<div style="background:#FFF3E0;border-radius:6px;padding:12px;margin-bottom:16px;font-size:13px;color:#E65100"><strong>Atenção:</strong> '+execCount+' procedimento(s) já foram executados. A desaprovação será <strong>parcial</strong>: apenas os '+naoExecCount+' itens pendentes serão cancelados. Se o paciente pagou a mais, será gerado um estorno.</div>'
   }
 
   m.innerHTML=
     '<div style="background:#fff;border-radius:8px;width:560px;max-height:90vh;overflow:auto;box-shadow:0 4px 12px rgba(0,0,0,.12);padding:24px">'+
-      '<div style="font-size:18px;font-weight:500;color:#C62828;margin-bottom:16px">Desaprovar Orcamento #'+orcId+'</div>'+
+      '<div style="font-size:18px;font-weight:500;color:#C62828;margin-bottom:16px">Desaprovar Orçamento #'+orcId+'</div>'+
       alertHtml+
-      '<div style="font-size:13px;font-weight:500;color:var(--text3);margin-bottom:8px">Itens do Orcamento</div>'+
+      '<div style="font-size:13px;font-weight:500;color:var(--text3);margin-bottom:8px">Itens do Orçamento</div>'+
       itensHtml+
       '<div style="margin-bottom:16px">'+
-        '<label style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Motivo da Desaprovacao *</label>'+
+        '<label style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Motivo da Desaprovação *</label>'+
         '<textarea id="da-motivo" rows="3" placeholder="Informe o motivo..." style="width:100%;border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;color:var(--text);outline:none;resize:vertical;font-family:Roboto,sans-serif;box-sizing:border-box"></textarea>'+
       '</div>'+
       '<div style="background:#FFEBEE;border-radius:6px;padding:12px;margin-bottom:16px;font-size:12px;color:#C62828">'+
-        'Esta acao cancelara parcelas pendentes, cobrancas e comissoes nao pagas.'+(execCount>0?' Valores ja pagos a mais serao registrados como estorno.':' Valores ja pagos serao registrados como estorno.')+
+        'Esta ação cancelará parcelas pendentes, cobranças e comissões não pagas.'+(execCount>0?' Valores já pagos a mais serão registrados como estorno.':' Valores já pagos serão registrados como estorno.')+
       '</div>'+
       '<div style="display:flex;gap:8px;justify-content:flex-end">'+
         '<button onclick="document.getElementById(\'modal-desaprovar\').remove()" style="background:transparent;color:#034030;border:1.5px solid #2E7D52;border-radius:6px;padding:9px 20px;font-size:13px;font-weight:500;cursor:pointer;font-family:Roboto,sans-serif">Cancelar</button>'+
-        '<button onclick="confirmarDesaprovacao('+orcId+','+(execCount>0?'true':'false')+')" style="background:#C62828;color:#fff;border:none;border-radius:6px;padding:10px 24px;font-size:13px;font-weight:500;cursor:pointer;font-family:Roboto,sans-serif">Confirmar Desaprovacao</button>'+
+        '<button onclick="confirmarDesaprovacao('+orcId+','+(execCount>0?'true':'false')+')" style="background:#C62828;color:#fff;border:none;border-radius:6px;padding:10px 24px;font-size:13px;font-weight:500;cursor:pointer;font-family:Roboto,sans-serif">Confirmar Desaprovação</button>'+
       '</div>'+
     '</div>'
   document.body.appendChild(m)
@@ -3631,28 +3631,28 @@ async function abrirDesaprovarModal(orcId){
 
 async function confirmarDesaprovacao(orcId,parcial){
   var motivo=document.getElementById('da-motivo').value
-  if(!motivo){alert('Informe o motivo da desaprovacao');return}
-  if(!confirm('Tem certeza que deseja desaprovar este orcamento? Esta acao '+(parcial?'cancelara os itens pendentes':'cancelara todos os itens')+'.'))return
+  if(!motivo){alert('Informe o motivo da desaprovação');return}
+  if(!confirm('Tem certeza que deseja desaprovar este orçamento? Esta ação '+(parcial?'cancelara os itens pendentes':'cancelara todos os itens')+'.'))return
 
   var btn=event.target;btn.disabled=true;btn.textContent='Processando...'
   try{
     var r=await apiPost('desaprovar-orcamento',{id:orcId,motivo:motivo,parcial:parcial})
     if(r.success){
       document.getElementById('modal-desaprovar').remove()
-      var msg='Orcamento desaprovado ('+(r.tipo==='parcial'?'parcialmente':'totalmente')+')'
+      var msg='Orçamento desaprovado ('+(r.tipo==='parcial'?'parcialmente':'totalmente')+')'
       if(r.estorno>0)msg+='. Estorno de '+fmtBrl(r.estorno)+' registrado.'
       alert(msg)
       fecharOrcModal()
       await reloadOrcamentos()
     }else{
       if(r.requer_parcial){
-        alert(r.error+'. Use a opcao de desaprovacao parcial.')
+        alert(r.error+'. Use a opção de desaprovação parcial.')
       }else{
         alert(r.error||'Erro')
       }
-      btn.disabled=false;btn.textContent='Confirmar Desaprovacao'
+      btn.disabled=false;btn.textContent='Confirmar Desaprovação'
     }
-  }catch(e){alert('Erro: '+e.message);btn.disabled=false;btn.textContent='Confirmar Desaprovacao'}
+  }catch(e){alert('Erro: '+e.message);btn.disabled=false;btn.textContent='Confirmar Desaprovação'}
 }
 
 function abrirPagamentoModal(){
@@ -4886,7 +4886,7 @@ async function loadAniversariantes(mes) {
         var waTel=tel?tel.replace(/\D/g,''):''
         if(waTel&&waTel.length<=11)waTel='55'+waTel
         var waUrl=waTel?'https://wa.me/'+waTel+'?text='+encodeURIComponent('Feliz aniversario, '+nome1+'! A equipe Klinov te deseja um dia incrivel! 🎂'):''
-        var mailUrl=email?'mailto:'+email+'?subject='+encodeURIComponent('Feliz Aniversario, '+nome1+'!')+'&body='+encodeURIComponent('Ola '+nome1+',\n\nA equipe Klinov te deseja um feliz aniversario!\n\nUm abraco!'):''
+        var mailUrl=email?'mailto:'+email+'?subject='+encodeURIComponent('Feliz Aniversário, '+nome1+'!')+'&body='+encodeURIComponent('Ola '+nome1+',\n\nA equipe Klinov te deseja um feliz aniversario!\n\nUm abraco!'):''
 
         html+='<div style="display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid #F0F0F0">'+
           '<div style="width:42px;height:42px;border-radius:50%;background:#1976D2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex-shrink:0">'+dia+'</div>'+
@@ -5135,9 +5135,9 @@ async function loadRelComissoes(){
     '</div>'
 
     if(!profList.length){
-      html+='<div style="text-align:center;padding:30px;color:#9e9e9e">Nenhuma comissao no periodo</div>'
+      html+='<div style="text-align:center;padding:30px;color:#9e9e9e">Nenhuma comissão no período</div>'
     }else{
-      html+='<div class="card"><div class="card-body p0"><table class="tbl" style="width:100%"><thead><tr><th>Profissional</th><th>Qtd Comissoes</th><th style="text-align:right">Pendente</th><th style="text-align:right">Pago</th><th style="text-align:right;font-weight:700">Total</th></tr></thead><tbody>'
+      html+='<div class="card"><div class="card-body p0"><table class="tbl" style="width:100%"><thead><tr><th>Profissional</th><th>Qtd Comissões</th><th style="text-align:right">Pendente</th><th style="text-align:right">Pago</th><th style="text-align:right;font-weight:700">Total</th></tr></thead><tbody>'
       profList.forEach(function(nome){
         var p=porProf[nome]
         html+='<tr><td class="pname">'+nome+'</td><td>'+p.qtd+'</td><td style="text-align:right;color:#E65100">'+fmtBrl(p.pendente||0)+'</td><td style="text-align:right;color:#1B5E3B">'+fmtBrl(p.pago||0)+'</td><td style="text-align:right;font-weight:700">'+fmtBrl((p.pendente||0)+(p.pago||0))+'</td></tr>'
@@ -5280,7 +5280,7 @@ function renderConfiguracoes() {
             '</label>'+
             '<label style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:#fff">'+
               '<input type="checkbox" id="cfg-aniversario" style="accent-color:#034030;width:18px;height:18px">'+
-              '<div><div style="font-size:14px;font-weight:500;color:var(--text)">Felicitacoes de Aniversario</div><div style="font-size:12px;color:var(--text3)">Envia mensagem de parabens automatica no dia do aniversario do paciente.</div></div>'+
+              '<div><div style="font-size:14px;font-weight:500;color:var(--text)">Felicitações de Aniversário</div><div style="font-size:12px;color:var(--text3)">Envia mensagem de parabens automatica no dia do aniversario do paciente.</div></div>'+
             '</label>'+
             '<label style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:#fff">'+
               '<input type="checkbox" id="cfg-lembrete-retorno" style="accent-color:#034030;width:18px;height:18px">'+
@@ -5292,7 +5292,7 @@ function renderConfiguracoes() {
             '</label>'+
           '</div>'+
         '</div>'+
-        '<div style="display:flex;justify-content:flex-end"><button onclick="salvarDadosClinica()" style="background:var(--orange);color:#fff;border:none;border-radius:6px;padding:10px 20px;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s ease">Salvar Dados da Clinica</button></div>'+
+        '<div style="display:flex;justify-content:flex-end"><button onclick="salvarDadosClinica()" style="background:var(--orange);color:#fff;border:none;border-radius:6px;padding:10px 20px;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s ease">Salvar Dados da Clínica</button></div>'+
       '</div>',
     'Exportar Dados':'<div style="font-size:13px;color:var(--text2);margin-bottom:16px">Exporte os dados do sistema em formato CSV para backup ou análise externa.</div>'+
       '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">'+
@@ -5441,20 +5441,20 @@ const SEARCH_MODULOS=[
   {id:'pacientes',nome:'Pacientes',desc:'Cadastro e prontuarios',tags:'cadastro buscar nome cpf'},
   {id:'dashboard',nome:'Dashboard Analitico',desc:'Graficos e indicadores',tags:'kpi metricas grafico analise'},
   {id:'financeiro',nome:'Financeiro',desc:'Modulo financeiro completo',tags:'dinheiro receita despesa caixa boleto pix'},
-  {id:'relatorios',nome:'Relatorios',desc:'Relatorios e analises',tags:'producao procedimentos atendimentos orcamentos'},
-  {id:'profissionais',nome:'Profissionais',desc:'Equipe e comissoes',tags:'dentista medico equipe cro'},
+  {id:'relatorios',nome:'Relatorios',desc:'Relatórios e análises',tags:'producao procedimentos atendimentos orcamentos'},
+  {id:'profissionais',nome:'Profissionais',desc:'Equipe e comissões',tags:'dentista medico equipe cro'},
   {id:'metas',nome:'Metas',desc:'Metas de vendas, agendamentos e faltas',tags:'objetivo meta vendas'},
   {id:'aniversariantes',nome:'Aniversariantes',desc:'Aniversariantes do mes',tags:'parabens aniversario felicitacao'},
   {id:'crm',nome:'CRC / CRM',desc:'Relacionamento com pacientes inativos',tags:'inativo reativacao crm crc'},
   {id:'marketing',nome:'Marketing',desc:'Campanhas e comunicacao',tags:'campanha email whatsapp disparos'},
-  {id:'usuarios',nome:'Usuarios e Permissoes',desc:'Gerenciar acessos ao sistema',tags:'permissao perfil senha acesso login'},
+  {id:'usuarios',nome:'Usuários e Permissões',desc:'Gerenciar acessos ao sistema',tags:'permissao perfil senha acesso login'},
   {id:'configuracoes',nome:'Configuracoes',desc:'Dados da clinica e integracoes',tags:'config asaas pix boleto whatsapp email'},
   {id:'estoque',nome:'Controle de Estoque',desc:'Materiais e insumos',tags:'material produto estoque'},
-  {id:'indicacao',nome:'Controle de Indicacao',desc:'Indicacoes de pacientes',tags:'indicacao referencia'},
-  {id:'protetico',nome:'Controle Protetico',desc:'Laboratorio e proteses',tags:'protese laboratorio protetico'},
+  {id:'indicacao',nome:'Controle de Indicacao',desc:'Indicações de pacientes',tags:'indicacao referencia'},
+  {id:'protetico',nome:'Controle Protético',desc:'Laboratório e próteses',tags:'protese laboratorio protetico'},
   {id:'alinhadores',nome:'Alinhadores',desc:'Gestao de casos de alinhadores',tags:'invisalign alinhador ortodontia'},
-  {id:'planos',nome:'Planos de Recorrencia',desc:'Assinaturas e planos',tags:'recorrencia assinatura mensal'},
-  {id:'confirmacoes',nome:'Confirmacao e Alertas',desc:'Confirmacoes de consulta e alertas de retorno',tags:'confirmar lembrete retorno aviso'},
+  {id:'planos',nome:'Planos de Recorrência',desc:'Assinaturas e planos',tags:'recorrencia assinatura mensal'},
+  {id:'confirmacoes',nome:'Confirmacao e Alertas',desc:'Confirmações de consulta e alertas de retorno',tags:'confirmar lembrete retorno aviso'},
   {id:'ia',nome:'Assistente IA',desc:'Scripts de WhatsApp e assistente de voz',tags:'ia inteligencia artificial voz siri google alexa'},
   // Funções financeiras (navegam para financeiro + aba)
   {id:'financeiro',nome:'DRE',desc:'Demonstrativo de Resultado do Exercicio',tags:'dre resultado lucro prejuizo',aba:'dre'},
@@ -5463,9 +5463,9 @@ const SEARCH_MODULOS=[
   {id:'financeiro',nome:'Contas a Receber',desc:'Parcelas pendentes de pacientes',tags:'receber parcela pendente',aba:'contasreceber'},
   {id:'financeiro',nome:'Controle de Boletos',desc:'Boletos emitidos via Asaas',tags:'boleto asaas cobranca',aba:'boletos'},
   {id:'financeiro',nome:'Controle de Cartoes',desc:'Pagamentos com cartao',tags:'cartao credito debito bandeira',aba:'cartoes'},
-  {id:'financeiro',nome:'Comissoes',desc:'Comissoes dos profissionais',tags:'comissao profissional pagamento',aba:'comissoes-rel'},
-  {id:'financeiro',nome:'Conciliacao Bancaria',desc:'Importar extrato e conciliar',tags:'conciliacao banco extrato csv',aba:'conciliacoes'},
-  {id:'financeiro',nome:'Receita Saude',desc:'Recibos para Receita Federal',tags:'receita saude recibo imposto renda federal',aba:'receitasaude'},
+  {id:'financeiro',nome:'Comissoes',desc:'Comissões dos profissionais',tags:'comissao profissional pagamento',aba:'comissoes-rel'},
+  {id:'financeiro',nome:'Conciliação Bancária',desc:'Importar extrato e conciliar',tags:'conciliacao banco extrato csv',aba:'conciliacoes'},
+  {id:'financeiro',nome:'Receita Saúde',desc:'Recibos para Receita Federal',tags:'receita saude recibo imposto renda federal',aba:'receitasaude'},
   {id:'financeiro',nome:'Conta Corrente',desc:'Lancamentos e saldos',tags:'conta corrente saldo lancamento',aba:'contacorrente'},
   {id:'financeiro',nome:'Extrato',desc:'Extrato de movimentacoes',tags:'extrato movimentacao',aba:'extrato'},
 ]
@@ -5597,9 +5597,9 @@ async function salvarUsuario(){
   var nome=document.getElementById('usr-f-nome').value.trim()
   var emailPessoal=document.getElementById('usr-f-email').value.trim()
   var perfil=document.getElementById('usr-f-perfil').value
-  if(!usuario){alert('Preencha o campo Usuario');return}
+  if(!usuario){alert('Preencha o campo Usuário');return}
   if(!nome){alert('Preencha o nome completo');return}
-  if(!emailPessoal){alert('Preencha o email para envio do link de ativacao');return}
+  if(!emailPessoal){alert('Preencha o email para envio do link de ativação');return}
   var loginEmail=usuario+'@klinov'
   try{
     var r=await fetch('/api/auth?action=criar-usuario',{method:'POST',headers:_apiHeaders(),body:JSON.stringify({nome:nome,email:loginEmail,email_pessoal:emailPessoal,perfil:perfil,clinica_id:KLINOV_USER?KLINOV_USER.clinica_id:1})})
@@ -5607,8 +5607,8 @@ async function salvarUsuario(){
     if(d.success){
       closeModal('novo-usuario');loadUsuarios()
       document.getElementById('usr-f-usuario').value='';document.getElementById('usr-f-nome').value='';document.getElementById('usr-f-email').value=''
-      if(d.email_enviado){alert('Usuario criado!\n\nLogin: '+loginEmail+'\n\nUm link de ativacao foi enviado para '+emailPessoal)}
-      else{alert('Usuario criado!\n\nLogin: '+loginEmail+'\n\nATENCAO: Email nao enviado. Configure RESEND_API_KEY no Vercel.')}
+      if(d.email_enviado){alert('Usuário criado!\n\nLogin: '+loginEmail+'\n\nUm link de ativação foi enviado para '+emailPessoal)}
+      else{alert('Usuário criado!\n\nLogin: '+loginEmail+'\n\nATENÇÃO: e-mail não enviado. Configure RESEND_API_KEY no Vercel.')}
     }
     else{alert(d.error||'Erro ao criar')}
   }catch(e){alert('Erro: '+e.message)}
@@ -5665,17 +5665,17 @@ async function excluirUsuario(id,nome){
 var _permData=null
 var _permRecursoLabels={
   // Agenda
-  'agenda.agendar_atendimento':'Agendar Atendimento','agenda.editar_horarios':'Editar Horarios da Agenda','agenda.visualizar_classificacao':'Visualizar Classificacao',
+  'agenda.agendar_atendimento':'Agendar Atendimento','agenda.editar_horarios':'Editar Horários da Agenda','agenda.visualizar_classificacao':'Visualizar Classificação',
   // Clinica
-  'clinica.ver':'Visualizar Clinica',
+  'clinica.ver':'Visualizar Clínica',
   // Configuracoes
-  'configuracoes.acessar':'Acessar Configuracoes','configuracoes.editar':'Editar Configuracoes',
+  'configuracoes.acessar':'Acessar Configurações','configuracoes.editar':'Editar Configurações',
   // Controle de Cheque
   'cheque.acessar':'Acessar Cheques','cheque.excluir':'Excluir Cheques','cheque.editar_parcelas':'Editar Parcelas de Cheque',
   // Controle de Indicacao
-  'indicacao.acessar':'Acessar Indicacoes','indicacao.excluir':'Excluir Indicacao',
+  'indicacao.acessar':'Acessar Indicações','indicacao.excluir':'Excluir Indicacao',
   // Controle Protetico
-  'protetico.acessar':'Acessar Controle Protetico','protetico.excluir':'Excluir Protetico',
+  'protetico.acessar':'Acessar Controle Protético','protetico.excluir':'Excluir Protético',
   // CRC
   'crc.acessar':'Acessar CRC','crc.excluir':'Excluir','crc.agendamento_pacificacao':'Agendamento por Pacificacao','crc.enviar_mensagem':'Enviar Mensagem','crc.exportar_planilha':'Exportar Planilha','crc.abrir_nova_funcao':'Abrir Nova Funcao','crc.editar':'Editar','crc.rejeitar_paciente':'Rejeitar Paciente','crc.encaminhamento':'Encaminhamento','crc.exportar_agendamento':'Exportar Agendamento',
   // CRM
@@ -5683,29 +5683,29 @@ var _permRecursoLabels={
   // Dashboard
   'dashboard.acessar':'Acessar Dashboard Analitico','dashboard.editar_metas':'Editar Metas no Dashboard',
   // Financeiro
-  'financeiro.acessar':'Acessar Financeiro','financeiro.excluir':'Excluir Registros','financeiro.contas':'Contas','financeiro.editar_contas':'Editar Contas','financeiro.planos':'Planos','financeiro.processar_recibo':'Processar Recibo','financeiro.conta_corrente':'Conta Corrente','financeiro.controle_cheques':'Controle de Cheques','financeiro.editar_cheques':'Editar Cheques/Antecipacao','financeiro.controle_cartoes':'Controle de Cartoes','financeiro.editar_cartoes':'Editar Cartoes/Antecipacao','financeiro.editar_parcelas':'Editar Parcelas','financeiro.controle_boletos':'Controle de Boletos','financeiro.controle_planos':'Controle de Planos','financeiro.fluxo_caixa':'Fluxo de Caixa','financeiro.parcela_avulsa':'Parcela Avulsa','financeiro.dre':'DRE','financeiro.comissoes':'Comissoes','financeiro.dar_baixa':'Dar Baixa','financeiro.conciliacoes':'Conciliacoes Bancarias','financeiro.receita_saude':'Receita Saude',
+  'financeiro.acessar':'Acessar Financeiro','financeiro.excluir':'Excluir Registros','financeiro.contas':'Contas','financeiro.editar_contas':'Editar Contas','financeiro.planos':'Planos','financeiro.processar_recibo':'Processar Recibo','financeiro.conta_corrente':'Conta Corrente','financeiro.controle_cheques':'Controle de Cheques','financeiro.editar_cheques':'Editar Cheques/Antecipacao','financeiro.controle_cartoes':'Controle de Cartoes','financeiro.editar_cartoes':'Editar Cartoes/Antecipacao','financeiro.editar_parcelas':'Editar Parcelas','financeiro.controle_boletos':'Controle de Boletos','financeiro.controle_planos':'Controle de Planos','financeiro.fluxo_caixa':'Fluxo de Caixa','financeiro.parcela_avulsa':'Parcela Avulsa','financeiro.dre':'DRE','financeiro.comissoes':'Comissões','financeiro.dar_baixa':'Dar Baixa','financeiro.conciliacoes':'Conciliações Bancárias','financeiro.receita_saude':'Receita Saúde',
   // Gerenciar Contas
-  'gerenciar_contas.acessar':'Acessar Gerenciar Contas','gerenciar_contas.editar':'Editar','gerenciar_contas.importacao':'Importacao de Dados','gerenciar_contas.excluir_relatorio':'Excluir Relatorio',
+  'gerenciar_contas.acessar':'Acessar Gerenciar Contas','gerenciar_contas.editar':'Editar','gerenciar_contas.importacao':'Importacao de Dados','gerenciar_contas.excluir_relatorio':'Excluir Relatório',
   // Marketplace
-  'marketplace.acessar':'Acessar Marketplace','marketplace.exclusao_grupos':'Exclusao de Grupos',
+  'marketplace.acessar':'Acessar Marketplace','marketplace.exclusao_grupos':'Exclusão de Grupos',
   // Metas
   'metas.acessar':'Acessar Metas','metas.editar':'Editar Metas',
   // Pacientes
-  'pacientes.acessar':'Acessar Pacientes','pacientes.agendamentos':'Agendamentos','pacientes.prontuario':'Prontuario','pacientes.orcamentos':'Orcamentos','pacientes.editar_orcamento':'Editar Orcamento','pacientes.financeiro':'Financeiro do Paciente','pacientes.fotos':'Fotos','pacientes.emissao_relatorio':'Emissao de Relatorio','pacientes.atendimento_recepcao':'Atendimento na Recepcao','pacientes.exportar':'Exportar Dados','pacientes.prescricoes':'Prescricoes','pacientes.recibos':'Recibos','pacientes.documentos':'Documentos','pacientes.anamnese':'Anamnese','pacientes.odontograma':'Odontograma','pacientes.ficha_clinica':'Plano e Ficha Clinica','pacientes.exames':'Exames','pacientes.indicacoes':'Indicacoes','pacientes.editar_cadastro':'Editar Cadastro','pacientes.excluir':'Excluir Paciente','pacientes.gerar_procedimentos':'Gerar Procedimentos',
+  'pacientes.acessar':'Acessar Pacientes','pacientes.agendamentos':'Agendamentos','pacientes.prontuario':'Prontuário','pacientes.orcamentos':'Orçamentos','pacientes.editar_orcamento':'Editar Orçamento','pacientes.financeiro':'Financeiro do Paciente','pacientes.fotos':'Fotos','pacientes.emissao_relatorio':'Emissão de Relatório','pacientes.atendimento_recepcao':'Atendimento na Recepção','pacientes.exportar':'Exportar Dados','pacientes.prescricoes':'Prescrições','pacientes.recibos':'Recibos','pacientes.documentos':'Documentos','pacientes.anamnese':'Anamnese','pacientes.odontograma':'Odontograma','pacientes.ficha_clinica':'Plano e Ficha Clínica','pacientes.exames':'Exames','pacientes.indicacoes':'Indicações','pacientes.editar_cadastro':'Editar Cadastro','pacientes.excluir':'Excluir Paciente','pacientes.gerar_procedimentos':'Gerar Procedimentos',
   // Plano de Recorrencia
-  'recorrencia.acessar':'Acessar Planos de Recorrencia','recorrencia.editar':'Editar','recorrencia.editar_config':'Editar Configuracoes',
+  'recorrencia.acessar':'Acessar Planos de Recorrência','recorrencia.editar':'Editar','recorrencia.editar_config':'Editar Configurações',
   // Portal
   'portal.acessar':'Acessar Portal do Assinante','portal.editar':'Editar',
   // Profissionais
   'profissionais.acessar':'Acessar Profissionais','profissionais.editar':'Editar/Excluir',
   // Relatorios
-  'relatorios.acessar':'Acessar Relatorios','relatorios.editar':'Editar','relatorios.agendamentos_retornos':'Agendamentos - Analise de Retornos','relatorios.agendamentos_cadastros':'Agendamentos - Cadastros','relatorios.agendamentos_desc':'Agendamentos - Desc. com Agendamentos','relatorios.agendamentos_atendidos':'Agendamentos - Atendimentos Feitos','relatorios.agendamentos_faltas':'Agendamentos - Faltas','relatorios.agendamentos_geral':'Agendamentos - Geral','relatorios.agendamentos_movimentacao':'Agendamentos - Movimentacao','relatorios.agendamentos_marcacoes':'Agendamentos - Periodo Marcacoes','relatorios.agendamentos_confirmacoes':'Agendamentos - Confirmacoes','relatorios.procedimentos_agendados':'Procedimentos - Agendados','relatorios.procedimentos_evolucao':'Procedimentos - Evolucao','relatorios.procedimentos_credito_debito':'Procedimentos - Credito e Debito','relatorios.procedimentos_falta_cancel':'Procedimentos - Falta/Cancelamento','relatorios.financeiro_cpf':'Financeiro - CPF','relatorios.financeiro_liquidez':'Financeiro - Analise Liquidez','relatorios.financeiro_pagamentos':'Financeiro - Pagamentos e Despesas','relatorios.procedimentos_retornos':'Procedimentos - Retornos','relatorios.procedimentos_modalidade':'Procedimentos - Modalidade','relatorios.orcamentos':'Orcamentos','relatorios.orcamentos_aprovados':'Orcamentos Aprovados','relatorios.comissoes':'Comissoes','relatorios.producao':'Producao',
+  'relatorios.acessar':'Acessar Relatórios','relatorios.editar':'Editar','relatorios.agendamentos_retornos':'Agendamentos - Análise de Retornos','relatorios.agendamentos_cadastros':'Agendamentos - Cadastros','relatorios.agendamentos_desc':'Agendamentos - Desc. com Agendamentos','relatorios.agendamentos_atendidos':'Agendamentos - Atendimentos Feitos','relatorios.agendamentos_faltas':'Agendamentos - Faltas','relatorios.agendamentos_geral':'Agendamentos - Geral','relatorios.agendamentos_movimentacao':'Agendamentos - Movimentação','relatorios.agendamentos_marcacoes':'Agendamentos - Período Marcações','relatorios.agendamentos_confirmacoes':'Agendamentos - Confirmações','relatorios.procedimentos_agendados':'Procedimentos - Agendados','relatorios.procedimentos_evolucao':'Procedimentos - Evolução','relatorios.procedimentos_credito_debito':'Procedimentos - Crédito e Débito','relatorios.procedimentos_falta_cancel':'Procedimentos - Falta/Cancelamento','relatorios.financeiro_cpf':'Financeiro - CPF','relatorios.financeiro_liquidez':'Financeiro - Análise Liquidez','relatorios.financeiro_pagamentos':'Financeiro - Pagamentos e Despesas','relatorios.procedimentos_retornos':'Procedimentos - Retornos','relatorios.procedimentos_modalidade':'Procedimentos - Modalidade','relatorios.orcamentos':'Orçamentos','relatorios.orcamentos_aprovados':'Orçamentos Aprovados','relatorios.comissoes':'Comissões','relatorios.producao':'Produção',
   // Estoque
   'estoque.acessar':'Acessar Estoque','estoque.editar':'Editar Estoque',
   // Marketing
   'marketing.acessar':'Acessar Marketing','marketing.editar':'Editar Marketing',
   // Usuarios
-  'usuarios.acessar':'Acessar Usuarios','usuarios.modificar_senhas':'Modificar Senhas','usuarios.trocar_perfil':'Trocar Perfil de Usuario'
+  'usuarios.acessar':'Acessar Usuários','usuarios.modificar_senhas':'Modificar Senhas','usuarios.trocar_perfil':'Trocar Perfil de Usuário'
 }
 var _permGrupos={
   'Agenda':['agenda.agendar_atendimento','agenda.editar_horarios','agenda.visualizar_classificacao'],
@@ -5713,7 +5713,7 @@ var _permGrupos={
   'Configuracoes':['configuracoes.acessar','configuracoes.editar'],
   'Controle de Cheque':['cheque.acessar','cheque.excluir','cheque.editar_parcelas'],
   'Controle de Indicacao':['indicacao.acessar','indicacao.excluir'],
-  'Controle Protetico':['protetico.acessar','protetico.excluir'],
+  'Controle Protético':['protetico.acessar','protetico.excluir'],
   'CRC':['crc.acessar','crc.excluir','crc.agendamento_pacificacao','crc.enviar_mensagem','crc.exportar_planilha','crc.abrir_nova_funcao','crc.editar','crc.rejeitar_paciente','crc.encaminhamento','crc.exportar_agendamento'],
   'CRM':['crm.acessar','crm.excluir','crm.acessar_campanha'],
   'Dashboard Analitico':['dashboard.acessar','dashboard.editar_metas'],
@@ -5722,13 +5722,13 @@ var _permGrupos={
   'Marketplace':['marketplace.acessar','marketplace.exclusao_grupos'],
   'Metas':['metas.acessar','metas.editar'],
   'Pacientes':['pacientes.acessar','pacientes.agendamentos','pacientes.prontuario','pacientes.orcamentos','pacientes.editar_orcamento','pacientes.financeiro','pacientes.fotos','pacientes.emissao_relatorio','pacientes.atendimento_recepcao','pacientes.exportar','pacientes.prescricoes','pacientes.recibos','pacientes.documentos','pacientes.anamnese','pacientes.odontograma','pacientes.ficha_clinica','pacientes.exames','pacientes.indicacoes','pacientes.editar_cadastro','pacientes.excluir','pacientes.gerar_procedimentos'],
-  'Plano de Recorrencia':['recorrencia.acessar','recorrencia.editar','recorrencia.editar_config'],
+  'Plano de Recorrência':['recorrencia.acessar','recorrencia.editar','recorrencia.editar_config'],
   'Portal do Assinante':['portal.acessar','portal.editar'],
   'Profissionais':['profissionais.acessar','profissionais.editar'],
   'Relatorios':['relatorios.acessar','relatorios.editar','relatorios.agendamentos_retornos','relatorios.agendamentos_cadastros','relatorios.agendamentos_desc','relatorios.agendamentos_atendidos','relatorios.agendamentos_faltas','relatorios.agendamentos_geral','relatorios.agendamentos_movimentacao','relatorios.agendamentos_marcacoes','relatorios.agendamentos_confirmacoes','relatorios.procedimentos_agendados','relatorios.procedimentos_evolucao','relatorios.procedimentos_credito_debito','relatorios.procedimentos_falta_cancel','relatorios.financeiro_cpf','relatorios.financeiro_liquidez','relatorios.financeiro_pagamentos','relatorios.procedimentos_retornos','relatorios.procedimentos_modalidade','relatorios.orcamentos','relatorios.orcamentos_aprovados','relatorios.comissoes','relatorios.producao'],
   'Estoque':['estoque.acessar','estoque.editar'],
   'Marketing':['marketing.acessar','marketing.editar'],
-  'Usuarios e Permissoes':['usuarios.acessar','usuarios.modificar_senhas','usuarios.trocar_perfil']
+  'Usuários e Permissões':['usuarios.acessar','usuarios.modificar_senhas','usuarios.trocar_perfil']
 }
 
 async function loadPermissoesPerfil(){
@@ -5787,7 +5787,7 @@ async function salvarPermissoes(){
   if(!perfil||!_permData){alert('Selecione um perfil');return}
   try{
     var r=await apiPost('permissoes-salvar',{perfil:perfil,permissoes:_permData})
-    if(r.success){alert('Permissoes salvas para '+perfil.toUpperCase())}
+    if(r.success){alert('Permissões salvas para '+perfil.toUpperCase())}
     else alert(r.error||'Erro')
   }catch(e){alert('Erro: '+e.message)}
 }
@@ -5859,12 +5859,12 @@ async function loadMetasVisualizar(){
     '</div>'
 
     if(!metas.length){
-      html+='<div style="text-align:center;padding:40px;color:#9e9e9e">Nenhuma meta configurada. Va em "Configuracao de Metas" para adicionar.</div>'
+      html+='<div style="text-align:center;padding:40px;color:#9e9e9e">Nenhuma meta configurada. Vá em "Configuração de Metas" para adicionar.</div>'
       el.innerHTML=html;return
     }
 
     // Group by tipo
-    html+='<div style="font-size:13px;color:var(--text3);margin-bottom:12px">Clinica</div>'
+    html+='<div style="font-size:13px;color:var(--text3);margin-bottom:12px">Clínica</div>'
     html+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px">'
 
     metas.forEach(function(m){
@@ -5904,7 +5904,7 @@ async function loadMetasConfig(){
     var metas=d.metas||[]
 
     var html='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">'+
-      '<div style="font-size:18px;font-weight:500;color:var(--text)">Configuracao de Metas</div>'+
+      '<div style="font-size:18px;font-weight:500;color:var(--text)">Configuração de Metas</div>'+
       '<button onclick="abrirModalMeta()" style="background:var(--orange);color:#fff;border:none;border-radius:6px;padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;font-family:Roboto,sans-serif">+ Adicionar Meta</button>'+
     '</div>'
 
@@ -5914,7 +5914,7 @@ async function loadMetasConfig(){
     }
 
     var tipoLabel={'vendas':'Vendas','agendamentos':'Agendamentos','faltas':'Faltas'}
-    html+='<table class="tbl" style="width:100%"><thead><tr><th></th><th>Tipo</th><th>De</th><th>Ate</th><th>Analise</th><th>Clinica / Usuario</th><th style="text-align:right">Meta</th></tr></thead><tbody>'
+    html+='<table class="tbl" style="width:100%"><thead><tr><th></th><th>Tipo</th><th>De</th><th>Ate</th><th>Análise</th><th>Clínica / Usuário</th><th style="text-align:right">Meta</th></tr></thead><tbody>'
     metas.forEach(function(m){
       var isValor=m.tipo==='vendas'
       var metaStr=isValor?fmtBrl(m.valor):Math.round(m.valor)
@@ -5953,12 +5953,12 @@ function abrirModalMeta(editId){
         '<div style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:10px">Metas</div>'+
         '<div style="display:flex;gap:24px">'+
           '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px"><input type="radio" name="meta-analise" value="geral" style="accent-color:#E65100;width:18px;height:18px"> Geral</label>'+
-          '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px"><input type="radio" name="meta-analise" value="clinica" checked style="accent-color:#E65100;width:18px;height:18px"> Clinica</label>'+
+          '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px"><input type="radio" name="meta-analise" value="clinica" checked style="accent-color:#E65100;width:18px;height:18px"> Clínica</label>'+
         '</div>'+
       '</div>'+
 
       '<div style="margin-bottom:20px">'+
-        '<label style="display:block;font-size:13px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Clinica</label>'+
+        '<label style="display:block;font-size:13px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Clínica</label>'+
         '<input type="text" value="Klinov" readonly style="width:100%;box-sizing:border-box;border:1.5px solid var(--border);border-radius:6px;padding:12px 14px;font-size:15px;color:#757575;background:#FAFAFA;font-family:Roboto,sans-serif">'+
       '</div>'+
 
@@ -6788,7 +6788,7 @@ async function carregarDadosClinica(){
     setVal('cfg-banco-agencia',c.banco_agencia)
     setVal('cfg-banco-conta',c.banco_conta)
     var asaasEl=document.getElementById('cfg-asaas-status')
-    if(asaasEl) asaasEl.textContent=c.asaas_configurado?'API Key configurada':'Nao configurada'
+    if(asaasEl) asaasEl.textContent=c.asaas_configurado?'API Key configurada':'Não configurada'
     // Toggles
     var setCk=function(id,v){var el=document.getElementById(id);if(el)el.checked=!!v}
     setCk('cfg-confirmacao-wa',c.cfg_confirmacao_wa)
@@ -6900,15 +6900,15 @@ function renderFinanceiroPaciente(el,pacId){
 
   if(!orcs.length){
     html+='<div style="text-align:center;padding:40px;color:#9e9e9e">'+
-      '<div style="font-size:14px;margin-bottom:8px">Nenhum orcamento aprovado</div>'+
-      '<div style="font-size:12px">Aprove um orcamento na aba Orcamentos para gerar o financeiro</div></div>'
+      '<div style="font-size:14px;margin-bottom:8px">Nenhum orçamento aprovado</div>'+
+      '<div style="font-size:12px">Aprove um orçamento na aba Orçamentos para gerar o financeiro</div></div>'
     el.innerHTML=html;return
   }
 
   // Saldo total footer
   var saldoHtml='<div style="text-align:right;padding:12px 20px;font-size:14px;color:var(--text2);border-top:2px solid var(--border);margin-top:8px">Saldo a pagar: <strong style="color:'+(totalPendente+totalVencido>0?'#C62828':'#1B5E3B')+';font-size:16px">'+fmtBrl(totalPendente+totalVencido)+'</strong></div>'
 
-  var formaLabel={'pix':'PIX','boleto':'Boleto','credito':'Cartao Credito','debito':'Cartao Debito','dinheiro':'Dinheiro','cheque':'Cheque','Pix':'PIX','Boleto':'Boleto','Cartão de Crédito':'Cartao Credito','Cartão de Débito':'Cartao Debito','Dinheiro':'Dinheiro'}
+  var formaLabel={'pix':'PIX','boleto':'Boleto','credito':'Cartão de Crédito','debito':'Cartão de Débito','dinheiro':'Dinheiro','cheque':'Cheque','Pix':'PIX','Boleto':'Boleto','Cartão de Crédito':'Cartão Crédito','Cartão de Débito':'Cartão Débito','Dinheiro':'Dinheiro'}
 
   // Each orcamento as a section
   for(var oi=0;oi<orcs.length;oi++){
@@ -6941,7 +6941,7 @@ function renderFinanceiroPaciente(el,pacId){
     // Budget header row
     html+='<div style="background:#2E2E2E;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">'+
       '<div>'+
-        '<div style="font-size:14px;font-weight:500">Orcamento #'+orc.orcamento_id+'</div>'+
+        '<div style="font-size:14px;font-weight:500">Orçamento #'+orc.orcamento_id+'</div>'+
         '<div style="font-size:11px;color:#bbb;margin-top:2px">'+procNomes+'</div>'+
       '</div>'+
       '<div style="text-align:right">'+
@@ -6959,8 +6959,8 @@ function renderFinanceiroPaciente(el,pacId){
     if(semParcelas){
       // No parcelas yet - show action to generate
       html+='<div style="padding:30px 20px;text-align:center">'+
-        '<div style="font-size:14px;color:var(--text2);margin-bottom:8px">Orcamento aprovado — parcelas ainda nao foram geradas</div>'+
-        '<div style="font-size:12px;color:var(--text3);margin-bottom:16px">Configure a forma de pagamento e gere as parcelas para controlar o financeiro deste orcamento.</div>'+
+        '<div style="font-size:14px;color:var(--text2);margin-bottom:8px">Orçamento aprovado — parcelas ainda não foram geradas</div>'+
+        '<div style="font-size:12px;color:var(--text3);margin-bottom:16px">Configure a forma de pagamento e gere as parcelas para controlar o financeiro deste orçamento.</div>'+
         '<button onclick="gerarParcelasRetroativo('+orc.orcamento_id+','+pacId+')" style="background:var(--orange);color:#fff;border:none;border-radius:6px;padding:10px 24px;font-size:13px;font-weight:500;cursor:pointer;font-family:Roboto,sans-serif">Configurar Pagamento e Gerar Parcelas</button>'+
       '</div>'
     }else{
@@ -6973,7 +6973,7 @@ function renderFinanceiroPaciente(el,pacId){
         '<div style="padding:8px 10px;font-size:10px;font-weight:600;color:#757575;text-transform:uppercase">Forma</div>'+
         '<div style="padding:8px 10px;font-size:10px;font-weight:600;color:#757575;text-transform:uppercase;text-align:right">Valor</div>'+
         '<div style="padding:8px 10px;font-size:10px;font-weight:600;color:#757575;text-transform:uppercase;text-align:center">Status</div>'+
-        '<div style="padding:8px 10px;font-size:10px;font-weight:600;color:#757575;text-transform:uppercase;text-align:center">Acoes</div>'+
+        '<div style="padding:8px 10px;font-size:10px;font-weight:600;color:#757575;text-transform:uppercase;text-align:center">Ações</div>'+
       '</div>'
 
       // Rows
@@ -7062,18 +7062,18 @@ function renderFinanceiroPaciente(el,pacId){
 async function editarNegociacao(orcId,pacId,valorPago,valorTotal){
   var saldoRestante=valorTotal-valorPago
   // Cancel only pending parcelas, then open config with remaining balance
-  if(!confirm('Editar negociacao?\n\nParcelas pendentes serao canceladas para reconfigurar.\nParcelas ja pagas ('+fmtBrl(valorPago)+') serao mantidas.\n\nSaldo restante para negociar: '+fmtBrl(saldoRestante)))return
+  if(!confirm('Editar negociação?\n\nParcelas pendentes serão canceladas para reconfigurar.\nParcelas já pagas ('+fmtBrl(valorPago)+') serão mantidas.\n\nSaldo restante para negociar: '+fmtBrl(saldoRestante)))return
   try{
     var r=await apiPost('renegociar-orcamento',{id:orcId})
     if(r.success){
       // Open config with saldo restante (not full total)
-      abrirConfigParcelas(orcId,{id:orcId,valor_total:valorTotal,desconto:0,valor_ja_pago:valorPago,forma_pagamento:null,parcelas:1,paciente_id:pacId},'Editar Negociacao')
+      abrirConfigParcelas(orcId,{id:orcId,valor_total:valorTotal,desconto:0,valor_ja_pago:valorPago,forma_pagamento:null,parcelas:1,paciente_id:pacId},'Editar Negociação')
     }else{alert(r.error||'Erro')}
   }catch(e){alert('Erro: '+e.message)}
 }
 
 async function renegociarOrcamento(orcId,pacId){
-  if(!confirm('Cancelar toda a negociacao financeira?\n\nParcelas e cobrancas pendentes serao canceladas.\nParcelas ja pagas serao mantidas.'))return
+  if(!confirm('Cancelar toda a negociação financeira?\n\nParcelas e cobranças pendentes serão canceladas.\nParcelas já pagas serão mantidas.'))return
   try{
     var r=await apiPost('renegociar-orcamento',{id:orcId})
     if(r.success){
@@ -7088,7 +7088,7 @@ async function gerarParcelasRetroativo(orcId,pacId){
   try{
     var d=await apiData('orcamentos-paciente',{paciente_id:pacId})
     var orcs=(d.orcamentos||[]).filter(function(o){return o.id===orcId})
-    if(!orcs.length){alert('Orcamento nao encontrado');return}
+    if(!orcs.length){alert('Orçamento não encontrado');return}
     var orc=orcs[0]
     var orcData={
       id:orc.id,valor_total:orc.valor_total,desconto:orc.desconto||0,
@@ -7108,14 +7108,14 @@ async function enviarCobrancaParcela(parcelaId,pacId,forma,valor,vencimento){
   m.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:10003;display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease'
   m.innerHTML=
     '<div style="background:#fff;border-radius:8px;width:440px;box-shadow:0 4px 12px rgba(0,0,0,.12);padding:24px">'+
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><div style="font-size:18px;font-weight:500;color:#1A1A1A">Enviar Cobranca</div><span onclick="document.getElementById(\'modal-cobrar-parcela\').remove()" style="cursor:pointer;font-size:22px;color:#757575">&times;</span></div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><div style="font-size:18px;font-weight:500;color:#1A1A1A">Enviar Cobrança</div><span onclick="document.getElementById(\'modal-cobrar-parcela\').remove()" style="cursor:pointer;font-size:22px;color:#757575">&times;</span></div>'+
       '<div style="font-size:13px;color:var(--text3);margin-bottom:16px">Parcela de <strong>'+fmtBrl(valor)+'</strong> — Venc: '+fmtDt(vencimento)+'</div>'+
       '<div style="margin-bottom:12px">'+
-        '<label style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Tipo de Cobranca</label>'+
+        '<label style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Tipo de Cobrança</label>'+
         '<select id="cob-parc-tipo" style="width:100%;border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;color:var(--text);background:#fff;outline:none">'+
           '<option value="pix"'+(forma==='pix'?' selected':'')+'>PIX</option>'+
           '<option value="boleto"'+(forma==='boleto'?' selected':'')+'>Boleto</option>'+
-          '<option value="credito"'+(forma==='credito'?' selected':'')+'>Cartao de Credito</option>'+
+          '<option value="credito"'+(forma==='credito'?' selected':'')+'>Cartão de Crédito</option>'+
         '</select>'+
       '</div>'+
       '<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">'+
@@ -7141,7 +7141,7 @@ async function executarCobrancaParcela(parcelaId,pacId,valor,vencimento){
     var r=await apiPost('gerar-cobranca',{
       tipo:tipo,
       valor:valor,
-      descricao:'Parcela - Orcamento',
+      descricao:'Parcela - Orçamento',
       data_vencimento:vencimento,
       paciente_id:pacId,
       paciente_nome:((_prontData||{}).paciente||{}).nome||'',
@@ -7155,13 +7155,13 @@ async function executarCobrancaParcela(parcelaId,pacId,valor,vencimento){
 
       // Show result
       var resHtml='<div style="background:#E8F5E9;border:1px solid #1B5E3B;border-radius:8px;padding:16px">'
-      resHtml+='<div style="font-size:13px;font-weight:500;color:#034030;margin-bottom:8px">Cobranca gerada com sucesso!</div>'
+      resHtml+='<div style="font-size:13px;font-weight:500;color:#034030;margin-bottom:8px">Cobrança gerada com sucesso!</div>'
       if(r.invoice_url){
         resHtml+='<div style="margin-bottom:8px"><a href="'+r.invoice_url+'" target="_blank" style="color:#1565C0;font-size:13px">Link de pagamento</a></div>'
       }
       if(r.cobranca&&r.cobranca.pix_copia_cola){
         resHtml+='<div style="font-size:11px;color:var(--text3);margin-bottom:4px">PIX Copia e Cola:</div>'+
-          '<div style="background:#fff;border:1px solid var(--border);border-radius:4px;padding:8px;font-size:11px;word-break:break-all;cursor:pointer" onclick="navigator.clipboard.writeText(this.textContent).then(function(){alert(\'Codigo PIX copiado!\')})">'+r.cobranca.pix_copia_cola+'</div>'
+          '<div style="background:#fff;border:1px solid var(--border);border-radius:4px;padding:8px;font-size:11px;word-break:break-all;cursor:pointer" onclick="navigator.clipboard.writeText(this.textContent).then(function(){alert(\'Código PIX copiado!\')})">'+r.cobranca.pix_copia_cola+'</div>'
       }
       if(r.cobranca&&r.cobranca.boleto_url){
         resHtml+='<div style="margin-top:8px"><a href="'+r.cobranca.boleto_url+'" target="_blank" style="color:#1565C0;font-size:13px">Ver Boleto</a></div>'
@@ -7183,7 +7183,7 @@ async function verComprovanteParcela(cobrancaId){
   try{
     var d=await apiData('cobrancas-clinica',{})
     var cobs=(d.cobrancas||[]).filter(function(c){return c.id===cobrancaId})
-    if(!cobs.length){alert('Cobranca nao encontrada');return}
+    if(!cobs.length){alert('Cobrança não encontrada');return}
     var c=cobs[0]
     var msg='Status: '+(c.status||'—').toUpperCase()
     if(c.invoice_url)msg+='\n\nLink: '+c.invoice_url
@@ -7469,7 +7469,7 @@ async function renderPlanoFichaClinica(el,p){
     // ═══ SECTION 2: Ficha Clínica ═══
     html+='<div>'
     html+='<div onclick="togglePlanoSection(\'ficha\')" style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:2px solid var(--border);cursor:pointer;margin-bottom:16px">'+
-      '<div style="font-size:16px;font-weight:600;color:var(--text)">Ficha Clinica</div>'+
+      '<div style="font-size:16px;font-weight:600;color:var(--text)">Ficha Clínica</div>'+
       '<span id="plano-arrow-ficha" style="font-size:14px;color:var(--text3);transition:transform .2s">&#9660;</span>'+
     '</div>'
     html+='<div id="plano-section-ficha">'
@@ -7487,7 +7487,7 @@ async function renderPlanoFichaClinica(el,p){
       html+='<div style="text-align:center;padding:30px;color:#9e9e9e">Nenhum procedimento executado registrado</div>'
     }else{
       html+='<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#F5F5F5;border-bottom:1px solid var(--border)">'+
-        '<th style="padding:10px 12px;text-align:left;font-weight:500;color:var(--text3)">Acoes</th>'+
+        '<th style="padding:10px 12px;text-align:left;font-weight:500;color:var(--text3)">Ações</th>'+
         '<th style="padding:10px 12px;text-align:left;font-weight:500;color:var(--text3)">Data</th>'+
         '<th style="padding:10px 12px;text-align:left;font-weight:500;color:var(--text3)">Dente</th>'+
         '<th style="padding:10px 12px;text-align:left;font-weight:500;color:var(--text3)">Procedimentos Executados</th>'+
@@ -7886,7 +7886,7 @@ async function renderRecibosTab(el,p){
       el.innerHTML=html;return
     }
 
-    html+='<table class="tbl" style="width:100%"><thead><tr><th>Data</th><th>Tipo</th><th>N. Documento</th><th>Profissional</th><th>CRO</th><th>Descricao</th><th style="text-align:right">Valor (R$)</th><th>Status</th><th>Acoes</th></tr></thead><tbody>'
+    html+='<table class="tbl" style="width:100%"><thead><tr><th>Data</th><th>Tipo</th><th>N. Documento</th><th>Profissional</th><th>CRO</th><th>Descrição</th><th style="text-align:right">Valor (R$)</th><th>Status</th><th>Ações</th></tr></thead><tbody>'
     recibos.forEach(function(r){
       var tipoLabel=r.tipo==='nfse'?'NFS-e':'Recibo'
       var tipoCor=r.tipo==='nfse'?'blue':'green'
@@ -7917,7 +7917,7 @@ function abrirNovoRecibo(pacId,tipo){
   var p=((_prontData||{}).paciente)||{}
   var profs=ST.profissionais||[]
   var profOpts='<option value="">Selecione...</option>'+profs.map(function(pr){return '<option value="'+escHtml((pr.nome||pr.name)+'|'+(pr.cro||'')+'|'+pr.id)+'">'+escHtml((pr.nome||pr.name||'')+(pr.cro?' - CRO: '+pr.cro:''))+'</option>'}).join('')
-  var tipoLabel=tipo==='nfse'?'Nota Fiscal de Servico (NFS-e)':'Recibo de Servico Odontologico'
+  var tipoLabel=tipo==='nfse'?'Nota Fiscal de Serviço (NFS-e)':'Recibo de Serviço Odontológico'
 
   var m=document.createElement('div')
   m.id='modal-novo-recibo'
@@ -7927,7 +7927,7 @@ function abrirNovoRecibo(pacId,tipo){
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><div style="font-size:18px;font-weight:500;color:#1A1A1A">'+tipoLabel+'</div><span onclick="document.getElementById(\'modal-novo-recibo\').remove()" style="cursor:pointer;font-size:22px;color:#757575">&times;</span></div>'+
 
       '<div style="background:#F5F5F5;border-radius:6px;padding:12px;margin-bottom:16px;font-size:13px;color:var(--text2)">'+
-        '<strong>Paciente:</strong> '+escHtml(p.nome||'')+(p.cpf?' — CPF: '+escHtml(p.cpf):' — <span style="color:#C62828">CPF nao cadastrado</span>')+
+        '<strong>Paciente:</strong> '+escHtml(p.nome||'')+(p.cpf?' — CPF: '+escHtml(p.cpf):' — <span style="color:#C62828">CPF não cadastrado</span>')+
       '</div>'+
 
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">'+
@@ -7940,24 +7940,24 @@ function abrirNovoRecibo(pacId,tipo){
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">'+
         '<div><label style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Valor (R$) *</label>'+
           '<input id="rec-valor" type="number" step="0.01" placeholder="R$ 0,00" style="width:100%;border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;color:var(--text);outline:none;box-sizing:border-box"></div>'+
-        '<div><label style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Data de Emissao</label>'+
+        '<div><label style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Data de Emissão</label>'+
           '<input id="rec-data" type="date" value="'+new Date().toISOString().slice(0,10)+'" style="width:100%;border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;color:var(--text);outline:none;box-sizing:border-box"></div>'+
       '</div>'+
 
       '<div style="margin-bottom:16px">'+
-        '<label style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Descricao dos Servicos *</label>'+
+        '<label style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Descrição dos Serviços *</label>'+
         '<textarea id="rec-desc" rows="3" placeholder="Descreva os procedimentos realizados..." style="width:100%;border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;color:var(--text);outline:none;resize:vertical;font-family:Roboto,sans-serif;box-sizing:border-box"></textarea>'+
       '</div>'+
 
       (tipo==='nfse'?
         '<div style="background:#FFF3E0;border-radius:6px;padding:12px;margin-bottom:16px;font-size:12px;color:#E65100">'+
-          '<strong>NFS-e:</strong> Os dados serao preparados para emissao da Nota Fiscal de Servico Eletronica. '+
-          'Para emissao efetiva, acesse o portal da prefeitura do seu municipio com os dados gerados.'+
+          '<strong>NFS-e:</strong> Os dados serão preparados para emissão da Nota Fiscal de Serviço Eletrônica. '+
+          'Para emissão efetiva, acesse o portal da prefeitura do seu municipio com os dados gerados.'+
         '</div>'
       :
         '<div style="background:#E3F2FD;border-radius:6px;padding:12px;margin-bottom:16px;font-size:12px;color:#1565C0">'+
-          '<strong>Recibo:</strong> Documento para declaracao de imposto de renda do paciente (Receita Saude). '+
-          'Apos salvar, clique em "Emitir" para finalizar.'+
+          '<strong>Recibo:</strong> Documento para declaração de imposto de renda do paciente (Receita Saúde). '+
+          'Após salvar, clique em "Emitir" para finalizar.'+
         '</div>'
       )+
 
@@ -8010,7 +8010,7 @@ async function salvarRecibo(pacId,tipo){
 
 async function emitirReciboNfse(id,pacId){
   var p=((_prontData||{}).paciente)||{}
-  if(!confirm('Confirma a emissao deste documento?\n\nApos emitir, sera exibido o espelho com todos os dados para lancar no app Receita Saude (gov.br).'))return
+  if(!confirm('Confirma a emissão deste documento?\n\nApos emitir, será exibido o espelho com todos os dados para lançar no app Receita Saúde (gov.br).'))return
   try{
     var r=await apiPost('receita-saude-emitir',{id:id})
     if(r.success){
@@ -8027,7 +8027,7 @@ async function abrirEspelhoReceitaSaude(id,pacId){
   try{
     var d=await apiData('recibos-paciente',{paciente_id:pacId})
     var rec=(d.recibos||[]).filter(function(r){return r.id===id})[0]
-    if(!rec){alert('Recibo nao encontrado');return}
+    if(!rec){alert('Recibo não encontrado');return}
 
     var old=document.getElementById('modal-espelho-rs');if(old)old.remove()
     var m=document.createElement('div')
@@ -8047,10 +8047,10 @@ async function abrirEspelhoReceitaSaude(id,pacId){
     m.innerHTML=
       '<div style="background:#fff;border-radius:8px;width:560px;max-height:90vh;overflow:auto;box-shadow:0 4px 12px rgba(0,0,0,.12);padding:24px">'+
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">'+
-          '<div style="font-size:18px;font-weight:500;color:#1A1A1A">Espelho para Receita Saude</div>'+
+          '<div style="font-size:18px;font-weight:500;color:#1A1A1A">Espelho para Receita Saúde</div>'+
           '<span onclick="document.getElementById(\'modal-espelho-rs\').remove()" style="cursor:pointer;font-size:22px;color:#757575">&times;</span>'+
         '</div>'+
-        '<div style="font-size:12px;color:var(--text3);margin-bottom:16px">Copie os campos abaixo e lance no app <strong>Receita Federal</strong> &gt; <strong>Receita Saude</strong>. Clique em "Copiar" ao lado de cada campo.</div>'+
+        '<div style="font-size:12px;color:var(--text3);margin-bottom:16px">Copie os campos abaixo e lance no app <strong>Receita Federal</strong> &gt; <strong>Receita Saúde</strong>. Clique em "Copiar" ao lado de cada campo.</div>'+
 
         '<div style="background:#E3F2FD;border-radius:8px;padding:16px;margin-bottom:16px">'+
           '<div style="font-size:12px;font-weight:600;color:#1565C0;text-transform:uppercase;margin-bottom:12px">Dados do Paciente</div>'+
@@ -8066,20 +8066,20 @@ async function abrirEspelhoReceitaSaude(id,pacId){
         '</div>'+
 
         '<div style="background:#FFF3E0;border-radius:8px;padding:16px;margin-bottom:16px">'+
-          '<div style="font-size:12px;font-weight:600;color:#E65100;text-transform:uppercase;margin-bottom:12px">Dados do Servico</div>'+
+          '<div style="font-size:12px;font-weight:600;color:#E65100;text-transform:uppercase;margin-bottom:12px">Dados do Serviço</div>'+
           campoCopiavel('Valor (R$)',rec.valor?fmtBrl(rec.valor):'')+
-          campoCopiavel('Data da Prestacao do Servico',rec.data_emissao?fmtDt(rec.data_emissao):'')+
-          campoCopiavel('Descricao do Servico',rec.descricao_servico)+
-          (rec.numero_recibo?campoCopiavel('Numero do Documento',rec.numero_recibo):'') +
+          campoCopiavel('Data da Prestacao do Serviço',rec.data_emissao?fmtDt(rec.data_emissao):'')+
+          campoCopiavel('Descrição do Serviço',rec.descricao_servico)+
+          (rec.numero_recibo?campoCopiavel('Número do Documento',rec.numero_recibo):'') +
         '</div>'+
 
         '<div style="background:#F5F5F5;border-radius:8px;padding:14px;margin-bottom:16px;font-size:12px;color:var(--text2)">'+
           '<strong>Passo a passo:</strong><br>'+
           '1. Abra o app <strong>Receita Federal</strong> no celular<br>'+
-          '2. Acesse <strong>Receita Saude</strong><br>'+
+          '2. Acesse <strong>Receita Saúde</strong><br>'+
           '3. Clique em <strong>Emitir Recibo</strong><br>'+
           '4. Preencha com os dados acima (use os botoes Copiar)<br>'+
-          '5. Confirme a emissao no app'+
+          '5. Confirme a emissão no app'+
         '</div>'+
 
         '<div style="display:flex;gap:8px;justify-content:flex-end">'+
@@ -8488,7 +8488,7 @@ function iniciarAssistenteVoz(){
   if(_vozReconhecendo)return
 
   var SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition
-  if(!SpeechRecognition){alert('Seu navegador nao suporta reconhecimento de voz. Use Chrome ou Edge.');return}
+  if(!SpeechRecognition){alert('Seu navegador não suporta reconhecimento de voz. Use Chrome ou Edge.');return}
 
   var btn=document.getElementById('btn-voz')
 
@@ -8559,7 +8559,7 @@ function pararAssistenteVoz(){
 async function processarPerguntaVoz(texto){
   try{
     var d=await apiData('assistente-voz',{pergunta:texto})
-    var resposta=d.resposta||'Desculpe, nao entendi.'
+    var resposta=d.resposta||'Desculpe, não entendi.'
 
     var statusEl=document.getElementById('voz-status')
     if(statusEl)statusEl.textContent='Resposta:'
@@ -9071,7 +9071,7 @@ function abrirModalReceitaSaude(){
   m.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:10001;display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease'
   m.innerHTML=
     '<div style="background:#fff;border-radius:8px;width:560px;max-height:90vh;overflow:auto;box-shadow:0 4px 12px rgba(0,0,0,.12);padding:24px">'+
-      '<div style="font-size:18px;font-weight:500;color:#1A1A1A;margin-bottom:20px">Novo Recibo - Receita Saude</div>'+
+      '<div style="font-size:18px;font-weight:500;color:#1A1A1A;margin-bottom:20px">Novo Recibo - Receita Saúde</div>'+
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">'+
         '<div><label style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Nome do Paciente *</label><input id="rs-pac-nome" style="width:100%;border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;color:var(--text);outline:none;box-sizing:border-box"></div>'+
         '<div><label style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">CPF do Paciente *</label><input id="rs-pac-cpf" placeholder="000.000.000-00" style="width:100%;border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;color:var(--text);outline:none;box-sizing:border-box"></div>'+
@@ -9090,7 +9090,7 @@ function abrirModalReceitaSaude(){
         '<textarea id="rs-desc" rows="3" placeholder="Ex: Tratamento endodôntico, restauração em resina..." style="width:100%;border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;color:var(--text);outline:none;resize:vertical;font-family:Roboto,sans-serif;box-sizing:border-box"></textarea>'+
       '</div>'+
       '<div style="background:#FFF3E0;border-radius:6px;padding:12px;margin-bottom:16px;font-size:12px;color:#E65100">'+
-        'Os dados serao salvos como rascunho. Apos conferir, clique em "Emitir" para marcar como emitido e utilizar os dados no portal Receita Saude (gov.br).'+
+        'Os dados serão salvos como rascunho. Após conferir, clique em "Emitir" para marcar como emitido e utilizar os dados no portal Receita Saúde (gov.br).'+
       '</div>'+
       '<div style="display:flex;gap:8px;justify-content:flex-end">'+
         '<button onclick="document.getElementById(\'modal-receita-saude\').remove()" style="background:transparent;color:#034030;border:1.5px solid #2E7D52;border-radius:6px;padding:9px 20px;font-size:13px;font-weight:500;cursor:pointer;font-family:Roboto,sans-serif">Cancelar</button>'+
@@ -9825,7 +9825,7 @@ async function renderCReceber(){
     }
 
     if(!rows.length){el.innerHTML='<div style="text-align:center;padding:30px;color:var(--text3)">Nenhuma conta a receber encontrada</div>';return}
-    var formaLabel={'pix':'PIX','boleto':'Boleto','credito':'Cartão Crédito','debito':'Cartão Débito','dinheiro':'Dinheiro'}
+    var formaLabel={'pix':'PIX','boleto':'Boleto','credito':'Cartão de Crédito','debito':'Cartão de Débito','dinheiro':'Dinheiro'}
     var html='<table class="tbl" style="width:100%"><thead><tr><th>Paciente</th><th>Parcela</th><th>Procedimentos</th><th>Forma</th><th>Vencimento</th><th style="text-align:right">Valor</th><th>Status</th></tr></thead><tbody>'
     rows.forEach(function(r){
       var stClass=r.status==='pago'?'green':r.status==='vencido'?'red':'orange'
