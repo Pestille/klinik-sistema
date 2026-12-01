@@ -1379,7 +1379,7 @@ async function handlerInterno(req, res, cap) {
             for (var cpi=0;cpi<cpCols.length;cpi++){try{await client.execute("ALTER TABLE profissionais ADD COLUMN "+cpCols[cpi])}catch(e){}}
             var cpCor = (cp.cor_agenda || '').trim() || '#9C27B0'
             var cpIns = await client.execute({
-                sql: "INSERT INTO profissionais(clinica_id,nome,especialidade,cpf,email,telefone,whatsapp,cro,cro_uf,rg,sexo,estado_civil,data_nascimento,endereco,numero,bairro,cidade,uf,cep,complemento,cor_agenda,ativo,created_at,atualizado_em) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,datetime('now'),datetime('now'))",
+                sql: "INSERT INTO profissionais(clinica_id,nome,especialidade,cpf,email,telefone,whatsapp,cro,cro_uf,rg,sexo,estado_civil,data_nascimento,endereco,numero,bairro,cidade,uf,cep,complemento,cor_agenda,ativo,criado_em,atualizado_em) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,datetime('now'),datetime('now'))",
                 args: [clinica_id, cpNome, cp.especialidade||'', cp.cpf||'', cp.email||'', cp.telefone||'', cp.whatsapp||'', cp.cro||'', cp.cro_uf||'', cp.rg||'', cp.sexo||'', cp.estado_civil||'', cp.data_nascimento||'', cp.endereco||'', cp.numero||'', cp.bairro||'', cp.cidade||'', cp.uf||'', cp.cep||'', cp.complemento||'', cpCor]
             })
             var cpNewId = Number(cpIns.lastInsertRowid)
@@ -1629,7 +1629,7 @@ async function handlerInterno(req, res, cap) {
                 orcamentos: "SELECT o.*,p.nome as paciente_nome FROM orcamentos o LEFT JOIN pacientes p ON p.id=o.paciente_id AND p.clinica_id=o.clinica_id WHERE o.clinica_id=? ORDER BY o.data_criacao DESC",
                 pagamentos: "SELECT pg.*,COALESCE(p.nome,pg.paciente_nome) as paciente FROM pagamentos pg LEFT JOIN pacientes p ON p.id=pg.paciente_id AND p.clinica_id=pg.clinica_id WHERE pg.clinica_id=? ORDER BY pg.data_pagamento DESC",
                 profissionais: "SELECT id,nome,especialidade,cpf,email,telefone,cro FROM profissionais WHERE clinica_id=? ORDER BY nome",
-                procedimentos: "SELECT * FROM procedimentos WHERE clinica_id=? ORDER BY nome"
+                procedimentos: "SELECT * FROM procedimentos WHERE clinica_id=? ORDER BY descricao"
             }
             if (!sqlMap[tipo]) return res.status(400).json({ success: false, error: 'Tipo inválido: ' + tipo })
             var expCfg = await cfgLib.lerCfg(client, clinica_id)

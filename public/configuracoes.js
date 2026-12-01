@@ -395,7 +395,7 @@
       var b = el('login-codigo-ok'); b.disabled = true
       try {
         var r = await (await fetch('/api/auth?action=verificar-codigo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ desafio: d.desafio, codigo: cod }) })).json()
-        if (r.success) { localStorage.setItem('klinov_token', r.token); KLINOV_USER = r.usuario; voltar(); hideLogin(); updateUserInfo(); routeFromHash(); return }
+        if (r.success) { localStorage.setItem('klinov_token', r.token); KLINOV_USER = r.usuario; voltar(); hideLogin(); updateUserInfo(); if (typeof iniciarSessao === 'function') iniciarSessao(); routeFromHash(); return }
         el('login-codigo-err').textContent = r.error || 'Código incorreto'
         if (r.expirado) setTimeout(voltar, 1500)
       } catch (e) { el('login-codigo-err').textContent = 'Erro de conexão' }

@@ -1825,6 +1825,7 @@ async function doLogin() {
       KLINOV_USER = d.usuario
       hideLogin()
       updateUserInfo()
+      iniciarSessao()
       routeFromHash()
     } else { errEl.textContent = d.error || 'Erro no login' }
   } catch(e) { errEl.textContent = 'Erro de conexão' }
@@ -1851,6 +1852,7 @@ async function doRedefinir() {
       KLINOV_USER = d.usuario
       hideLogin()
       updateUserInfo()
+      iniciarSessao()
       document.getElementById('login-form').style.display = 'block'
       document.getElementById('redefine-form').style.display = 'none'
     } else { errEl.textContent = d.error || 'Erro ao redefinir' }
@@ -1863,6 +1865,7 @@ function toggleUserMenu(e) {
   var dd = document.getElementById('user-menu-dd')
   if (dd) dd.classList.toggle('open')
 }
+
 function closeUserMenu() {
   var dd = document.getElementById('user-menu-dd')
   if (dd) dd.classList.remove('open')
@@ -4048,7 +4051,8 @@ async function loadFinanceiro() {
 }
 
 function renderFinTable(data) {
-  document.getElementById('fin-table').innerHTML=data.slice(0,60).map(function(r,i){
+  var elFinTb=document.getElementById('fin-table');if(!elFinTb)return
+  elFinTb.innerHTML=data.slice(0,60).map(function(r,i){
     var v=+(r.valor||r.Amount||r.Value||0)
     var nome=r.paciente_nome||r.PatientName||'—'
     var dt=r.data_pagamento||(r.ReceiptDate||'').slice(0,10)||''
@@ -8310,6 +8314,7 @@ function iniciarPollingAsaasGlobal(){
     _asaasSyncRunning=true
     try{
       var r=await apiData('sincronizar-cobrancas',{})
+      if(!r.success&&/n[ãa]o configurada/i.test(r.error||'')){clearInterval(_asaasPolling);_asaasSyncRunning=false;return}
       if(r.success&&r.atualizados>0){
         // Refresh whichever view is currently open
         if(_prontData&&_prontData.paciente){
@@ -8578,9 +8583,13 @@ async function processarPerguntaVoz(texto){
 }
 
 // ── INIT ────────────────────────────────────────────────────────
-loadDashboard()
-loadMinhasPermissoes()
-iniciarPollingAsaasGlobal()
+// Só carrega dados com sessão; depois do login, doLogin/doRedefinir chamam iniciarSessao()
+function iniciarSessao(){
+  loadDashboard()
+  loadMinhasPermissoes()
+  iniciarPollingAsaasGlobal()
+}
+if(localStorage.getItem('klinov_token')) iniciarSessao()
 </script>
 
 <style>
@@ -9896,7 +9905,6 @@ document.querySelectorAll('.module-card').forEach(card=>{
 <script src="/paciente.js"></script>
 <script src="/fichas-modelos.js"></script>
 <script src="/fichas.js"></script>
-<script src="/klinik-turso.js"></script>
 <script src="/polish.js"></script>
 </body>
 </html>

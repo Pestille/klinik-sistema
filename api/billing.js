@@ -23,9 +23,10 @@ module.exports = async function handler(req, res) {
 
     var stripeKey = process.env.STRIPE_SECRET_KEY || ''
     var webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || ''
-    if (!stripeKey) return res.status(500).json({ success: false, error: 'STRIPE_SECRET_KEY não configurada' })
+    // A consulta de status só lê o banco: não depende do Stripe estar configurado
+    if (!stripeKey && (req.query || {}).action !== 'status') return res.status(500).json({ success: false, error: 'STRIPE_SECRET_KEY não configurada' })
 
-    var stripe = require('stripe')(stripeKey)
+    var stripe = stripeKey ? require('stripe')(stripeKey) : null
     var client = getClient()
     var q = req.query || {}
     var action = q.action || ''
