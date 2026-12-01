@@ -3829,8 +3829,17 @@ async function handlerInterno(req, res, cap) {
         return res.status(400).json({ success: false, error: 'Rota inválida: r=' + route })
 
     } catch (error) {
-        console.error('[data.js] r=' + (req.query.r||'?'), error.message)
-        return res.status(500).json({ success: false, error: error.message })
+        var msgErro = String((error && error.message) || error)
+        console.error('[data.js] r=' + (req.query.r||'?'), msgErro)
+        // Parâmetro obrigatório que não veio (ou veio inválido) é erro de quem chamou, não do servidor
+        if (/cannot be passed as argument|Only finite numbers/i.test(msgErro)) {
+            return res.status(400).json({ success: false, error: 'Parâmetro obrigatório ausente ou inválido' })
+        }
+        // Erro de banco: o detalhe fica no log do servidor, não na tela do usuário
+        if (/^SQLITE_|SQL_|LIBSQL_/i.test(msgErro)) {
+            return res.status(500).json({ success: false, error: 'Erro interno ao acessar os dados. Tente de novo; se continuar, avise o suporte.' })
+        }
+        return res.status(500).json({ success: false, error: msgErro })
     }
 }
 
