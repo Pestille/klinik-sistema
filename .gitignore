@@ -3,3 +3,5 @@ dados/
 .claude/
 
 .vercel
+token
+sqlerr.log
