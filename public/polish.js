@@ -211,4 +211,33 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarBotoes); else iniciarBotoes()
 
+  // ── Novidades do sistema (rodapé do menu) ───────────────────────
+  // O que mudou no Klinov, da mais recente para a mais antiga. Ao publicar algo
+  // que o usuário percebe, acrescente uma linha no topo.
+  var NOVIDADES = [
+    ['01/12/2026', 'Relatório "Todos lançamentos" (Financeiro): vendas, parcelas, contas a pagar e conta corrente numa lista só.'],
+    ['01/12/2026', 'Agenda: novas preferências — mostrar lista de espera, visualização detalhada na semana e modo conforto.'],
+    ['01/12/2026', 'Profissional › Assinatura: envie a imagem da assinatura para sair nos documentos emitidos.'],
+    ['01/12/2026', 'Odontograma: "+ Adicionar procedimento" abre o orçamento já com o dente escolhido.'],
+    ['01/12/2026', 'Orçamentos: Aprovar, Desaprovar e Enviar por e-mail direto da lista.'],
+    ['01/12/2026', 'Parcelas: escolha a data do 1º vencimento ao gerar as parcelas.'],
+    ['01/12/2026', 'Clínica nova já começa com a tabela Particular e 137 procedimentos para preencher os valores.'],
+    ['01/12/2026', 'Correções: cadastro de profissional, emissão de recibo, exportação de procedimentos e lista de pacientes inativos.']
+  ]
+  window.abrirNovidades = function () {
+    var velho = document.getElementById('pl-nov-ov'); if (velho) velho.remove()
+    var ov = document.createElement('div'); ov.id = 'pl-nov-ov'
+    ov.innerHTML = '<div id="pl-nov"><div class="pl-nov-h"><span>Novidades do sistema</span><button type="button" class="btn" id="pl-nov-x">Fechar</button></div><div class="pl-nov-b"></div></div>'
+    var corpo = ov.querySelector('.pl-nov-b')
+    NOVIDADES.forEach(function (n) {
+      var linha = document.createElement('div'); linha.className = 'pl-nov-i'
+      var d = document.createElement('small'); d.textContent = n[0]
+      var t = document.createElement('div'); t.textContent = n[1]
+      linha.appendChild(d); linha.appendChild(t); corpo.appendChild(linha)
+    })
+    document.body.appendChild(ov)
+    ov.addEventListener('click', function (e) { if (e.target === ov) ov.remove() })
+    ov.querySelector('#pl-nov-x').onclick = function () { ov.remove() }
+  }
+
 })()
