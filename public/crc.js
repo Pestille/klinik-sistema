@@ -233,6 +233,7 @@
       '<div class="ag-row c2"><div class="ag-f"><label>Etapa</label><select class="ag-in" id="crc-i-etapa"' + (c.resolvido ? ' disabled' : '') + '>' + etapas.map(function (e) { return '<option value="' + e.id + '"' + (e.id === sugerida ? ' selected' : '') + '>' + esc(e.nome) + '</option>' }).join('') + '</select></div>' +
       '<div class="ag-f" id="crc-i-ret-box"><label>Retornar em</label><input class="ag-in" type="date" id="crc-i-ret" value="' + (c.retornar_em || addDias(hojeYmd(), 1)) + '"></div></div>' +
       '<div class="ag-f"><label>Detalhes da interação</label><textarea class="ag-in" id="crc-i-det" rows="4" maxlength="2000" placeholder="O que foi conversado, próximo passo combinado…"></textarea></div>' +
+      '<div class="ag-f"><label for="crc-i-arq">Anexar arquivo (opcional)</label><input class="ag-in" type="file" id="crc-i-arq" accept="image/png,image/jpeg,image/webp,application/pdf"><span class="ag-hint" style="margin:4px 0 0">Imagem ou PDF até 1,5 MB (ex.: print da conversa, comprovante).</span></div>' +
       '<div class="pc-box-h" style="margin-top:16px">Histórico de contatos</div><div id="crc-i-hist" class="ag-hint">Carregando…</div>',
       '<button class="btn" id="crc-i-c">Cancelar</button><button class="ag-btn-novo" id="crc-i-ok">Salvar</button>', 640)
     var forma = 'ligacao'
@@ -244,8 +245,14 @@
     el('crc-i-c').onclick = fecharModal
     el('crc-i-ok').onclick = async function () {
       var etapa = el('crc-i-etapa').value, btn = this
+      var arq = el('crc-i-arq') && el('crc-i-arq').files[0], anexo = null
+      if (arq) {
+        if (arq.size > 1500000) { el('crc-i-err').innerHTML = '<div class="ag-err">Anexo muito grande (máximo 1,5 MB).</div>'; return }
+        anexo = await new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok({ nome: arq.name, dados: fr.result }) }; fr.onerror = function () { ok(null) }; fr.readAsDataURL(arq) })
+        if (!anexo) { el('crc-i-err').innerHTML = '<div class="ag-err">Não foi possível ler o arquivo.</div>'; return }
+      }
       btn.disabled = true
-      var r = await apiPost('crc-interacao', { fila: CR.fila, chave: c.chave, paciente_id: c.paciente_id, paciente_nome: c.paciente_nome, forma: forma, etapa: etapa, retornar_em: etapa === 'retornar' ? el('crc-i-ret').value : null, detalhes: el('crc-i-det').value })
+      var r = await apiPost('crc-interacao', { fila: CR.fila, chave: c.chave, paciente_id: c.paciente_id, paciente_nome: c.paciente_nome, forma: forma, etapa: etapa, retornar_em: etapa === 'retornar' ? el('crc-i-ret').value : null, detalhes: el('crc-i-det').value, anexo: anexo })
       btn.disabled = false
       if (!r.success) { el('crc-i-err').innerHTML = '<div class="ag-err">' + esc(r.error || 'Erro') + '</div>'; return }
       fecharModal(); carregarQuadro()
@@ -254,11 +261,23 @@
     if (el('crc-i-hist')) el('crc-i-hist').outerHTML = '<div id="crc-i-hist">' + historicoHtml(h.data || []) + '</div>'
   }
 
+  // Abre o anexo de uma interação numa nova aba
+  window.crcAbrirAnexo = async function (id) {
+    var r = await apiData('crc-anexo', { id: id }).catch(function (e) { return { success: false, error: e.message } })
+    if (!r.success) return alert(r.error || 'Não foi possível abrir o anexo.')
+    try {
+      var p = String(r.anexo.dados).split(','), bin = atob(p[1]), u8 = new Uint8Array(bin.length)
+      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i)
+      var url = URL.createObjectURL(new Blob([u8], { type: r.anexo.mime || 'application/octet-stream' }))
+      window.open(url, '_blank'); setTimeout(function () { URL.revokeObjectURL(url) }, 60000)
+    } catch (e) { alert('Não foi possível abrir o anexo.') }
+  }
   function historicoHtml(lista) {
     if (!lista.length) return '<div class="pc-vazio">Nenhum contato registrado.</div>'
     return lista.map(function (x) {
       return '<div class="pc-nota"><div><b style="color:var(--text);font-weight:500">' + esc(FORMA_NOME[x.forma] || x.forma) + '</b> · ' + esc(x.fila_nome) + ' → ' + esc(x.etapa_nome) + (x.retornar_em ? ' (retornar em ' + br(x.retornar_em) + ')' : '') +
         (x.detalhes ? '<div style="margin-top:2px;color:var(--text2)">' + esc(x.detalhes) + '</div>' : '') +
+        (x.anexo ? '<div style="margin-top:4px"><button type="button" class="btn btn-sm" onclick="crcAbrirAnexo(' + Number(x.anexo.id) + ')">Abrir anexo: ' + esc(x.anexo.nome) + '</button></div>' : '') +
         '<small>' + esc(x.usuario_nome || '') + ' · ' + br(x.criado_em) + ' ' + String(x.criado_em || '').slice(11, 16) + '</small></div></div>'
     }).join('')
   }

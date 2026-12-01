@@ -297,7 +297,7 @@
     var F = FN.f.cp = FN.f.cp || { de: inicioMes(), ate: fimMes(), mostrar: 'todas', fornecedor_id: '', q: '' }
     var fs = await fornecedores()
     box.innerHTML = '<div class="fn-pg"><div class="fn-head"><div><div class="gpage-title">Contas a pagar</div><div class="gpage-sub">Despesas da clínica por vencimento.</div></div>' +
-      '<div class="fn-acoes"><button class="btn" id="cp-exp">Exportar</button><button class="btn" id="cp-forn">Fornecedores</button><button class="ag-btn-novo" id="cp-novo">+ Nova conta a pagar</button></div></div>' +
+      '<div class="fn-acoes"><button class="btn" id="cp-exp">Exportar</button><button class="btn" id="cp-forn">Fornecedores</button><button class="btn" id="cp-rec">Contas recorrentes</button><button class="ag-btn-novo" id="cp-novo">+ Nova conta a pagar</button></div></div>' +
       '<div class="fn-filtros"><div class="ag-f"><label>Mostrar</label><select class="ag-in" id="cp-mostrar">' + [['todas', 'A pagar e pagas'], ['a_pagar', 'Só a pagar'], ['pagas', 'Só pagas']].map(function (t) { return '<option value="' + t[0] + '"' + (F.mostrar === t[0] ? ' selected' : '') + '>' + t[1] + '</option>' }).join('') + '</select></div>' +
       '<div class="ag-f"><label>Vencimento de</label><input class="ag-in" type="date" id="cp-de" value="' + F.de + '"></div><div class="ag-f"><label>Até</label><input class="ag-in" type="date" id="cp-ate" value="' + F.ate + '"></div>' +
       '<div class="ag-f"><label>Fornecedor</label><select class="ag-in" id="cp-forn-f">' + opcoes(fs, F.fornecedor_id, 'Todos') + '</select></div>' +
@@ -305,6 +305,16 @@
       '<div class="ag-f fn-f-btn"><label>&nbsp;</label><button class="btn btn-primary" id="cp-ok">Listar</button></div></div><div id="cp-res">' + carregando() + '</div></div>'
     el('cp-novo').onclick = function () { abrirConta(null) }
     el('cp-forn').onclick = function () { gerenciarFornecedores() }
+    el('cp-rec').onclick = async function () {
+      var FREQ = { mensal: 'Mensal', quinzenal: 'Quinzenal', semanal: 'Semanal' }
+      var r = await apiData('fin-recorrentes', {}).catch(function (e) { return { success: false, error: e.message } })
+      if (!r.success) return alert(r.error || 'Erro')
+      modal('Contas recorrentes', r.data.length ? '<div class="oc-scroll"><table class="pc-tbl"><thead><tr><th>Descrição</th><th class="hide-sm">Fornecedor</th><th>Frequência</th><th>Próximo vencimento</th><th style="text-align:right">Em aberto</th><th style="text-align:right">Valor</th></tr></thead><tbody>' +
+        r.data.map(function (x) { return '<tr><td>' + esc(x.descricao) + (x.categoria ? '<div class="ag-hint" style="margin:0">' + esc(x.categoria) + '</div>' : '') + '</td><td class="hide-sm">' + esc(x.fornecedor || '—') + '</td><td>' + esc(FREQ[x.frequencia] || x.frequencia) + '</td><td>' + (x.proxima ? br(x.proxima) : '—') + '</td><td class="fn-num">' + x.abertas + ' de ' + x.total + '</td><td class="fn-num">' + moeda(x.valor) + '</td></tr>' }).join('') +
+        '</tbody></table></div><p class="ag-hint">Para criar uma despesa que se repete, use “+ Nova conta a pagar” e escolha Repetição › Recorrente.</p>'
+        : '<div class="pc-vazio">Nenhuma conta recorrente. Em “+ Nova conta a pagar”, escolha Repetição › Recorrente.</div>', '<button class="ag-btn-novo" id="cp-rec-f">Fechar</button>', 820)
+      el('cp-rec-f').onclick = fechar
+    }
     el('cp-ok').onclick = function () { F.mostrar = el('cp-mostrar').value; F.de = el('cp-de').value; F.ate = el('cp-ate').value; F.fornecedor_id = el('cp-forn-f').value; F.q = el('cp-q').value; renderCPagar() }
     el('cp-q').onkeydown = function (e) { if (e.key === 'Enter') el('cp-ok').click() }
     var d = await apiData('fin-pagar', F).catch(function (e) { return { success: false, error: e.message } })

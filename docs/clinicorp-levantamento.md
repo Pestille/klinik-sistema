@@ -460,10 +460,10 @@ Financeiro, metas, profissionais, usuários e perfis, 54 relatórios (todos exec
 | Configurações › Relatórios (contas do DRE, alíquotas, montante inicial do fluxo) | **Feito em 02/12** alíquotas de IR/CSLL e montante inicial; o mapeamento de contas do DRE não |
 | Configurações › Assinatura eletrônica (métodos e nível de segurança) | **Feito em 02/12** (link e presencial, validade do link) |
 | Dashboard: Emissão de notas e recibos · Parcelamento médio · Oportunidades × vendas · banner "Oportunidade parada" | **Feito em 02/12** os três gráficos; o banner já existia (só aparece com orçamento em aberto). Parcelamento médio sem filtro por profissional |
-| Agenda › preferência "Mostrar horário de almoço" | Ausente (não há cadastro de almoço) |
-| Relatórios: Geral › Marcadores · Mensagens de confirmações e alertas enviadas | Ausentes (existem Agendamentos › Marcadores e Mensagens enviadas) |
-| CRC › Nova interação › Anexar arquivo | Ausente |
-| Contas a pagar › atalho "Contas recorrentes" | Recorrência existe no formulário; falta a lista |
+| Agenda › preferência "Mostrar horário de almoço" | **Feito em 02/12**: o almoço é o intervalo entre os dois turnos do horário da clínica; não some se houver algo marcado nele |
+| Relatórios: Geral › Marcadores · Mensagens de confirmações e alertas enviadas | **Feito em 02/12** o de confirmações e alertas; Marcadores fica só em Agendamentos › Marcadores |
+| CRC › Nova interação › Anexar arquivo | **Feito em 02/12** (imagem ou PDF até 1,5 MB) |
+| Contas a pagar › atalho "Contas recorrentes" | **Feito em 02/12** (lista com frequência, próximo vencimento e quantas em aberto) |
 | Contas a receber › "Exibir lançamentos sem check-out" | Ausente (o Klinov não tem a etapa de check-out do Clinicorp) |
 | Ficha › Financeiro em 4 etapas (Lançamento → Checkout → Pagamento → Recebimento) | Modelo diferente: orçamento → parcelas → baixa |
 

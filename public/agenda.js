@@ -51,7 +51,7 @@
   // ── Preferências (por usuário, no navegador — como no Clinicorp) ──
   function prefKey() { return 'klinov_agenda_prefs_' + ((window.KLINOV_USER && KLINOV_USER.id) || 'x') }
   function loadPrefs() {
-    var p = { sabado: true, domingo: false, desmarcados: true, foraExpediente: true, corCategoria: false, apagarPassados: true, intervalo: 15, inicio: '', fim: '', colunas: 'prof', listaEspera: true, conforto: false, detalhada: false }
+    var p = { sabado: true, domingo: false, desmarcados: true, foraExpediente: true, corCategoria: false, apagarPassados: true, intervalo: 15, inicio: '', fim: '', colunas: 'prof', listaEspera: true, conforto: false, detalhada: false, almoco: true }
     try { var s = JSON.parse(localStorage.getItem(prefKey()) || '{}'); Object.keys(s).forEach(function (k) { p[k] = s[k] }) } catch (e) {}
     AG.prefs = p
   }
@@ -405,11 +405,40 @@
     return items
   }
 
+  // Intervalo de almoço comum aos dias mostrados: do fim do primeiro turno ao início do segundo
+  // (Configurações › Agenda › Horários). Devolve [início, fim] em minutos, alinhado à grade, ou
+  // null quando não há dois turnos ou quando existe algo marcado dentro do intervalo.
+  function intervaloAlmoco(cols, jan, passo) {
+    var hc = (AG.cfg && AG.cfg.horarios_clinica) || []
+    if (!hc.length) return null
+    var ini = null, fim = null, dias = {}
+    cols.forEach(function (c) { dias[c.data.getDay()] = 1 })
+    for (var d in dias) {
+      var ints = intervalosDia(hc, +d).map(function (h) { return [min(h.hora_inicio), min(h.hora_fim)] }).sort(function (a, b) { return a[0] - b[0] })
+      if (ints.length < 2) { if (ints.length === 1) return null; continue } // dia de turno único: mantém a grade inteira
+      var g0 = ints[0][1], g1 = ints[1][0]
+      ini = ini == null ? g0 : Math.max(ini, g0); fim = fim == null ? g1 : Math.min(fim, g1)
+    }
+    if (ini == null || fim == null) return null
+    ini = jan[0] + Math.ceil((ini - jan[0]) / passo) * passo; fim = jan[0] + Math.floor((fim - jan[0]) / passo) * passo
+    if (fim - ini < passo) return null
+    var ocupado = cols.some(function (c) {
+      return faixas(eventosDa(c)).some(function (it) { return it.i < fim && it.f > ini }) ||
+        bloqueiosDe(c.prof, ymd(c.data)).some(function (b) { return min(b.hora_inicio) < fim && min(b.hora_fim) > ini && !(min(b.hora_inicio) <= jan[0] && min(b.hora_fim) >= jan[1]) })
+    })
+    return ocupado ? null : [ini, fim]
+  }
+
   function renderGrade() {
     var main = el('ag-main'), cols = colunas()
     if (!cols.length) { main.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text3)">Nenhum profissional selecionado.</div>'; return }
     var jan = janelaDia(), passo = +AG.prefs.intervalo || 15, H = Math.round(passo * pxMin())
     var agora = new Date(), hojeS = ymd(hojeLocal()), agoraMin = agora.getHours() * 60 + agora.getMinutes()
+    // Preferência "Mostrar horário de almoço": desligada, o intervalo em que a clínica não atende
+    // (entre os dois turnos) some da grade — a não ser que haja consulta ou compromisso marcado nele.
+    var alm = AG.prefs.almoco === false ? intervaloAlmoco(cols, jan, passo) : null
+    function Y(t) { return (t - jan[0] - (alm ? Math.max(0, Math.min(t, alm[1]) - alm[0]) : 0)) * pxMin() }
+    function noAlmoco(t) { return !!alm && t >= alm[0] && t < alm[1] }
     var h = '<div class="ag-grid" style="grid-template-columns:56px repeat(' + cols.length + ',minmax(150px,1fr))">'
     h += '<div class="ag-corner"></div>'
     cols.forEach(function (c) {
@@ -419,24 +448,25 @@
     })
     // eixo de horário
     h += '<div class="ag-times">'
-    for (var t = jan[0]; t < jan[1]; t += passo) h += '<div class="ag-time" style="height:' + H + 'px;line-height:' + (t % 60 === 0 ? H : H) + 'px">' + (t % 60 === 0 ? hm(t) : '<span style="opacity:.6">' + hm(t) + '</span>') + '</div>'
+    for (var t = jan[0]; t < jan[1]; t += passo) if (!noAlmoco(t)) h += '<div class="ag-time" style="height:' + H + 'px;line-height:' + (t % 60 === 0 ? H : H) + 'px">' + (t % 60 === 0 ? hm(t) : '<span style="opacity:.6">' + hm(t) + '</span>') + '</div>'
     h += '</div>'
     // colunas
     cols.forEach(function (c, ci) {
       var ds = ymd(c.data)
-      h += '<div class="ag-col" data-col="' + ci + '" style="height:' + ((jan[1] - jan[0]) / passo * H) + 'px">'
+      h += '<div class="ag-col" data-col="' + ci + '" style="height:' + Math.round(Y(jan[1]) / (passo * pxMin())) * H + 'px">'
       for (var s = jan[0]; s < jan[1]; s += passo) {
+        if (noAlmoco(s)) continue
         var off = AG.prefs.foraExpediente && !disponivel(c.prof, c.data, s, s + passo)
         h += '<div class="ag-slot' + ((s + passo) % 60 === 0 ? ' h' : '') + (off ? ' off' : '') + '" style="height:' + H + 'px" data-slot="' + hm(s) + '"></div>'
       }
       bloqueiosDe(c.prof, ds).filter(function (b) { return c.cad == null || b.profissional_id == null }).forEach(function (b) {
-        var top = (min(b.hora_inicio) - jan[0]) * pxMin(), alt = (min(b.hora_fim) - min(b.hora_inicio)) * pxMin()
-        if (top + alt <= 0 || top >= (jan[1] - jan[0]) * pxMin()) return
+        var top = Y(min(b.hora_inicio)), alt = Y(min(b.hora_fim)) - top
+        if (top + alt <= 0 || top >= Y(jan[1])) return
         h += '<div class="ag-blk" data-blk="' + b.id + '" style="top:' + Math.max(0, top) + 'px;height:' + Math.max(16, alt) + 'px" title="' + esc(b.titulo) + '"><b>' + esc(b.titulo) + '</b> ' + b.hora_inicio + '–' + b.hora_fim +
           (b.profissional_id == null ? '' : '') + '</div>'
       })
       faixas(eventosDa(c)).forEach(function (it) {
-        var a = it.a, top = (it.i - jan[0]) * pxMin(), alt = Math.max(18, (it.f - it.i) * pxMin() - 1)
+        var a = it.a, top = Y(it.i), alt = Math.max(18, Y(it.f) - Y(it.i) - 1)
         var larg = 100 / it.lanes, esq = larg * it.lane
         var st = STATUS_MAP[a.status] || STATUS_MAP.agendado
         var passado = AG.prefs.apagarPassados && (a.date < hojeS || (a.date === hojeS && it.f < agoraMin))
@@ -445,7 +475,7 @@
           (alt > 30 ? '<span>' + a.fromTime + (a.toTime ? '–' + a.toTime : '') + ((AG.view === 'semana' || c.cad != null) && a.ProfessionalName ? ' · ' + esc(a.ProfessionalName.split(' ')[0]) : '') + (c.cad == null && nomeCadeira(a.cadeira_id) ? ' · ' + esc(nomeCadeira(a.cadeira_id)) : '') + '</span>' : '') +
           ((alt > 46 || (AG.prefs.detalhada && AG.view === 'semana' && alt > 30)) && a.CategoryDescription ? '<br><span style="opacity:.85">' + esc(a.CategoryDescription) + '</span>' : '') + '</div>'
       })
-      if (ds === hojeS && agoraMin >= jan[0] && agoraMin < jan[1]) h += '<div class="ag-now" style="top:' + ((agoraMin - jan[0]) * pxMin()) + 'px"></div>'
+      if (ds === hojeS && agoraMin >= jan[0] && agoraMin < jan[1]) h += '<div class="ag-now" style="top:' + Y(agoraMin) + 'px"></div>'
       h += '</div>'
     })
     main.innerHTML = h + '</div>'
@@ -464,7 +494,7 @@
     })
     // rola para o horário atual ou para o início do expediente
     var alvo = ymd(AG.data) === hojeS ? agoraMin - 60 : jan[0]
-    main.scrollTop = Math.max(0, (alvo - jan[0]) * pxMin())
+    main.scrollTop = Math.max(0, Y(alvo))
   }
 
   // ── Mês ──────────────────────────────────────────────────────────
@@ -1031,7 +1061,7 @@
       chk('sabado', 'Mostrar sábado') + chk('domingo', 'Mostrar domingo') + chk('desmarcados', 'Mostrar desmarcações') +
       chk('foraExpediente', 'Hachurar fora do horário de atendimento') + chk('corCategoria', 'Colorir agendamentos pela categoria (em vez do profissional)') +
       chk('apagarPassados', 'Reduzir brilho de horários passados') +
-      chk('listaEspera', 'Mostrar lista de espera') + chk('detalhada', 'Visualização detalhada na semana') + chk('conforto', 'Modo conforto (linhas mais altas)') +
+      chk('listaEspera', 'Mostrar lista de espera') + chk('almoco', 'Mostrar horário de almoço') + chk('detalhada', 'Visualização detalhada na semana') + chk('conforto', 'Modo conforto (linhas mais altas)') +
       '<div class="ag-row c3"><div><label class="ag-f" style="display:block"><span style="font-size:12px;color:var(--text3)">INTERVALO</span></label><select class="ag-in" id="agp-int">' + [10, 15, 20, 30, 60].map(function (m) { return '<option value="' + m + '"' + (+p.intervalo === m ? ' selected' : '') + '>' + m + ' min</option>' }).join('') + '</select></div>' +
         '<div><span style="font-size:12px;color:var(--text3)">INÍCIO DA GRADE</span><input class="ag-in" type="time" id="agp-ini" value="' + (p.inicio || '') + '"></div>' +
         '<div><span style="font-size:12px;color:var(--text3)">FIM DA GRADE</span><input class="ag-in" type="time" id="agp-fim" value="' + (p.fim || '') + '"></div></div>' +

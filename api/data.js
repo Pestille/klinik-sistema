@@ -51,7 +51,7 @@ var ROTA_PERMISSAO = {
     'dre': 'financeiro.dre',
     'fin-contas': { GET: 'financeiro.acessar', POST: 'financeiro.editar_contas' }, 'fin-categorias': { GET: 'financeiro.acessar', POST: 'financeiro.editar_contas' },
     'fin-fornecedores': 'financeiro.contas', 'fin-movimentos': 'financeiro.conta_corrente', 'fin-lancamento': 'financeiro.conta_corrente', 'fin-fluxo': 'financeiro.fluxo_caixa',
-    'fin-pagar': 'financeiro.contas', 'fin-pagar-baixa': 'financeiro.dar_baixa', 'fin-pagar-estornar': 'financeiro.editar_contas', 'fin-receber': 'financeiro.contas',
+    'fin-pagar': 'financeiro.contas', 'fin-recorrentes': 'financeiro.contas', 'fin-pagar-baixa': 'financeiro.dar_baixa', 'fin-pagar-estornar': 'financeiro.editar_contas', 'fin-receber': 'financeiro.contas',
     'fin-receber-baixa': 'financeiro.dar_baixa', 'fin-recebiveis': { GET: 'financeiro.acessar', POST: 'financeiro.dar_baixa' }, 'fin-convenios': { GET: 'financeiro.controle_planos', POST: 'financeiro.dar_baixa' },
     'fin-boletos': 'financeiro.controle_boletos', 'fin-conciliacao': 'financeiro.conciliacoes', 'fin-taxas': { GET: 'financeiro.acessar', POST: 'configuracoes.editar' }, 'fin-regua': { GET: 'financeiro.acessar', POST: 'configuracoes.editar' },
     'conciliacoes-listar': 'financeiro.conciliacoes', 'conciliacao-importar': 'financeiro.conciliacoes',
@@ -97,7 +97,7 @@ var ROTA_PERMISSAO = {
     'paciente-evolucoes': { GET: 'pacientes.prontuario', POST: 'pacientes.ficha_clinica' }, 'fichas-especialidade': { GET: 'pacientes.prontuario', POST: 'pacientes.ficha_clinica' }, 'paciente-indicacoes': 'pacientes.indicacoes',
     'documento-modelos': { GET: 'pacientes.documentos', POST: 'configuracoes.editar' },
     // Orçamentos e tabelas de preço (lib/rotas/orcamentos.js)
-    'crc-filas': { GET: 'crc.acessar', POST: 'crc.editar' }, 'crc-quadro': 'crc.acessar', 'crc-cartao': 'crc.acessar', 'crc-interacao': 'crc.acessar', 'crc-interacoes': 'crc.acessar',
+    'crc-filas': { GET: 'crc.acessar', POST: 'crc.editar' }, 'crc-quadro': 'crc.acessar', 'crc-cartao': 'crc.acessar', 'crc-interacao': 'crc.acessar', 'crc-interacoes': 'crc.acessar', 'crc-anexo': 'crc.acessar',
     'precos-tabelas': { GET: 'pacientes.orcamentos', POST: 'configuracoes.editar' }, 'precos-itens': { GET: 'pacientes.orcamentos', POST: 'configuracoes.editar' },
     'orcamento-duplicar': 'pacientes.orcamentos', 'orcamento-documento': 'pacientes.orcamentos', 'orcamento-email': 'pacientes.orcamentos', 'documento-preparar': 'pacientes.documentos', 'documentos-emitidos': 'pacientes.documentos',
     // Metas, dashboard, relatórios
