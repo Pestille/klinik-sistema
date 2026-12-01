@@ -99,7 +99,7 @@ var ROTA_PERMISSAO = {
     // Orçamentos e tabelas de preço (lib/rotas/orcamentos.js)
     'crc-filas': { GET: 'crc.acessar', POST: 'crc.editar' }, 'crc-quadro': 'crc.acessar', 'crc-cartao': 'crc.acessar', 'crc-interacao': 'crc.acessar', 'crc-interacoes': 'crc.acessar',
     'precos-tabelas': { GET: 'pacientes.orcamentos', POST: 'configuracoes.editar' }, 'precos-itens': { GET: 'pacientes.orcamentos', POST: 'configuracoes.editar' },
-    'orcamento-duplicar': 'pacientes.orcamentos', 'orcamento-documento': 'pacientes.orcamentos', 'documento-preparar': 'pacientes.documentos', 'documentos-emitidos': 'pacientes.documentos',
+    'orcamento-duplicar': 'pacientes.orcamentos', 'orcamento-documento': 'pacientes.orcamentos', 'orcamento-email': 'pacientes.orcamentos', 'documento-preparar': 'pacientes.documentos', 'documentos-emitidos': 'pacientes.documentos',
     // Metas, dashboard, relatórios
     'metas': 'metas.acessar', 'metas-visualizar': 'metas.acessar', 'metas-config': { GET: 'metas.acessar', POST: 'metas.editar' },
     'dashboard-analitico': 'dashboard.acessar', 'analytics': 'dashboard.acessar',

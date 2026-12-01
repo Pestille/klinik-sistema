@@ -119,7 +119,9 @@
           }).join('') + '</tbody></table></div>' +
           (o.observacoes ? '<div class="ag-hint">' + esc(o.observacoes) + '</div>' : '') +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-sm" data-ac="editar" data-id="' + o.id + '">' + (o.status === 'aprovado' ? 'Abrir' : 'Editar') + '</button>' +
+            (o.status === 'aprovado' ? '<button class="btn btn-sm" data-ac="desaprovar" data-id="' + o.id + '">Desaprovar</button>' : '<button class="btn btn-sm" data-ac="aprovar" data-id="' + o.id + '">Aprovar</button>') +
             '<button class="btn btn-sm" data-ac="imprimir" data-id="' + o.id + '">Imprimir</button><button class="btn btn-sm" data-ac="whatsapp" data-id="' + o.id + '">Enviar por WhatsApp</button>' +
+            '<button class="btn btn-sm" data-ac="email" data-id="' + o.id + '">Enviar por e-mail</button>' +
             '<button class="btn btn-sm" data-ac="duplicar" data-id="' + o.id + '">Duplicar</button>' +
             (itens.length ? '<button class="btn btn-sm" data-ac="contrato" data-id="' + o.id + '">Gerar contrato</button>' : '') +
             (o.status !== 'aprovado' ? '<button class="btn btn-sm" data-ac="excluir" data-id="' + o.id + '" style="color:var(--red)">Excluir</button>' : '') + '</div></div>' : '') +
@@ -164,12 +166,31 @@
         var id = +this.getAttribute('data-id'), ac = this.getAttribute('data-ac')
         if (ac === 'editar') return abrirOrcamentoModal(id)
         if (ac === 'imprimir') return imprimirOrcamento(id)
+        // Aprovar/Desaprovar direto da lista: abre o orçamento e já chama a ação (como no menu ⋮ do Clinicorp)
+        if (ac === 'aprovar') { await abrirOrcamentoModal(id); return window.aprovarOrcamento && aprovarOrcamento() }
+        if (ac === 'desaprovar') { await abrirOrcamentoModal(id); return window.abrirDesaprovarModal && abrirDesaprovarModal(id) }
+        if (ac === 'email') return enviarOrcamentoEmail(id, this)
         if (ac === 'whatsapp') return enviarOrcamentoWhatsApp(id)
         if (ac === 'duplicar') return duplicarOrcamento(id)
         if (ac === 'contrato') return window.gerarContratoOrcamento && gerarContratoOrcamento(id)
         if (ac === 'excluir') return excluirOrcamento(id)
       }
     })
+  }
+
+  async function enviarOrcamentoEmail(id, btn) {
+    var d = await apiData('orcamento-documento', { id: id })
+    if (!d.success) return alert(d.error || 'Erro')
+    var email = String((d.paciente || {}).email || '').trim()
+    if (!email) return alert('O paciente não tem e-mail cadastrado. Preencha o e-mail na aba Cadastro.')
+    if (!confirm('Enviar este orçamento para ' + email + '?')) return
+    var txt = btn ? btn.textContent : ''
+    if (btn) { btn.disabled = true; btn.textContent = 'Enviando...' }
+    try {
+      var r = await apiPost('orcamento-email', { id: id })
+      alert(r.success ? 'Orçamento enviado para ' + r.enviado_para + '.' : (r.error || 'Não foi possível enviar o e-mail.'))
+    } catch (e) { alert('Erro: ' + e.message) }
+    if (btn) { btn.disabled = false; btn.textContent = txt }
   }
 
   async function duplicarOrcamento(id) {
