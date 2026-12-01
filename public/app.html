@@ -3471,6 +3471,10 @@ function abrirConfigParcelas(orcId,orcData,aprovadoPor){
     '</div>'
 
   document.body.appendChild(m)
+  // Leva para as parcelas a forma de pagamento já escolhida no orçamento
+  var cpFormaOrc=String(orcData.forma_pagamento||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  var cpFormaSel=/credito/.test(cpFormaOrc)?'credito':/debito/.test(cpFormaOrc)?'debito':/pix/.test(cpFormaOrc)?'pix':/dinheiro/.test(cpFormaOrc)?'dinheiro':/boleto/.test(cpFormaOrc)?'boleto':''
+  if(cpFormaSel){var cpSel=document.getElementById('cp-forma-pag');if(cpSel)cpSel.value=cpFormaSel}
   m.onclick=function(ev){if(ev.target===m)return}
 
   // Toggle entrada fields
@@ -3561,7 +3565,8 @@ async function confirmarGeracaoParcelas(orcId){
     })
     if(r.success){
       fecharConfigParcelas(false)
-      alert('Parcelas geradas com sucesso! '+(r.parcelas?r.parcelas.length:0)+' parcelas criadas.')
+      var nParcGer=r.parcelas?r.parcelas.length:0
+      alert('Parcelas geradas com sucesso! '+nParcGer+(nParcGer===1?' parcela criada.':' parcelas criadas.'))
     }else{
       alert(r.error||'Erro ao gerar parcelas')
       btn.disabled=false;btn.textContent='Gerar Parcelas'
@@ -7414,7 +7419,7 @@ async function renderPlanoFichaClinica(el,p){
               '<div style="min-width:180px"><div style="font-size:10px;color:var(--text3)">Procedimento</div><div style="font-size:13px;color:var(--text);font-weight:500">'+escHtml(it.procedimento_nome||'—')+'</div></div>'+
               '<div style="min-width:80px"><div style="font-size:10px;color:var(--text3)">Status</div><div style="font-size:13px;color:var(--text)">Executado</div></div>'+
               '<div style="min-width:90px"><div style="font-size:10px;color:var(--text3)">Data de Execucao</div><div style="font-size:13px;color:var(--text)">'+fmtDt(it.data_execucao)+'</div></div>'+
-              '<div style="min-width:80px"><div style="font-size:10px;color:var(--text3)">Dente/Regiao</div><div style="font-size:13px;color:var(--text)">'+escHtml(it.dente||it.regiao||'—')+'</div></div>'+
+              '<div style="min-width:80px"><div style="font-size:10px;color:var(--text3)">Dente/Região</div><div style="font-size:13px;color:var(--text)">'+escHtml(it.dente||it.regiao||'—')+'</div></div>'+
               '<div style="min-width:150px"><div style="font-size:10px;color:var(--text3)">Profissional</div><div style="font-size:13px;color:#E65100;font-weight:500">'+escHtml(it.profissional_nome||'—')+'</div></div>'+
               '<div style="margin-left:auto;text-align:right"><div style="font-size:10px;color:var(--text3)">Valor</div><div style="font-size:14px;font-weight:600;color:var(--text)">'+fmtBrl(it.valor_unitario*(it.quantidade||1))+'</div></div>'+
             '</div>'
@@ -7449,7 +7454,7 @@ async function renderPlanoFichaClinica(el,p){
                 var btns=sa==='em_analise'?bAut+bNeg:sa==='autorizado'?bExe+bNeg:sa==='negado'?bAut:bExe
                 return btns+'<div style="min-width:90px"><div style="font-size:10px;color:var(--text3)">Status</div><div style="font-size:13px;font-weight:500;color:'+rot[1]+'">'+rot[0]+'</div>'+(sa&&it.guia?'<div style="font-size:11px;color:var(--text3)">Guia '+escHtml(it.guia)+'</div>':'')+(sa==='negado'&&it.autorizacao_obs?'<div style="font-size:11px;color:var(--text3)">'+escHtml(it.autorizacao_obs)+'</div>':'')+'</div>'
               })()+
-              '<div style="min-width:80px"><div style="font-size:10px;color:var(--text3)">Dente/Regiao</div><div style="font-size:13px">'+escHtml(it.dente||it.regiao||'—')+'</div></div>'+
+              '<div style="min-width:80px"><div style="font-size:10px;color:var(--text3)">Dente/Região</div><div style="font-size:13px">'+escHtml(it.dente||it.regiao||'—')+'</div></div>'+
               '<div style="margin-left:auto;text-align:right"><div style="font-size:10px;color:var(--text3)">Valor</div><div style="font-size:14px;font-weight:600;color:#E65100">'+fmtBrl(it.valor_unitario*(it.quantidade||1))+'</div></div>'+
             '</div>'
           })
