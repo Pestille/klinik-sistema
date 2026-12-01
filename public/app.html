@@ -2949,7 +2949,7 @@ function renderOrcModal(){
             '<div style="display:flex;justify-content:space-between;border-top:1px solid #E0E0E0;padding-top:8px;margin-top:8px" id="orc-total-liq-row"><span style="font-size:13px;color:#757575">Total do paciente</span><span style="font-size:16px;font-weight:600;color:#1B5E3B" id="orc-total-liq">'+fmtBrl(totalPart-(d.desconto||0))+'</span></div>'+
             '<div style="justify-content:space-between;margin-top:8px;display:'+(totalPlano>0?'flex':'none')+'" id="orc-total-plano-row"><span style="font-size:13px;color:#757575">Coberto pelo plano</span><span style="font-size:14px;font-weight:500;color:#E65100" id="orc-total-plano">'+fmtBrl(totalPlano)+'</span></div>'+
           '</div>'+
-          '<div onclick="abrirPagamentoModal()" style="color:#1565C0;font-size:13px;cursor:pointer;margin-bottom:16px;text-align:center">Definir Forma de Pagamento'+(d.forma_pagamento?' ('+d.forma_pagamento+')':'')+'</div>'+
+          '<div style="margin-bottom:16px;text-align:center"><button type="button" class="btn" onclick="abrirPagamentoModal()" style="width:100%">Definir Forma de Pagamento'+(d.forma_pagamento?' ('+escHtml(d.forma_pagamento)+')':'')+'</button></div>'+
           '<div style="display:flex;gap:8px">'+
             (d.id&&(d.status==='aberto'||d.status==='desaprovado'||d.status==='reprovado')?'<button onclick="aprovarOrcamento()" style="flex:1;background:#034030;color:#fff;border:none;border-radius:6px;padding:12px;font-size:14px;font-weight:500;cursor:pointer;font-family:Roboto,sans-serif;transition:background .15s">Aprovar</button>'+
             '<button onclick="reprovarOrcamento()" style="flex:1;background:#C62828;color:#fff;border:none;border-radius:6px;padding:12px;font-size:14px;font-weight:500;cursor:pointer;font-family:Roboto,sans-serif;transition:background .15s">Reprovar</button>':'')+
@@ -3390,6 +3390,18 @@ async function confirmarAprovacao(){
   }catch(e){alert('Erro: '+e.message);btn.disabled=false;btn.textContent='Aprovar'}
 }
 
+// 1º vencimento padrão: dia 10 do mês seguinte (regra que já valia)
+function cpPrimeiroVencPadrao(){
+  var h=new Date(),d=new Date(h.getFullYear(),h.getMonth()+1,10)
+  return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)
+}
+// Vencimento da parcela i (0 = primeira): mesmo dia, mês a mês, limitado ao último dia do mês
+function cpVencimentoParcela(primeiro,i){
+  var p=String(primeiro||cpPrimeiroVencPadrao()).split('-').map(Number)
+  var mesAbs=(p[1]-1)+i,ano=p[0]+Math.floor(mesAbs/12),mes=mesAbs%12
+  var dia=Math.min(p[2],new Date(ano,mes+1,0).getDate())
+  return new Date(ano,mes,dia)
+}
 function abrirConfigParcelas(orcId,orcData,aprovadoPor){
   var old=document.getElementById('config-parcelas-modal');if(old)old.remove()
   var valorTotal=+(orcData.valor_total||0)
@@ -3442,8 +3454,8 @@ function abrirConfigParcelas(orcId,orcData,aprovadoPor){
           '<input type="number" id="cp-num-parcelas" value="'+(orcData.parcelas||1)+'" min="1" max="60" oninput="cpAtualizarPreview()" style="width:100%;border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;color:var(--text);outline:none;box-sizing:border-box">'+
         '</div>'+
         '<div>'+
-          '<label style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Dia de Vencimento</label>'+
-          '<input type="number" id="cp-dia-venc" value="10" min="1" max="28" style="width:100%;border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;color:var(--text);outline:none;box-sizing:border-box" oninput="cpAtualizarPreview()">'+
+          '<label style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">1º Vencimento</label>'+
+          '<input type="date" id="cp-primeiro-venc" value="'+cpPrimeiroVencPadrao()+'" onchange="cpAtualizarPreview()" style="width:100%;border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;color:var(--text);outline:none;box-sizing:border-box" oninput="cpAtualizarPreview()">'+
         '</div>'+
         '<div>'+
           '<label style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Forma de Pagamento</label>'+
@@ -3500,7 +3512,8 @@ function cpAtualizarPreview(){
   var entradaValor=temEntrada?parseFloat(document.getElementById('cp-entrada-valor').value)||0:0
   var entradaForma=document.getElementById('cp-entrada-forma').value
   var numParc=parseInt(document.getElementById('cp-num-parcelas').value)||1
-  var diaVenc=parseInt(document.getElementById('cp-dia-venc').value)||10
+  var primeiroVenc=(document.getElementById('cp-primeiro-venc')||{}).value||cpPrimeiroVencPadrao()
+  var diaVenc=parseInt(primeiroVenc.slice(8),10)||10
   var formaPag=document.getElementById('cp-forma-pag').value
 
   var restante=valorLiq-entradaValor
@@ -3517,12 +3530,10 @@ function cpAtualizarPreview(){
     html+='<tr style="border-bottom:1px solid #f0f0f0"><td style="padding:8px 12px">'+n+'</td><td style="padding:8px 12px;color:#1565C0;font-weight:500">ENTRADA</td><td style="padding:8px 12px">'+(formaLabel[entradaForma]||entradaForma)+'</td><td style="padding:8px 12px">Hoje</td><td style="padding:8px 12px;text-align:right;font-weight:500;color:#1B5E3B">'+fmtBrl(entradaValor)+'</td></tr>'
   }
 
-  var hoje=new Date()
+  var primVenc=(document.getElementById('cp-primeiro-venc')||{}).value
   for(var i=0;i<numParc;i++){
     n++
-    var dt=new Date(hoje.getFullYear(),hoje.getMonth()+i+1,1)
-    var lastDay=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate()
-    dt.setDate(Math.min(diaVenc,lastDay))
+    var dt=cpVencimentoParcela(primVenc,i)
     var dtStr=('0'+dt.getDate()).slice(-2)+'/'+('0'+(dt.getMonth()+1)).slice(-2)+'/'+dt.getFullYear()
     var val=(i===numParc-1)?Math.round((restante-valorParc*(numParc-1))*100)/100:valorParc
     html+='<tr style="border-bottom:1px solid #f0f0f0"><td style="padding:8px 12px">'+n+'</td><td style="padding:8px 12px">Parcela '+(i+1)+'/'+numParc+'</td><td style="padding:8px 12px">'+(formaLabel[formaPag]||formaPag)+'</td><td style="padding:8px 12px">'+dtStr+'</td><td style="padding:8px 12px;text-align:right;font-weight:500;color:#1B5E3B">'+fmtBrl(val)+'</td></tr>'
@@ -3548,7 +3559,8 @@ async function confirmarGeracaoParcelas(orcId){
   var entradaValor=temEntrada?parseFloat(document.getElementById('cp-entrada-valor').value)||0:0
   var entradaForma=document.getElementById('cp-entrada-forma').value
   var numParc=parseInt(document.getElementById('cp-num-parcelas').value)||1
-  var diaVenc=parseInt(document.getElementById('cp-dia-venc').value)||10
+  var primeiroVenc=(document.getElementById('cp-primeiro-venc')||{}).value||cpPrimeiroVencPadrao()
+  var diaVenc=parseInt(primeiroVenc.slice(8),10)||10
   var formaPag=document.getElementById('cp-forma-pag').value
   var gerarAsaas=document.getElementById('cp-gerar-asaas').checked
 
@@ -3560,6 +3572,7 @@ async function confirmarGeracaoParcelas(orcId){
       entrada_forma:entradaForma,
       parcelas:numParc,
       dia_vencimento:diaVenc,
+      primeiro_vencimento:primeiroVenc,
       forma_pagamento:formaPag,
       gerar_cobrancas:gerarAsaas
     })
@@ -5402,7 +5415,7 @@ async function callClaude(p) {
     const d=await r.json()
     return d.content?.[0]?.text||'Erro ao gerar.'
   } catch(e) {
-    return`Olá! Somos a Klinov 💛\n\nSentimos sua falta! Temos horários disponíveis essa semana.\n\n📍 Rua Padre João Crippa, 2012\n📞 (67) 99931-5131`
+    return`Olá! Somos a Klinov 💛\n\nSentimos sua falta! Temos horários disponíveis essa semana.\n\n📍 Rua Padre João Crippa, 2012\n📞 (67) 99991-5131`
   }
 }
 
@@ -5415,9 +5428,9 @@ async function gerarScriptIA() {
   const out=document.getElementById('ia-output')
   el.classList.remove('hidden')
   out.textContent='Gerando...'
-  const s=await callClaude(`Você é recepcionista da Klinov, Campo Grande MS (Rua Padre João Crippa 2012, tel: (67) 99931-5131). Gere mensagem WhatsApp de ${tipo} para ${nome}, ausente há ${dias} dias. Mencione ${proc}. Tom caloroso. 3 parágrafos. CTA.`)
+  const s=await callClaude(`Você é recepcionista da Klinov, Campo Grande MS (Rua Padre João Crippa 2012, tel: (67) 99991-5131). Gere mensagem WhatsApp de ${tipo} para ${nome}, ausente há ${dias} dias. Mencione ${proc}. Tom caloroso. 3 parágrafos. CTA.`)
   out.textContent=s; window._iaScript=s
-  document.getElementById('ia-wa').href=`https://wa.me/5567999315131?text=${encodeURIComponent(s)}`
+  document.getElementById('ia-wa').href=`https://wa.me/5567999915131?text=${encodeURIComponent(s)}`
 }
 
 async function gerarScriptModal() {
@@ -5426,11 +5439,11 @@ async function gerarScriptModal() {
   const proc=document.getElementById('ms-proc').value
   document.getElementById('ms-loading').classList.remove('hidden')
   document.getElementById('ms-result').classList.add('hidden')
-  const s=await callClaude(`Você é recepcionista da Klinov. Gere mensagem WhatsApp de ${tipo} para ${nome}, mencione ${proc}. Tom caloroso. 3 parágrafos. CTA. Tel: (67) 99931-5131`)
+  const s=await callClaude(`Você é recepcionista da Klinov. Gere mensagem WhatsApp de ${tipo} para ${nome}, mencione ${proc}. Tom caloroso. 3 parágrafos. CTA. Tel: (67) 99991-5131`)
   document.getElementById('ms-loading').classList.add('hidden')
   document.getElementById('ms-result').classList.remove('hidden')
   document.getElementById('ms-output').textContent=s; window._msScript=s
-  document.getElementById('ms-wa').href=`https://wa.me/5567999315131?text=${encodeURIComponent(s)}`
+  document.getElementById('ms-wa').href=`https://wa.me/5567999915131?text=${encodeURIComponent(s)}`
 }
 
 async function iaQuick(p) {

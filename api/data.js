@@ -3670,7 +3670,8 @@ async function handlerInterno(req, res, cap) {
             var gpEntradaForma = gp.entrada_forma || 'pix'
             var gpParcelas = parseInt(gp.parcelas) || parseInt(gpO.parcelas) || 1
             var gpFormaPag = gp.forma_pagamento || gpO.forma_pagamento || 'boleto'
-            var gpDiaVenc = parseInt(gp.dia_vencimento) || 10
+            var gpPrimeiroVenc = /^\d{4}-\d{2}-\d{2}$/.test(String(gp.primeiro_vencimento || '')) && !isNaN(new Date(gp.primeiro_vencimento + 'T12:00:00').getTime()) ? gp.primeiro_vencimento : ''
+            var gpDiaVenc = gpPrimeiroVenc ? parseInt(gpPrimeiroVenc.slice(8), 10) : (parseInt(gp.dia_vencimento) || 10)
             var gpDesconto = parseFloat(gpO.desconto) || 0
             var gpValorTotal = parseFloat(gpO.valor_total) || 0
             var gpGerarAsaas = gp.gerar_cobrancas !== false
@@ -3802,11 +3803,23 @@ async function handlerInterno(req, res, cap) {
             var gpTotalParcComEntrada = gpParcelas + (gpEntradaValor > 0 ? 1 : 0)
             for (var gpi = 0; gpi < gpParcelas; gpi++) {
                 gpNumero++
-                // Calculate due date: next months from today, on the configured day
-                var gpBaseDate = new Date()
-                gpBaseDate.setMonth(gpBaseDate.getMonth() + gpi + 1)
-                gpBaseDate.setDate(Math.min(gpDiaVenc, new Date(gpBaseDate.getFullYear(), gpBaseDate.getMonth() + 1, 0).getDate()))
-                var gpVenc = gpBaseDate.toISOString().slice(0, 10)
+                // Vencimento: com "1º vencimento" informado, as parcelas seguem mês a mês a
+                // partir dele (mesmo dia, limitado ao último dia do mês). Sem ele, vale a
+                // regra antiga: dia configurado, a partir do mês seguinte.
+                var gpVenc
+                if (gpPrimeiroVenc) {
+                    var gpP = gpPrimeiroVenc.split('-').map(Number)
+                    var gpMesAbs = (gpP[1] - 1) + gpi
+                    var gpAno = gpP[0] + Math.floor(gpMesAbs / 12), gpMes = gpMesAbs % 12
+                    var gpDia = Math.min(gpP[2], new Date(gpAno, gpMes + 1, 0).getDate())
+                    gpVenc = gpAno + '-' + ('0' + (gpMes + 1)).slice(-2) + '-' + ('0' + gpDia).slice(-2)
+                } else {
+                    var gpBaseDate = new Date()
+                    gpBaseDate.setDate(1)
+                    gpBaseDate.setMonth(gpBaseDate.getMonth() + gpi + 1)
+                    gpBaseDate.setDate(Math.min(gpDiaVenc, new Date(gpBaseDate.getFullYear(), gpBaseDate.getMonth() + 1, 0).getDate()))
+                    gpVenc = gpBaseDate.getFullYear() + '-' + ('0' + (gpBaseDate.getMonth() + 1)).slice(-2) + '-' + ('0' + gpBaseDate.getDate()).slice(-2)
+                }
 
                 // Last parcela gets the remainder to handle rounding
                 var gpVal = (gpi === gpParcelas - 1) ? Math.round((gpValorRestante - gpValorParcela * (gpParcelas - 1)) * 100) / 100 : gpValorParcela

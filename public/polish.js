@@ -161,4 +161,54 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dicaAtalho)
   else dicaAtalho()
+  // ── Texto clicável vira botão ───────────────────────────────────
+  // Regra de tela do Klinov: nada de frase/palavra solta que abre algo ao clicar;
+  // toda ação é um botão. Em vez de reescrever cada tela, este passo acha os
+  // textos com cara de link (azul ou sublinhado, sem borda nem fundo) e dá a eles
+  // aparência e comportamento de botão. Linhas de tabela, abas, menu e calendário
+  // ficam de fora.
+  var FORA = '#sidebar,#topbar,nav,table,[class*="tab"],[class*="cal"],[class*="chip"],.kc-drop,.user-menu-dd,.search-dropdown,#pl-cmd,.kl-btn-texto,button'
+  function pareceLink(e) {
+    if (e.tagName !== 'A' && e.tagName !== 'SPAN') return false
+    if (e.classList.contains('kl-btn-texto') || e.closest(FORA)) return false
+    var clicavel = e.hasAttribute('onclick') || (e.tagName === 'A' && (e.getAttribute('href') || '#').charAt(0) === '#') || e.hasAttribute('data-opo-edit')
+    var cs = getComputedStyle(e)
+    if (!clicavel && cs.cursor !== 'pointer') return false
+    if (e.children.length > 1 || (e.children.length === 1 && e.children[0].tagName !== 'svg')) return false
+    var t = (e.textContent || '').trim()
+    if (t.length < 2 || t.length > 48) return false
+    if (parseFloat(cs.borderTopWidth) > 0 || (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent')) return false
+    // "azul de link" em qualquer tom (as telas usam mais de um) ou texto sublinhado
+    var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(cs.color) || [0, 0, 0, 0]
+    var azul = +m[3] > 150 && +m[3] > +m[1] + 60 && +m[3] > +m[2] + 30
+    return azul || /underline/.test(cs.textDecorationLine || cs.textDecoration || '')
+  }
+  function abotoar(raiz) {
+    if (!raiz || !raiz.querySelectorAll) return
+    var lista = raiz.querySelectorAll('a,span')
+    for (var i = 0; i < lista.length; i++) {
+      var e = lista[i]
+      if (!pareceLink(e)) continue
+      e.classList.add('kl-btn-texto')
+      e.setAttribute('role', 'button')
+      if (!e.hasAttribute('tabindex')) e.setAttribute('tabindex', '0')
+    }
+  }
+  document.addEventListener('keydown', function (ev) {
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.classList && ev.target.classList.contains('kl-btn-texto')) { ev.preventDefault(); ev.target.click() }
+  })
+  var filaBotoes = [], agendado = false
+  function processarFila() { agendado = false; var f = filaBotoes; filaBotoes = []; f.forEach(abotoar) }
+  function iniciarBotoes() {
+    abotoar(document.body)
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) for (var j = 0; j < muts[i].addedNodes.length; j++) {
+        var n = muts[i].addedNodes[j]
+        if (n.nodeType === 1) filaBotoes.push(n.parentNode && n.parentNode.nodeType === 1 ? n.parentNode : n)
+      }
+      if (filaBotoes.length && !agendado) { agendado = true; requestAnimationFrame(processarFila) }
+    }).observe(document.body, { childList: true, subtree: true })
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarBotoes); else iniciarBotoes()
+
 })()

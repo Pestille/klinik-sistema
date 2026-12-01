@@ -34,7 +34,7 @@
     sino.onclick = function (e) { e.stopPropagation(); alternarNotif() }
     var vid = botaoTopo('Vídeos'); if (vid) { vid.title = 'Tutoriais'; vid.onclick = function () { nav('tutoriais') } }
     var sup = botaoTopo('Suporte')
-    if (sup) sup.onclick = function () { window.open('https://wa.me/5567999315131?text=' + encodeURIComponent('Olá! Preciso de ajuda com o Klinov (' + ((window.KLINOV_USER && KLINOV_USER.nome) || '') + ').'), '_blank') }
+    if (sup) sup.onclick = function () { window.open('https://wa.me/5567999915131?text=' + encodeURIComponent('Olá! Preciso de ajuda com o Klinov (' + ((window.KLINOV_USER && KLINOV_USER.nome) || '') + ').'), '_blank') }
   }
 
   // ════════════════════════════════════════════════════════════════

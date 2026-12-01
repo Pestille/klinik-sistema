@@ -186,3 +186,8 @@ select.ag-in { cursor: pointer }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important }
 }
+
+/* ── Texto clicável com aparência de botão (ver polish.js) ── */
+.kl-btn-texto{display:inline-flex!important;align-items:center;gap:4px;padding:4px 12px!important;border:1.5px solid var(--green3)!important;border-radius:6px!important;background:transparent;color:var(--green)!important;font-size:12px!important;font-weight:500!important;text-decoration:none!important;line-height:1.5;cursor:pointer;white-space:nowrap;transition:background .12s ease}
+.kl-btn-texto:hover{background:var(--green-light)}
+.kl-btn-texto:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(46,125,82,.12)}
