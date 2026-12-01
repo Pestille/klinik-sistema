@@ -2303,7 +2303,7 @@ async function abrirProntuario(nome, id) {
           '</div>'+
         '</div>'+
         '<div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">'+
-          '<div style="display:flex;gap:8px"><button class="pdt-icon-btn" title="Excluir" onclick="pacExcluir()">🗑</button><button class="pdt-icon-btn" title="'+(p.ativo===0?'Reativar':'Inativar')+'" onclick="pacAlternarAtivo()">🚫</button><button class="pdt-icon-btn" title="Imprimir ficha" onclick="pacImprimir()">🖨</button><button class="pdt-icon-btn" title="Gerar Link para Agendamento Online" onclick="abrirLinkAgendamento('+p.id+',\''+String(tel||'').replace(/\D/g,'')+'\')">📅</button><button class="pdt-icon-btn" title="Link de agendamento por indicação" onclick="abrirLinkIndicacao('+p.id+')">🔗</button><button class="pdt-icon-btn" title="WhatsApp" onclick="window.open(\'https://wa.me/55'+(tel||'').replace(/\\D/g,'')+'\')">💬</button><button class="pdt-btn-outline" onclick="abrirCadastroPaciente()">+ Novo Paciente</button></div>'+
+          '<div style="display:flex;gap:8px"><button class="pdt-icon-btn" title="Excluir" onclick="pacExcluir()">🗑</button><button class="pdt-icon-btn" title="'+(p.ativo===0?'Reativar':'Inativar')+'" onclick="pacAlternarAtivo()">🚫</button><button class="pdt-icon-btn" title="Imprimir ficha" onclick="pacImprimir()">🖨</button><button class="pdt-icon-btn" title="Gerar Link para Agendamento Online" onclick="abrirLinkAgendamento('+p.id+',\''+String(tel||'').replace(/\D/g,'')+'\')">📅</button><button class="pdt-icon-btn" title="Link de agendamento por indicação" onclick="abrirLinkIndicacao('+p.id+')">🔗</button><button class="pdt-icon-btn" title="WhatsApp" onclick="window.open(\'https://wa.me/55'+(tel||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'')+'\')">💬</button><button class="pdt-btn-outline" onclick="abrirCadastroPaciente()">+ Novo Paciente</button></div>'+
           '<div style="display:flex;gap:8px"><div style="border:1px solid #e0e0e0;border-radius:4px;padding:8px 14px;font-size:12px;color:#616161"><span>🕐 Alerta de retorno</span><div style="color:#E65100;cursor:pointer;margin-top:2px" onclick="novoAlertaRetorno({id:_prontData.paciente.id,nome:_prontData.paciente.nome,telefone:_prontData.paciente.telefone})">Criar alerta</div></div>'+'<div style="border:1px solid #e0e0e0;border-radius:4px;padding:8px 14px;font-size:12px;color:#616161"><span>📅 Consulta</span><div style="color:#E65100;cursor:pointer;margin-top:2px" onclick="novoAgendamentoPaciente({id:_prontData.paciente.id,nome:_prontData.paciente.nome,telefone:_prontData.paciente.telefone})">Agendar</div></div></div>'+
         '</div>'+
       '</div>'
@@ -4015,7 +4015,8 @@ function renderCRMCounts(inativos) {
 }
 
 function renderCRM() {
-  const data=ST.inativos||[]
+  // o servidor envia telefone, ultima_visita e dias_ausente
+  const data=(ST.inativos||[]).map(i=>Object.assign({},i,{dias:i.dias!=null?i.dias:(+i.dias_ausente||0),ultima:i.ultima||(i.ultima_visita?fmtDt(String(i.ultima_visita).slice(0,10)):'—'),tel:i.tel||i.telefone||''}))
   renderCRMCounts(data)
   const f=document.getElementById('crm-filter').value
   const map={urgente:i=>i.dias>365,alta:i=>i.dias>270&&i.dias<=365,media:i=>i.dias<=270}
@@ -4024,8 +4025,9 @@ function renderCRM() {
   const bmap={urgente:'badge-red',alta:'badge-orange',media:'badge-green'}
   const lmap={urgente:'URGENTE',alta:'ALTA',media:'MÉDIA'}
   document.getElementById('crm-table').innerHTML=filtered.map((p,i)=>{
-    const wa=`https://wa.me/55?text=${encodeURIComponent('Olá '+p.nome.split(' ')[0]+'! É a Klinov. Sentimos sua falta! 😊')}`
-    return`<tr><td class="text-muted">${i+1}</td><td><div class="pname">${escHtml(p.nome)}</div></td><td class="text-muted">${p.ultima}</td><td style="color:var(--red);font-weight:500">${p.dias}d</td><td><span class="badge ${bmap[pr(p.dias)]}">${lmap[pr(p.dias)]}</span></td><td><a href="${wa}" target="_blank" class="wa-btn">WhatsApp</a></td></tr>`
+    const telWa=String(p.tel||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'')
+    const wa=telWa?`https://wa.me/55${telWa}?text=${encodeURIComponent('Olá, '+String(p.nome||'').split(' ')[0]+'! Tudo bem? Faz um tempo que você não vem nos visitar. Quer agendar um retorno?')}`:''
+    return`<tr><td class="text-muted">${i+1}</td><td><div class="pname">${escHtml(p.nome)}</div></td><td class="text-muted">${p.ultima}</td><td style="color:var(--red);font-weight:500">${p.dias}d</td><td><span class="badge ${bmap[pr(p.dias)]}">${lmap[pr(p.dias)]}</span></td><td>${wa?`<a href="${wa}" target="_blank" class="wa-btn">WhatsApp</a>`:'<span class="text-muted">Sem telefone</span>'}</td></tr>`
   }).join('')
 }
 
