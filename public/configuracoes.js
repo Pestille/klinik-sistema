@@ -33,9 +33,9 @@
   var GRUPOS = [
     ['Clínica', [['clinica-dados', 'Dados da clínica', 'Nome, CNPJ, contato, endereço, responsável técnico e logo', true], ['clinica-cobranca', 'Cobrança e Asaas', 'PIX, conta para recebimento e chave da API do Asaas', true], ['clinica-tema', 'Personalização', 'Cor da barra superior e título do sistema', true]]],
     ['Agenda', [['agenda-geral', 'Geral', 'Atendimentos no mesmo horário e encaixes', true], ['agenda-horarios', 'Horários e categorias', 'Horário de funcionamento, agenda dos profissionais e categorias'], ['agenda-mensagens', 'Confirmações e lembretes', 'Envio automático e textos das mensagens', true], ['agenda-checkin', 'Check-in por QR Code', 'Cartaz para a recepção e chegadas do dia'], ['agenda-online', 'Agendamento online', 'Link para o paciente marcar consulta pela internet', true], ['agenda-bloqueios', 'Bloqueios', 'O que fazer ao agendar paciente com parcelas vencidas', true]]],
-    ['Prontuário', [['pront-documentos', 'Modelos de documento', 'Atestados, receituários, contratos e termos'], ['pront-anamnese', 'Questionário de anamnese', 'Perguntas, ordem e alertas; o paciente também responde por link', true], ['pront-medicamentos', 'Medicamentos', 'Lista usada no receituário, com posologia']]],
+    ['Prontuário', [['pront-geral', 'Geral', 'Numeração de prontuário e retorno de procedimentos', true], ['pront-assinatura', 'Assinatura eletrônica', 'Métodos de assinatura do paciente e validade do link', true], ['pront-documentos', 'Modelos de documento', 'Atestados, receituários, contratos e termos'], ['pront-anamnese', 'Questionário de anamnese', 'Perguntas, ordem e alertas; o paciente também responde por link', true], ['pront-medicamentos', 'Medicamentos', 'Lista usada no receituário, com posologia']]],
     ['Orçamentos', [['orc-tabelas', 'Tabelas de preço', 'Particular, convênios e planos próprios'], ['orc-especialidades', 'Especialidades', 'Lista usada no cadastro de profissionais e procedimentos'], ['orc-regras', 'Regras de orçamento', 'Desconto máximo por perfil', true], ['orc-vouchers', 'Vouchers', 'Crie e personalize o Voucher, venda a seus pacientes e eles o utilizam na tela de orçamento', true]]],
-    ['Financeiro', [['fin-contas', 'Contas bancárias', 'Caixa e contas usadas nos lançamentos e conciliação'], ['fin-taxas', 'Taxas e encargos', 'Taxas da maquininha, multa, juros e desconto'], ['fin-regua', 'Régua de cobrança', 'Lembretes automáticos de pagamento'], ['fin-recibos', 'Recibos', 'Numeração sequencial dos recibos', true]]],
+    ['Financeiro', [['fin-caixa', 'Caixa', 'Ligar ou desligar o caixa do dia, senha nas operações e formas aceitas', true], ['fin-relatorios', 'Relatórios', 'Alíquotas do DRE e saldo inicial do fluxo financeiro', true], ['fin-contas', 'Contas bancárias', 'Caixa e contas usadas nos lançamentos e conciliação'], ['fin-taxas', 'Taxas e encargos', 'Taxas da maquininha, multa, juros e desconto'], ['fin-regua', 'Régua de cobrança', 'Lembretes automáticos de pagamento'], ['fin-recibos', 'Recibos', 'Numeração sequencial dos recibos', true]]],
     ['Equipe', [['eq-usuarios', 'Usuários e permissões', 'Acessos, perfis e exceções por usuário'], ['eq-profissionais', 'Profissionais', 'Cadastro, agenda de trabalho e comissões']]],
     ['Segurança', [['seg-acesso', 'Segurança e acesso', 'Login em duas etapas, duração da sessão e exportação', true], ['seg-auditoria', 'Auditoria', 'Quem fez o quê: acessos, exportações e alterações', true]]],
     ['Dados', [['dados-exportar', 'Exportar dados', 'Planilhas de pacientes, agenda, financeiro e mais', true], ['dados-lixeira', 'Administração de dados', 'Registros excluídos e restauração', true]]]
@@ -284,6 +284,43 @@
   SECOES['fin-contas'] = function (box) { box.innerHTML = '<div class="pc-box"><button class="ag-btn-novo" id="fc-b">Gerenciar contas bancárias</button></div>'; el('fc-b').onclick = function () { window.KFIN && KFIN.gerenciarContas() } }
   SECOES['fin-taxas'] = function (box) { box.innerHTML = '<div class="pc-box"><button class="ag-btn-novo" onclick="abrirTaxasFinanceiro()">Configurar taxas e encargos</button></div>' }
   SECOES['fin-regua'] = function (box) { box.innerHTML = '<div class="pc-box"><button class="ag-btn-novo" onclick="abrirReguaCobranca()">Configurar régua de cobrança</button></div>' }
+  SECOES['fin-caixa'] = async function (box) {
+    var d; try { d = await dados() } catch (e) { return falha(box, e) }
+    var c = d.cfg.caixa, FORMAS = ['Dinheiro', 'Cheque', 'Cartão de débito', 'Cartão de crédito', 'PIX', 'Boleto', 'Transferência']
+    box.innerHTML = '<div class="pc-box">' + chk('cx-des', 'Desativar o caixa do dia', c.desabilitado, 'A tela Caixa do dia deixa de abrir. Os recebimentos da clínica continuam normais.') +
+      chk('cx-sen', 'Exigir senha nas operações do caixa', c.exigir_senha, 'Abrir, fechar, sangria, suprimento, estorno e ajuste pedem a senha de quem está operando.') +
+      '<div class="pc-box-h" style="margin:20px 0 12px">Formas de pagamento aceitas no caixa</div>' +
+      FORMAS.map(function (f, i) { return chk('cx-f' + i, f, c.formas.indexOf(f) >= 0) }).join('') +
+      '<p class="ag-hint">Só as formas marcadas aparecem na conferência do caixa.</p><div style="text-align:right"><button class="ag-btn-novo" id="cx-ok">Salvar</button></div></div>'
+    el('cx-ok').onclick = function () { salvar('caixa', { desabilitado: v('cx-des'), exigir_senha: v('cx-sen'), formas: FORMAS.filter(function (f, i) { return v('cx-f' + i) }) }) }
+  }
+  SECOES['fin-relatorios'] = async function (box) {
+    var d; try { d = await dados() } catch (e) { return falha(box, e) }
+    var r = d.cfg.relatorios
+    box.innerHTML = '<div class="pc-box"><div class="pc-box-h">DRE</div><div class="ag-row c2"><div class="ag-f"><label>Provisão de IR (%)</label><input class="ag-in" type="number" min="0" max="100" step="0.01" id="rl-ir" value="' + (r.ir_pct || 0) + '"></div>' +
+      '<div class="ag-f"><label>Provisão de CSLL (%)</label><input class="ag-in" type="number" min="0" max="100" step="0.01" id="rl-cs" value="' + (r.csll_pct || 0) + '"></div></div>' +
+      '<p class="ag-hint">Com alíquota maior que zero, o DRE ganha as linhas de provisão e o lucro líquido, calculados sobre o resultado positivo. Confirme as alíquotas com o contador.</p>' +
+      '<div class="pc-box-h" style="margin:20px 0 12px">Fluxo financeiro</div><div class="ag-row c2"><div class="ag-f"><label>Montante inicial (R$)</label><input class="ag-in" type="number" step="0.01" id="rl-mi" value="' + (r.montante_inicial || 0) + '"></div><div></div></div>' +
+      '<p class="ag-hint">Saldo de partida da coluna Acumulado do relatório Fluxo financeiro mensal.</p><div style="text-align:right"><button class="ag-btn-novo" id="rl-ok">Salvar</button></div></div>'
+    el('rl-ok').onclick = function () { salvar('relatorios', { ir_pct: v('rl-ir'), csll_pct: v('rl-cs'), montante_inicial: v('rl-mi') }) }
+  }
+  SECOES['pront-geral'] = async function (box) {
+    var d; try { d = await dados() } catch (e) { return falha(box, e) }
+    var p = d.cfg.prontuario
+    box.innerHTML = '<div class="pc-box">' + chk('pg-num', 'Numeração automática de prontuário', p.numeracao_automatica, 'Cada paciente recebe um número sequencial, mostrado no cabeçalho da ficha. Ao ligar, quem já está cadastrado é numerado pela ordem de cadastro.') +
+      chk('pg-ret', 'Retorno de procedimentos', p.retorno_procedimentos !== false, 'Ao executar um procedimento, permite informar o prazo de retorno e gerar o alerta automático.') +
+      '<div style="text-align:right;margin-top:12px"><button class="ag-btn-novo" id="pg-ok">Salvar</button></div></div>'
+    el('pg-ok').onclick = async function () { var r = await salvar('prontuario', { numeracao_automatica: v('pg-num'), retorno_procedimentos: v('pg-ret') }); if (r && r.success && r.numerados) msg('Salvo. ' + r.numerados + ' paciente(s) numerado(s).', true) }
+  }
+  SECOES['pront-assinatura'] = async function (box) {
+    var d; try { d = await dados() } catch (e) { return falha(box, e) }
+    var a = d.cfg.assinatura
+    box.innerHTML = '<div class="pc-box">' + chk('as-link', 'Link para o paciente assinar pelo celular', a.link, 'O paciente recebe o link (por WhatsApp ou copiado), confirma a identidade, desenha a assinatura e aceita o termo. Ficam registrados data, hora, IP e aparelho.') +
+      chk('as-pres', 'Assinatura presencial neste aparelho', a.presencial, 'Abre o documento no tablet ou computador da clínica para o paciente assinar na hora.') +
+      '<div class="ag-row c2" style="margin-top:12px"><div class="ag-f"><label>Validade do link (dias)</label><input class="ag-in" type="number" min="1" max="60" id="as-dias" value="' + (a.validade_dias || 7) + '"></div><div></div></div>' +
+      '<div style="text-align:right"><button class="ag-btn-novo" id="as-ok">Salvar</button></div></div>'
+    el('as-ok').onclick = function () { salvar('assinatura', { link: v('as-link'), presencial: v('as-pres'), validade_dias: v('as-dias') }) }
+  }
   SECOES['fin-recibos'] = async function (box) {
     var d; try { d = await dados() } catch (e) { return falha(box, e) }
     box.innerHTML = '<div class="pc-box"><div class="ag-row c2"><div class="ag-f"><label>Próximo número de recibo</label><input class="ag-in" type="number" min="1" id="rc-prox" value="' + (d.cfg.recibos.proximo || 1) + '"></div><div></div></div><p class="ag-hint">Usado quando um recibo (Receita Saúde) é emitido sem número. Para continuar a numeração de outro sistema, informe o próximo número dele.</p><div style="text-align:right"><button class="ag-btn-novo" id="rc-ok">Salvar</button></div></div>'
@@ -341,7 +378,7 @@
     var r = await fetch('/api/data?r=exportar-dados', { method: 'POST', headers: _apiHeaders(), body: JSON.stringify({ tipo: tipo, senha: senha || undefined }) })
     if (r.status === 401) { forceLogout(); return }
     var d = await r.json().catch(function () { return {} })
-    if (d.precisa_senha) { var s = prompt((senha ? 'Senha incorreta. ' : '') + 'Confirme sua senha para exportar:'); if (s) return exportarDados(tipo, s); return }
+    if (d.precisa_senha) { var s = window.pedirSenha ? await pedirSenha((senha ? 'Senha incorreta. ' : '') + 'Confirme sua senha para exportar os dados.') : prompt('Confirme sua senha para exportar:'); if (s) return exportarDados(tipo, s); return }
     if (!d.success) return alert(d.error || 'Erro ao exportar')
     if (!d.data || !d.data.length) return alert('Nenhum dado para exportar.')
     var cols = Object.keys(d.data[0])
@@ -368,6 +405,7 @@
       ST.descontoMax = d.desconto_max
       window.KLINOV_INATIVIDADE_MS = (Number(d.inatividade_min) || 30) * 60000
       window.KLINOV_AGENDA_PADRAO = d.agenda || null
+      ST.cfgPublica = { caixa: d.caixa || {}, prontuario: d.prontuario || {}, assinatura: d.assinatura || {} }
       aplicarTema(d.tema)
     } catch (e) {}
   }

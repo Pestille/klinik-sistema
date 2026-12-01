@@ -240,4 +240,25 @@
     ov.querySelector('#pl-nov-x').onclick = function () { ov.remove() }
   }
 
+  // ── Confirmação de senha (campo mascarado) ───────────────────────
+  // window.pedirSenha(mensagem) → Promise com a senha digitada ou null se cancelar.
+  window.pedirSenha = function (mensagem) {
+    return new Promise(function (resolve) {
+      var ov = document.createElement('div'); ov.id = 'pl-senha-ov'
+      ov.innerHTML = '<div id="pl-senha"><div class="pl-nov-h" style="font-size:20px"><span>Confirmar senha</span></div><div style="padding:20px 24px">' +
+        '<div id="pl-senha-msg" style="font-size:14px;color:var(--text2);line-height:1.5;margin-bottom:16px"></div>' +
+        '<label for="pl-senha-in" style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Sua senha</label>' +
+        '<input type="password" id="pl-senha-in" autocomplete="current-password" style="width:100%;box-sizing:border-box;border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;color:var(--text);background:var(--surface);outline:none">' +
+        '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px"><button type="button" class="btn" id="pl-senha-c">Cancelar</button><button type="button" class="btn btn-orange" id="pl-senha-ok">Confirmar</button></div></div></div>'
+      ov.querySelector('#pl-senha-msg').textContent = mensagem || 'Confirme sua senha para continuar.'
+      document.body.appendChild(ov)
+      var inp = ov.querySelector('#pl-senha-in')
+      function fim(val) { ov.remove(); resolve(val) }
+      ov.querySelector('#pl-senha-c').onclick = function () { fim(null) }
+      ov.querySelector('#pl-senha-ok').onclick = function () { fim(inp.value || null) }
+      inp.onkeydown = function (e) { if (e.key === 'Enter') fim(inp.value || null); if (e.key === 'Escape') fim(null) }
+      setTimeout(function () { inp.focus() }, 30)
+    })
+  }
+
 })()

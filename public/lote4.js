@@ -45,6 +45,16 @@
   // ════════════════════════════════════════════════════════════════
   // CAIXA DO DIA
   // ════════════════════════════════════════════════════════════════
+  // Toda operação do caixa passa por aqui: se a clínica exige senha, pede e repete
+  async function cxPost(corpo, erroAnterior) {
+    var r = await apiPost('caixa', corpo)
+    if (r && !r.success && r.senha_requerida && window.pedirSenha) {
+      var s = await pedirSenha(r.error || 'Confirme sua senha para operar o caixa.')
+      if (s == null) return { success: false, error: 'Operação cancelada.' }
+      return cxPost(Object.assign({}, corpo, { senha: s }))
+    }
+    return r
+  }
   async function loadCaixa() {
     var pg = el('p-caixa'); if (!pg) return
     if (!pode('caixa.operar')) { pg.innerHTML = '<div class="gpage-body"><div class="pc-vazio">Seu perfil não opera o caixa.</div></div>'; return }
@@ -53,10 +63,11 @@
     var d = await apiData('caixa', {}).catch(function (e) { return { success: false, error: e.message } })
     var b = el('cx-body'); if (!b) return
     if (!d.success) { b.innerHTML = '<div class="ag-err">' + esc(d.error || 'Erro') + '</div>'; return }
+    if (d.desabilitado) { b.innerHTML = '<div class="pc-box" style="max-width:480px"><div class="pc-box-h">Caixa desativado</div><p class="ag-hint" style="margin:0">O caixa do dia está desligado nesta clínica. Um administrador pode religar em Configurações › Financeiro › Caixa.</p></div>'; return }
     if (!d.aberto) {
       b.innerHTML = '<div class="pc-box" style="max-width:480px"><div class="pc-box-h">Caixa fechado</div><p class="ag-hint" style="margin-top:0">' + (d.ultimo_fechamento ? 'Último fechamento em ' + br(d.ultimo_fechamento.fechado_em) + ' às ' + hora(d.ultimo_fechamento.fechado_em) + ', com ' + moeda(d.ultimo_fechamento.contado) + ' contados.' : 'Nenhum caixa aberto ainda.') + '</p>' +
         '<div class="ag-f"><label>Troco inicial em dinheiro (R$)</label><input class="ag-in" id="cx-ini" inputmode="decimal" value="' + (d.ultimo_fechamento ? numBr(d.ultimo_fechamento.contado) : '0,00') + '"></div><div style="text-align:right"><button class="ag-btn-novo" id="cx-abrir">Abrir caixa</button></div></div>'
-      el('cx-abrir').onclick = async function () { var r = await apiPost('caixa', { action: 'abrir', saldo_inicial: v('cx-ini') }); if (!r.success) return alert(r.error); loadCaixa() }
+      el('cx-abrir').onclick = async function () { var r = await cxPost( { action: 'abrir', saldo_inicial: v('cx-ini') }); if (!r.success) return alert(r.error); loadCaixa() }
       return
     }
     var s = d.sessao, r = d.resumo, trav = !!Number(s.bloqueado)
@@ -81,10 +92,10 @@
         modal(tp === 'sangria' ? 'Sangria (retirada da gaveta)' : 'Suprimento (dinheiro colocado na gaveta)', '<div class="ag-row c2"><div class="ag-f"><label>Valor (R$)</label><input class="ag-in" id="cx-v" inputmode="decimal"></div><div class="ag-f"><label>Motivo</label><input class="ag-in" id="cx-d" maxlength="140" placeholder="' + (tp === 'sangria' ? 'Ex.: depósito no banco' : 'Ex.: troco extra') + '"></div></div>',
           '<button class="btn" id="cx-c">Cancelar</button><button class="ag-btn-novo" id="cx-ok">Registrar</button>', 520)
         el('cx-c').onclick = fechar
-        el('cx-ok').onclick = async function () { var x = await apiPost('caixa', { action: 'movimento', tipo: tp, valor: v('cx-v'), descricao: v('cx-d') }); if (!x.success) return erro(x.error); fechar(); loadCaixa() }
+        el('cx-ok').onclick = async function () { var x = await cxPost( { action: 'movimento', tipo: tp, valor: v('cx-v'), descricao: v('cx-d') }); if (!x.success) return erro(x.error); fechar(); loadCaixa() }
       }
     })
-    function acao(corpo, depois) { return apiPost('caixa', corpo).then(function (x) { if (!x.success) { if (depois) return erro(x.error); return alert(x.error) } fechar(); loadCaixa() }) }
+    function acao(corpo, depois) { return cxPost( corpo).then(function (x) { if (!x.success) { if (depois) return erro(x.error); return alert(x.error) } fechar(); loadCaixa() }) }
     if (el('cx-destravar')) { el('cx-destravar').onclick = function () { acao({ action: 'desbloquear' }) }; return }
     el('cx-travar').onclick = function () {
       modal('Travar caixa', '<p style="margin-top:0">Com o caixa travado, ninguém faz sangria, suprimento, estorno ou fechamento até ele ser destravado por você ou por um administrador. Os recebimentos da clínica continuam normais.</p><div class="ag-f"><label>Motivo (opcional)</label><input class="ag-in" id="cx-mot" maxlength="140" placeholder="Ex.: conferência, troca de turno"></div>',
@@ -113,7 +124,7 @@
         '<button class="btn" id="cx-c">Cancelar</button><button class="ag-btn-novo" id="cx-ok">Fechar caixa</button>', 520)
       el('cx-cont').oninput = function () { var c = Number(String(this.value).replace(/\./g, '').replace(',', '.')); if (!isFinite(c) || this.value === '') { el('cx-dif').textContent = ''; return } var df = Math.round((c - r.esperado) * 100) / 100; el('cx-dif').innerHTML = Math.abs(df) < 0.01 ? '<b style="color:var(--green)">Caixa confere.</b>' : '<b style="color:var(--red)">' + (df > 0 ? 'Sobra' : 'Falta') + ' de ' + moeda(Math.abs(df)) + '</b>' }
       el('cx-c').onclick = fechar
-      el('cx-ok').onclick = async function () { var x = await apiPost('caixa', { action: 'fechar', contado: v('cx-cont'), observacao: v('cx-obs') }); if (!x.success) return erro(x.error); fechar(); loadCaixa() }
+      el('cx-ok').onclick = async function () { var x = await cxPost( { action: 'fechar', contado: v('cx-cont'), observacao: v('cx-obs') }); if (!x.success) return erro(x.error); fechar(); loadCaixa() }
     }
   }
   async function historicoCaixa() {

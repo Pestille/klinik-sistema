@@ -32,6 +32,8 @@
   // ASSINATURA ELETRÔNICA
   // ════════════════════════════════════════════════════════════════
   var ROT = { documento: 'documento', evolucao: 'evolução', procedimento: 'procedimento', anamnese: 'anamnese' }
+  // Métodos ligados em Configurações › Prontuário › Assinatura eletrônica
+  function cfgAss() { return (typeof ST !== 'undefined' && ST.cfgPublica && ST.cfgPublica.assinatura) || {} }
   async function abrirAssinatura(tipo, refId, depois) {
     var d = await apiData('assinaturas', { tipo: tipo, ref_id: refId }).catch(function (e) { return { success: false, error: e.message } })
     if (!d.success) return alert(d.error || 'Erro')
@@ -57,7 +59,7 @@
     modal('Assinatura pendente', (url ? '<div class="ag-f"><label>Link para o paciente</label><input class="ag-in" id="l2-url" readonly value="' + esc(url) + '"></div>' :
       '<p style="margin-top:0">Já existe um pedido aguardando a assinatura do paciente (válido até ' + br(a.expira_em) + '). Por segurança o link não é mostrado de novo; gere outro se o paciente não o encontrar.</p>') +
       '<p class="ag-hint">O link vale até ' + br(a.expira_em) + ' e só pode ser usado uma vez.</p>',
-      '<button class="btn" id="l2-cancelar" style="color:var(--red);margin-right:auto">Cancelar pedido</button>' + (url ? '<button class="btn" id="l2-copiar">Copiar link</button><button class="btn" id="l2-aqui">Assinar neste aparelho</button>' + (wa ? '<a class="ag-btn-novo" target="_blank" rel="noopener" href="https://wa.me/' + wa + '?text=' + encodeURIComponent('Olá, ' + nome1.charAt(0) + nome1.slice(1).toLowerCase() + '! Segue o link para você ler e assinar seu documento: ' + url) + '">Enviar no WhatsApp</a>' : '') : '<button class="ag-btn-novo" id="l2-novo">Gerar novo link</button>'), 720)
+      '<button class="btn" id="l2-cancelar" style="color:var(--red);margin-right:auto">Cancelar pedido</button>' + (url ? (cfgAss().link !== false ? '<button class="btn" id="l2-copiar">Copiar link</button>' : '') + (cfgAss().presencial !== false ? '<button class="btn" id="l2-aqui">Assinar neste aparelho</button>' : '') + (wa && cfgAss().link !== false ? '<a class="ag-btn-novo" target="_blank" rel="noopener" href="https://wa.me/' + wa + '?text=' + encodeURIComponent('Olá, ' + nome1.charAt(0) + nome1.slice(1).toLowerCase() + '! Segue o link para você ler e assinar seu documento: ' + url) + '">Enviar no WhatsApp</a>' : '') : '<button class="ag-btn-novo" id="l2-novo">Gerar novo link</button>'), 720)
     if (el('l2-copiar')) el('l2-copiar').onclick = function () { var i = el('l2-url'); i.select(); try { navigator.clipboard.writeText(i.value) } catch (e) { document.execCommand('copy') } this.textContent = 'Copiado' }
     if (el('l2-aqui')) el('l2-aqui').onclick = function () { window.open(url, '_blank') }
     if (el('l2-novo')) el('l2-novo').onclick = function () { gerar(a.tipo, a.ref_id, false, depois) }

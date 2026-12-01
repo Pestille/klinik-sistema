@@ -319,6 +319,15 @@ async function handlerInterno(req, res, cap) {
             if (!rp.rows.length) return res.status(404).json({ success: false, error: 'Paciente não encontrado' })
             var pac = rp.rows[0]
             var rpId = pac.id
+            // Numeração automática de prontuário: quem ainda não tem número recebe o próximo ao ser aberto
+            if (pac.numero_prontuario == null) {
+                try {
+                    if ((await cfgLib.lerCfg(client, clinica_id)).prontuario.numeracao_automatica) {
+                        await client.execute({ sql: "UPDATE pacientes SET numero_prontuario=(SELECT COALESCE(MAX(numero_prontuario),0)+1 FROM pacientes WHERE clinica_id=?) WHERE id=? AND clinica_id=? AND numero_prontuario IS NULL", args: [clinica_id, rpId, clinica_id] })
+                        pac.numero_prontuario = ((await client.execute({ sql: "SELECT numero_prontuario FROM pacientes WHERE id=? AND clinica_id=?", args: [rpId, clinica_id] })).rows[0] || {}).numero_prontuario
+                    }
+                } catch (eNp) { console.error('[prontuario numero]', eNp.message) }
+            }
             var rs5 = await Promise.all([
                 // Registros antigos sem paciente_id casam só pelo nome EXATO — LIKE '%nome%'
                 // trazia agendamentos/pagamentos de homônimos ("Maria" pegava "Maria Silva").
