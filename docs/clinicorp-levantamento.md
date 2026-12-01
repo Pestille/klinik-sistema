@@ -435,3 +435,37 @@ no scratchpad da sessão (sync/). Sincronizado em 06/11/2026: 2.728 pacientes, 1
 10.514 orçamentos (20.1k itens), 3.971 parcelas, 2.056 contas a pagar, 5.531 comissões, 8.627 retornos
 de convênio nos itens, 476 evoluções, 5.9k respostas de anamnese. Mapeamento validado campo a campo
 contra o backup pós-importação de 15/10 (≥99,8%).
+
+## Comparação item a item (2026-12-01)
+
+Feita abrindo cada tela do Klinov num banco de teste (estrutura de produção, dados fictícios) e
+conferindo contra as seções deste levantamento. **Não foi comparação ao vivo com o Clinicorp**: o
+que este documento não descreve não foi verificado.
+
+**Fechado nesta rodada:** relatório Financeiro › Todos lançamentos · preferências da agenda (lista de
+espera, visualização detalhada na semana, modo conforto) · Novidades do sistema no rodapé do menu ·
+Aprovar/Desaprovar/Enviar por e-mail na lista de orçamentos · Odontograma › Adicionar procedimento ·
+aba Assinatura do profissional.
+
+**Confere com o levantamento:** árvore de módulos, agenda (visões, popover, 7 status, menu Novo),
+lista e cadastro de pacientes, 14 abas da ficha, 9 filas do CRC com nova interação, 13 abas do
+Financeiro, metas, profissionais, usuários e perfis, 54 relatórios (todos executam sem erro).
+
+**Falta e não depende de terceiros:**
+
+| Item do Clinicorp | Situação no Klinov |
+|---|---|
+| Configurações › Caixa (desabilitar caixa, exigir senha, formas aceitas) | Não existe a seção |
+| Configurações › Prontuário › Geral (numeração automática, sessões, retorno, tempo de execução) | Não existe a seção |
+| Configurações › Relatórios (contas do DRE, alíquotas, montante inicial do fluxo) | Não existe a seção |
+| Configurações › Assinatura eletrônica (métodos e nível de segurança) | Não existe a seção |
+| Dashboard: Emissão de notas e recibos · Parcelamento médio · Oportunidades × vendas · banner "Oportunidade parada" | 4 dos 17 blocos ausentes |
+| Agenda › preferência "Mostrar horário de almoço" | Ausente (não há cadastro de almoço) |
+| Relatórios: Geral › Marcadores · Mensagens de confirmações e alertas enviadas | Ausentes (existem Agendamentos › Marcadores e Mensagens enviadas) |
+| CRC › Nova interação › Anexar arquivo | Ausente |
+| Contas a pagar › atalho "Contas recorrentes" | Recorrência existe no formulário; falta a lista |
+| Contas a receber › "Exibir lançamentos sem check-out" | Ausente (o Klinov não tem a etapa de check-out do Clinicorp) |
+| Ficha › Financeiro em 4 etapas (Lançamento → Checkout → Pagamento → Recebimento) | Modelo diferente: orçamento → parcelas → baixa |
+
+**Depende de terceiros (sem mudança):** NFS-e, SPC/Serasa, DDA, Google, centros radiológicos,
+alinhadores, SMS, certificado digital, cobrança automática dos planos (Asaas).
