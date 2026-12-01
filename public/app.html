@@ -1265,7 +1265,7 @@ body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);heig
       <div style="flex:1;overflow-y:auto;background:var(--bg);padding:24px">
         <div class="prof-det-panel active" id="pdt-dados"></div>
         <div class="prof-det-panel" id="pdt-contato"></div>
-        <div class="prof-det-panel" id="pdt-assinatura"><div style="text-align:center;padding:60px;color:var(--text3)">Módulo de Assinatura Digital — em desenvolvimento</div></div>
+        <div class="prof-det-panel" id="pdt-assinatura"></div>
         <div class="prof-det-panel" id="pdt-agenda-trabalho"></div>
         <div class="prof-det-panel" id="pdt-config-comissao"></div>
         <div class="prof-det-panel" id="pdt-analise-comissao"></div>
@@ -1393,7 +1393,7 @@ body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);heig
           <div class="form-group"><label class="form-label">Usuário Atual</label><input class="form-input" id="pf-user-atual" readonly style="background:var(--surface2,#FAFAFA);color:var(--text3)"></div>
           <div class="form-group"><label class="form-label">Novo Usuário</label>
             <div style="display:flex;align-items:center;gap:0">
-              <input class="form-input" id="pf-user-novo" placeholder="nome.sobrenome" style="border-radius:6px 0 0 6px;border-right:none" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9._-]/g,'')">
+              <input class="form-input" id="pf-user-novo" placeholder="nome.sobrenome" style="border-radius:6px 0 0 6px;border-right:none" oninput="this.value=this.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'.').replace(/[^a-z0-9._-]/g,'')">
               <span style="background:var(--surface2,#FAFAFA);border:1px solid var(--border);border-left:none;border-radius:0 6px 6px 0;padding:9px 12px;font-size:14px;color:var(--text3);white-space:nowrap">@klinov</span>
             </div>
           </div>
@@ -1452,7 +1452,7 @@ body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);heig
           <div class="form-group">
             <label class="form-label">Usuário *</label>
             <div style="display:flex;align-items:center;gap:0">
-              <input class="form-input" id="usr-f-usuario" placeholder="nome.sobrenome" style="border-radius:6px 0 0 6px;border-right:none" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9._-]/g,'')">
+              <input class="form-input" id="usr-f-usuario" placeholder="nome.sobrenome" style="border-radius:6px 0 0 6px;border-right:none" oninput="this.value=this.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'.').replace(/[^a-z0-9._-]/g,'')">
               <span style="background:var(--gray1);border:1px solid var(--border);border-left:none;border-radius:0 6px 6px 0;padding:9px 12px;font-size:14px;color:var(--text3);white-space:nowrap">@klinov</span>
             </div>
             <div style="font-size:11px;color:var(--text3);margin-top:4px">Login do usuário no sistema (somente letras minúsculas, números e pontos)</div>
@@ -2757,15 +2757,23 @@ async function salvarOportunidade(){
   }catch(e){alert(_opoEditId?'Erro ao atualizar oportunidade':'Erro ao criar oportunidade')}
 }
 
-async function abrirOrcamentoModal(orcId){
-  var p=(_prontData||{}).paciente||{}
-  // Ensure profissionais are loaded
+// Lista de profissionais usada por vários modais (orçamento, recibo, execução,
+// aprovação). É carregada ao entrar no sistema; antes, quem abria o paciente
+// direto encontrava esses seletores vazios.
+async function garantirProfissionais(){
   if(!ST.profissionais||!ST.profissionais.length){
     try{
       var pd=await apiData('profissionais')
       ST.profissionais=(pd.data||[]).map(function(p){return {id:p.id,nome:p.nome,name:p.nome,Name:p.nome,specialty:p.especialidade,especialidade:p.especialidade,cpf:p.cpf||'',email:p.email||'',telefone:p.telefone||'',cro:p.cro||'',cro_uf:p.cro_uf||'',rg:p.rg||'',sexo:p.sexo||'',estado_civil:p.estado_civil||'',data_nascimento:p.data_nascimento||'',endereco:p.endereco||'',numero:p.numero||'',bairro:p.bairro||'',cidade:p.cidade||'',uf:p.uf||'',cep:p.cep||'',complemento:p.complemento||'',total_agendamentos:p.total_agendamentos||0}})
     }catch(e2){ST.profissionais=[]}
   }
+  return ST.profissionais
+}
+
+async function abrirOrcamentoModal(orcId){
+  var p=(_prontData||{}).paciente||{}
+  // Ensure profissionais are loaded
+  await garantirProfissionais()
   var profs=ST.profissionais||[]
   if(window.carregarTabelasPreco)await carregarTabelasPreco()
   var orc=null
@@ -3930,8 +3938,15 @@ async function odontSave(dente){
   }catch(e){alert('Erro: '+e.message)}
 }
 
-function odontAddProc(){
-  alert('Funcionalidade em desenvolvimento: Adicionar procedimento ao odontograma')
+// "+ Adicionar procedimento" do odontograma: abre um novo orçamento já com o
+// dente selecionado no odontograma (os procedimentos do odontograma vêm dos
+// orçamentos: orçado → a realizar → executado).
+async function odontAddProc(){
+  var dente=_odontSelected
+  await abrirOrcamentoModal(null)
+  var dEl=document.getElementById('orc-proc-dente')
+  if(dente&&dEl&&!dEl.value)dEl.value=String(dente)
+  var busca=document.getElementById('orc-proc-search');if(busca)busca.focus()
 }
 
 function prontCadSecao(secao){
@@ -4163,6 +4178,58 @@ function profDetTab(id,el){
   document.querySelectorAll('#prof-det-tabs .pdt-tab').forEach(function(t){t.classList.remove('active')})
   document.querySelectorAll('.prof-det-panel').forEach(function(p){p.classList.remove('active')})
   el.classList.add('active');document.getElementById('pdt-'+id).classList.add('active')
+  if(id==='assinatura')renderProfAssinatura()
+}
+
+// ── Profissional › Assinatura ─────────────────────────────────────
+// Imagem da assinatura do profissional, usada nos documentos emitidos pela
+// variável {{profissional.assinatura}} dos modelos.
+async function renderProfAssinatura(){
+  var box=document.getElementById('pdt-assinatura');if(!box)return
+  var prof=_profDetData||{},pid=prof.id
+  if(!pid){box.innerHTML='<div style="padding:24px;color:var(--text3)">Salve o profissional antes de cadastrar a assinatura.</div>';return}
+  box.innerHTML='<div style="padding:24px"><div class="crc-sk" style="height:120px"></div></div>'
+  var atual=''
+  try{var r=await apiData('profissional-assinatura',{id:pid});atual=r.assinatura||''}catch(e){}
+  box.innerHTML='<div style="padding:24px;max-width:640px">'+
+    '<div style="font-size:13px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:16px">Assinatura do profissional</div>'+
+    '<div style="font-size:14px;color:var(--text2);line-height:1.5;margin-bottom:16px">Envie uma foto ou imagem da assinatura em fundo branco. Ela aparece nos documentos emitidos (atestado, receituário, contrato) quando o modelo usa o campo <b>{{profissional.assinatura}}</b>.</div>'+
+    '<div id="pa-previa" style="border:1px solid var(--border);border-radius:8px;background:var(--surface);min-height:120px;display:flex;align-items:center;justify-content:center;padding:16px;margin-bottom:16px">'+
+      (atual?'<img src="'+atual+'" alt="Assinatura" style="max-height:100px;max-width:100%">':'<span style="color:var(--text3);font-size:14px">Nenhuma assinatura cadastrada.</span>')+'</div>'+
+    '<input type="file" id="pa-arq" accept="image/png,image/jpeg" style="display:none">'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-orange" id="pa-escolher">'+(atual?'Trocar imagem':'Escolher imagem')+'</button>'+
+      (atual?'<button class="btn" id="pa-remover" style="color:var(--red)">Remover assinatura</button>':'')+'</div>'+
+    '<div id="pa-msg" style="font-size:12px;margin-top:12px;color:var(--text3)"></div></div>'
+  var msg=function(t,erro){var m=document.getElementById('pa-msg');if(m){m.textContent=t;m.style.color=erro?'var(--red)':'var(--green)'}}
+  document.getElementById('pa-escolher').onclick=function(){document.getElementById('pa-arq').click()}
+  document.getElementById('pa-arq').onchange=function(){
+    var f=this.files&&this.files[0];if(!f)return
+    if(!/^image\/(png|jpeg)$/.test(f.type)){msg('Use uma imagem PNG ou JPG.',true);return}
+    var leitor=new FileReader()
+    leitor.onload=function(){
+      var im=new Image()
+      im.onload=async function(){
+        // reduz para caber no documento e no limite do servidor
+        var escala=Math.min(1,400/im.width,140/im.height)
+        var cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*escala));cv.height=Math.max(1,Math.round(im.height*escala))
+        var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height)
+        var dados=cv.toDataURL('image/jpeg',0.85)
+        msg('Enviando...')
+        try{
+          var rs=await apiPost('profissional-assinatura',{id:pid,assinatura:dados})
+          if(rs.success){await renderProfAssinatura();msg('Assinatura salva.')}else msg(rs.error||'Não foi possível salvar.',true)
+        }catch(e){msg('Erro: '+e.message,true)}
+      }
+      im.onerror=function(){msg('Não foi possível ler a imagem.',true)}
+      im.src=leitor.result
+    }
+    leitor.readAsDataURL(f)
+  }
+  var rem=document.getElementById('pa-remover')
+  if(rem)rem.onclick=async function(){
+    if(!confirm('Remover a assinatura deste profissional?'))return
+    try{var rr=await apiPost('profissional-assinatura',{id:pid,remover:true});if(rr.success){await renderProfAssinatura();msg('Assinatura removida.')}else msg(rr.error||'Erro',true)}catch(e){msg('Erro: '+e.message,true)}
+  }
 }
 
 var PALETA_CORES=['#9C27B0','#4CAF50','#FF9800','#795548','#2196F3','#E91E63','#00BCD4','#F44336','#3F51B5','#009688','#FF5722','#607D8B','#8BC34A','#FFC107','#673AB7','#1B5E3B']
@@ -8606,6 +8673,7 @@ async function processarPerguntaVoz(texto){
 // Só carrega dados com sessão; depois do login, doLogin/doRedefinir chamam iniciarSessao()
 function iniciarSessao(){
   loadDashboard()
+  garantirProfissionais()
   loadMinhasPermissoes()
   iniciarPollingAsaasGlobal()
 }

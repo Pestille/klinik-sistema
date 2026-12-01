@@ -564,7 +564,7 @@
   // CONFIGURAÇÕES › MODELOS DE DOCUMENTO
   // ════════════════════════════════════════════════════════════════
   var VARIAVEIS = ['paciente.nome', 'paciente.cpf', 'paciente.rg', 'paciente.data_nascimento', 'paciente.telefone', 'paciente.endereco_completo', 'paciente.responsavel',
-    'profissional.nome', 'profissional.cro', 'profissional.especialidade', 'clinica.nome', 'clinica.razao_social', 'clinica.cnpj', 'clinica.endereco', 'clinica.cidade', 'clinica.telefone', 'data', 'data_extenso', 'hora']
+    'profissional.nome', 'profissional.cro', 'profissional.especialidade', 'profissional.assinatura', 'clinica.nome', 'clinica.razao_social', 'clinica.cnpj', 'clinica.endereco', 'clinica.cidade', 'clinica.telefone', 'data', 'data_extenso', 'hora']
 
   async function abrirModelosDocumento() {
     var d = await apiData('documento-modelos', {}), mods = d.data || []

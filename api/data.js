@@ -111,7 +111,7 @@ var ROTA_PERMISSAO = {
     'envios-historico': 'marketing.acessar', 'campanha-preview': 'marketing.acessar', 'marketing-config': 'marketing.acessar',
     'salvar-campanha': 'marketing.editar', 'campanha-enviar': 'marketing.editar', 'salvar-template': 'marketing.editar', 'excluir-template': 'marketing.editar',
     // Profissionais e usuários
-    'criar-profissional': 'profissionais.editar', 'salvar-profissional': 'profissionais.editar',
+    'criar-profissional': 'profissionais.editar', 'salvar-profissional': 'profissionais.editar', 'profissional-assinatura': { GET: 'profissionais.acessar', POST: 'profissionais.editar' },
     'permissoes-perfil': 'usuarios.acessar'
 }
 
@@ -2283,7 +2283,7 @@ async function handlerInterno(req, res, cap) {
             var gcAsaas = await client.execute({ sql: "SELECT asaas_api_key FROM clinicas WHERE id=?", args: [clinica_id] })
             var gcApiKey = (gcAsaas.rows.length && gcAsaas.rows[0].asaas_api_key) ? gcAsaas.rows[0].asaas_api_key : (process.env.ASAAS_API_KEY || '')
             if (!gcApiKey) {
-                return res.status(400).json({ success: false, error: 'Asaas API Key não configurada. Vá em Configurações > Dados da Clínica.' })
+                return res.status(400).json({ success: false, error: 'Asaas API Key não configurada. Informe a chave em Configurações › Cobrança e Asaas.' })
             }
 
             // Check/create customer in Asaas
@@ -2454,7 +2454,7 @@ async function handlerInterno(req, res, cap) {
             // Get Asaas API key (try clinic-specific, then env var)
             var scAsaas = await client.execute({ sql: "SELECT asaas_api_key FROM clinicas WHERE id=?", args: [clinica_id] })
             var scApiKey = (scAsaas.rows.length && scAsaas.rows[0].asaas_api_key) ? scAsaas.rows[0].asaas_api_key : (process.env.ASAAS_API_KEY || '')
-            if (!scApiKey) return res.status(200).json({ success: false, error: 'Asaas API Key não configurada. Vá em Configurações > Dados da Clínica.' })
+            if (!scApiKey) return res.status(200).json({ success: false, error: 'Asaas API Key não configurada. Informe a chave em Configurações › Cobrança e Asaas.' })
 
             // If specific cobranca_id provided, sync only that one
             var scSingleId = q.cobranca_id ? parseInt(q.cobranca_id) : null

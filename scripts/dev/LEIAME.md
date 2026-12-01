@@ -17,3 +17,6 @@ Abra http://localhost:3000/app e entre com `admin@teste.local` / `Teste@12345`.
   Os dois leem o token de sessão de um arquivo `token` na mesma pasta (o valor de
   `localStorage.klinov_token` depois do login).
 - `npm run conferir-sql` confere todo o SQL do código contra a estrutura do banco.
+- `testar-formularios.js casos/loteN.js` abre cada formulário da lista, preenche todos os campos,
+  envia e relata o que o servidor respondeu (e qualquer erro de SQL). Os lotes em `casos/` cobrem
+  agenda, CRC, CRM, estoque, protético, metas, usuários, financeiro, configurações e prontuário.

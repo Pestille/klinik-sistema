@@ -1,0 +1,22 @@
+const pr = (aba, extra) => Object.assign({ hash: '#/paciente/1' }, extra, { abrir: [aba].concat((extra && extra.abrir) || []) })
+module.exports = [
+  pr('Visão Geral', { nome: 'Prontuário › Nota geral (Adicionar)', abrir: ['Adicionar'] }),
+  pr('Visão Geral', { nome: 'Prontuário › Alerta de retorno (+ Novo)', abrir: ['+ Novo'] }),
+  pr('Cadastro', { nome: 'Prontuário › Salvar cadastro', pagina: true, enviar: '^salvar cadastro$' }),
+  pr('Fotos', { nome: 'Prontuário › Nova pasta de fotos', abrir: ['+ Nova Pasta'] }),
+  pr('Evolução', { nome: 'Prontuário › Salvar evolução', pagina: true, enviar: '^salvar evolução$' }),
+  pr('Fichas Especialidades', { nome: 'Prontuário › Nova ficha de especialidade', abrir: ['+ Nova ficha'] }),
+  pr('Odontograma', { nome: 'Prontuário › Odontograma › Adicionar procedimento', abrir: ['+ Adicionar procedimento'] }),
+  pr('Anamnese', { nome: 'Prontuário › Anamnese › Editar', abrir: ['Editar'] }),
+  pr('Anamnese', { nome: 'Prontuário › Anamnese › Enviar por link', abrir: ['Enviar por link'], enviar: 'NUNCA' }),
+  pr('Documentos', { nome: 'Prontuário › Emitir documento', abrir: ['+ Emitir documento'] }),
+  pr('Recibos', { nome: 'Prontuário › + Recibo', abrir: ['+ Recibo'] }),
+  pr('Recibos', { nome: 'Prontuário › + NFS-e', abrir: ['+ NFS-e'] }),
+  pr('Cobranças', { nome: 'Prontuário › Gerar Cobrança', abrir: ['Gerar Cobrança'], enviar: 'NUNCA' }),
+  pr('Financeiro', { nome: 'Prontuário › Adicionar crédito', abrir: ['+ Adicionar crédito'] }),
+  pr('Financeiro', { nome: 'Prontuário › Lançamento avulso (+ Novo)', abrir: ['+ Novo'] }),
+  { nome: 'Caixa › Abrir caixa', hash: '#/caixa', abrir: ['js:nav("caixa")', 'Abrir caixa'] },
+  { nome: 'Tarefas › Nova tarefa', hash: '#/tarefas', abrir: ['js:nav("tarefas")', '+ Nova tarefa'] },
+  { nome: 'CRC › Nova interação', hash: '#/crc', abrir: ['Tratamento sem agendamento', '+ Nova interação'] },
+  { nome: 'Estoque › Movimentar (entrada)', hash: '#/estoque', abrir: ['js:(document.querySelector(".page.active [title*=ntrada], .page.active [title*=oviment]")||{click(){}}).click()'] },
+]
