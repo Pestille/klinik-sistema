@@ -10,5 +10,8 @@
     },
     "devDependencies": {
         "xlsx": "^0.18.5"
+    },
+    "scripts": {
+        "conferir-sql": "node scripts/conferir-sql.js"
     }
 }

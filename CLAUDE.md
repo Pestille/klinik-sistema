@@ -35,6 +35,8 @@ Dados importados do Clinicorp e agora autônomos. O sistema opera 100% a partir 
 | profissionais | 8 | Com CPF, email, telefone, CRO, especialidade |
 | usuarios | 1 | Sistema de autenticação próprio |
 
+**Antes de publicar mudança que toca SQL:** rode `npm run conferir-sql`. Ele monta um banco em memória com `klinik_schema.sql` (cópia da estrutura de produção, 01/12/2026) + `lib/migrations.js` e aponta tabela ou coluna inexistente. Coluna nova entra sempre por uma migration nova em `lib/migrations.js` — nunca por rota `-migrate` chamada à mão (foi assim que cadastro de profissional e emissão de recibo quebraram em produção).
+
 **API Clinicorp desconectada.** Dados do Clinicorp servem apenas como base histórica.
 Todas as novas operações (cadastros, agendamentos, financeiro) são feitas diretamente no Turso.
 
