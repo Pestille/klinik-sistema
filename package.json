@@ -12,6 +12,8 @@
         "xlsx": "^0.18.5"
     },
     "scripts": {
-        "conferir-sql": "node scripts/conferir-sql.js"
+        "conferir": "node scripts/conferir-sintaxe.js && node scripts/conferir-sql.js",
+        "conferir-sql": "node scripts/conferir-sql.js",
+        "conferir-sintaxe": "node scripts/conferir-sintaxe.js"
     }
 }
