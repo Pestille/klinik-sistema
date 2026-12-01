@@ -456,16 +456,16 @@ Financeiro, metas, profissionais, usuários e perfis, 54 relatórios (todos exec
 | Item do Clinicorp | Situação no Klinov |
 |---|---|
 | Configurações › Caixa (desabilitar caixa, exigir senha, formas aceitas) | **Feito em 02/12** |
-| Configurações › Prontuário › Geral (numeração automática, sessões, retorno, tempo de execução) | **Feito em 02/12** numeração automática e retorno; sessões e tempo de execução não |
-| Configurações › Relatórios (contas do DRE, alíquotas, montante inicial do fluxo) | **Feito em 02/12** alíquotas de IR/CSLL e montante inicial; o mapeamento de contas do DRE não |
+| Configurações › Prontuário › Geral (numeração automática, sessões, retorno, tempo de execução) | **Feito em 02/12** numeração automática e retorno. **Feito em 03/12** sessões de procedimento (sessão 1 de N, o procedimento só fica executado na última; migration 044) e registro de tempo de execução (minutos, somado por sessão, aparece no plano e no relatório de executados) |
+| Configurações › Relatórios (contas do DRE, alíquotas, montante inicial do fluxo) | **Feito em 02/12** alíquotas de IR/CSLL e montante inicial. **Feito em 03/12** contas do DRE: cada categoria de despesa pode apontar para uma linha do DRE ou ficar fora dele |
 | Configurações › Assinatura eletrônica (métodos e nível de segurança) | **Feito em 02/12** (link e presencial, validade do link) |
-| Dashboard: Emissão de notas e recibos · Parcelamento médio · Oportunidades × vendas · banner "Oportunidade parada" | **Feito em 02/12** os três gráficos; o banner já existia (só aparece com orçamento em aberto). Parcelamento médio sem filtro por profissional |
+| Dashboard: Emissão de notas e recibos · Parcelamento médio · Oportunidades × vendas · banner "Oportunidade parada" | **Feito em 02/12** os três gráficos; o banner já existia (só aparece com orçamento em aberto). **Feito em 03/12** filtro por profissional no parcelamento médio |
 | Agenda › preferência "Mostrar horário de almoço" | **Feito em 02/12**: o almoço é o intervalo entre os dois turnos do horário da clínica; não some se houver algo marcado nele |
-| Relatórios: Geral › Marcadores · Mensagens de confirmações e alertas enviadas | **Feito em 02/12** o de confirmações e alertas; Marcadores fica só em Agendamentos › Marcadores |
+| Relatórios: Geral › Marcadores · Mensagens de confirmações e alertas enviadas | **Feito em 02/12** o de confirmações e alertas. **Feito em 03/12** Marcadores também em Geral (mesmo relatório de Agendamentos › Marcadores) |
 | CRC › Nova interação › Anexar arquivo | **Feito em 02/12** (imagem ou PDF até 1,5 MB) |
 | Contas a pagar › atalho "Contas recorrentes" | **Feito em 02/12** (lista com frequência, próximo vencimento e quantas em aberto) |
-| Contas a receber › "Exibir lançamentos sem check-out" | Ausente (o Klinov não tem a etapa de check-out do Clinicorp) |
-| Ficha › Financeiro em 4 etapas (Lançamento → Checkout → Pagamento → Recebimento) | Modelo diferente: orçamento → parcelas → baixa |
+| Contas a receber › "Exibir lançamentos sem check-out" | **Feito em 03/12**: a opção lista os tratamentos aprovados no período sem forma de pagamento definida (nenhuma parcela gerada), com o botão Definir pagamento |
+| Ficha › Financeiro em 4 etapas (Lançamento → Checkout → Pagamento → Recebimento) | **Feito em 03/12**: cada tratamento mostra as 4 etapas sobre o modelo do Klinov — Lançamento = aprovado; Check-out = parcelas geradas; Pagamento = parcelas baixadas; Recebimento = cartões/cheques já caíram na conta |
 
 **Depende de terceiros (sem mudança):** NFS-e, SPC/Serasa, DDA, Google, centros radiológicos,
 alinhadores, SMS, certificado digital, cobrança automática dos planos (Asaas).

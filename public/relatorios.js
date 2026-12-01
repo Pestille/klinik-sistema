@@ -294,13 +294,14 @@
       '<div class="fn-acoes"><input class="ag-in" type="month" id="da-mes" value="' + DA.mes + '" style="width:auto"><select class="ag-in" id="da-n" style="width:auto">' + [[1, 'Só o mês'], [3, '3 meses'], [6, '6 meses'], [12, '12 meses']].map(function (x) { return '<option value="' + x[0] + '"' + (DA.meses === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') + '</select><button class="btn btn-primary" id="da-ok">Listar</button></div></div>' +
       '<div class="gpage-body" style="padding:0 24px 24px" id="da-body"><div class="fn-sk"></div><div class="fn-sk" style="height:300px"></div></div>'
     el('da-ok').onclick = function () { DA.mes = el('da-mes').value || DA.mes; DA.meses = +el('da-n').value; loadAnalytics() }
-    var d = await apiData('analitico', { mes: DA.mes, meses: DA.meses }).catch(function (e) { return { success: false, error: e.message } })
+    var d = await apiData('analitico', { mes: DA.mes, meses: DA.meses, parc_prof: DA.parcProf || '' }).catch(function (e) { return { success: false, error: e.message } })
     var b = el('da-body'); if (!b) return
     if (!d.success) { b.innerHTML = '<div class="ag-err">' + esc(d.error || 'Erro') + '</div>'; return }
     limparCharts()
     var L = d.meses.map(function (m) { return m.rotulo }), last = d.meses.length - 1, ip = d.inadimplencia_ref
     function card(id, titulo, sub, extra) { return '<div class="pc-box da-card"><div class="pc-box-h" style="margin-bottom:4px">' + titulo + '</div><div class="ag-hint" style="margin:0 0 8px">' + (sub || '') + '</div>' + (extra || '<div class="da-cv"><canvas id="' + id + '"></canvas></div>') + '</div>' }
     var orcRef = d.orcamentos[last]
+    var profsDash = (typeof ST !== 'undefined' && ST.profissionais) || []
     b.innerHTML = (d.oportunidade.qtd ? '<div class="da-insight"><div><b>Oportunidade parada:</b> ' + d.oportunidade.qtd + ' orçamento(s) em aberto nos últimos 30 dias, somando ' + moeda(d.oportunidade.valor) + '.</div><button class="btn btn-sm" id="da-crc">Ver no CRC</button></div>' : '') +
       '<div class="da-grade">' +
       card('da-fluxo', 'Fluxo de caixa', 'Entradas, saídas e resultado (regime de caixa)') +
@@ -308,7 +309,8 @@
       card('da-prev', 'Previsto, recebido e inadimplente', 'Parcelas de tratamento por mês de vencimento') +
       card('da-docs', 'Emissão de notas fiscais e recibos', 'Valor emitido por mês') +
       card('da-oport', 'Oportunidades de vendas e vendas realizadas', 'Orçamentos apresentados × aprovados · conversão no mês: ' + pctf(orcRef.conversao)) +
-      card('da-parc', 'Parcelamento médio', 'Tratamentos aprovados no mês: ' + (d.parcelamento ? d.parcelamento[last].pagamentos + ' · média de ' + String(d.parcelamento[last].media).replace('.', ',') + ' parcela(s)' : '—')) +
+      card('da-parc', 'Parcelamento médio', 'Tratamentos aprovados no mês: ' + (d.parcelamento ? d.parcelamento[last].pagamentos + ' · média de ' + String(d.parcelamento[last].media).replace('.', ',') + ' parcela(s)' : '—'),
+        '<select class="ag-in" id="da-parc-prof" aria-label="Profissional do parcelamento médio" style="width:auto;margin-bottom:8px"><option value="">Todos os profissionais</option>' + profsDash.map(function (p) { return '<option value="' + p.id + '"' + (String(DA.parcProf || '') === String(p.id) ? ' selected' : '') + '>' + esc(p.nome || p.name || '') + '</option>' }).join('') + '</select><div class="da-cv"><canvas id="da-parc"></canvas></div>') +
       card('da-desm', 'Desmarcações', 'Taxa no mês: ' + pctf(d.agenda[last].taxa_desm)) +
       card('da-faltas', 'Faltas', 'Taxa no mês: ' + pctf(d.agenda[last].taxa_falta)) +
       card('da-prim', 'Primeiras consultas e faltas na 1ª', 'Taxa de falta na 1ª no mês: ' + pctf(d.agenda[last].taxa_falta_primeira)) +
@@ -324,6 +326,7 @@
       (d.metas.length ? '<div class="mt-grade">' + d.metas.map(cardMeta).join('') + '</div>' : '<div class="pc-vazio">Nenhuma meta da clínica cobre este mês. <a class="fn-pac" id="da-metas">Configurar metas</a></div>')
     if (el('da-crc')) el('da-crc').onclick = function () { if (window.abrirFilaCrc) { nav('crc'); abrirFilaCrc('orcamentos_abertos') } }
     if (el('da-metas')) el('da-metas').onclick = function () { nav('metas') }
+    if (el('da-parc-prof')) el('da-parc-prof').onchange = function () { DA.parcProf = this.value; loadAnalytics() }
 
     chart('da-fluxo', { type: 'bar', data: { labels: L, datasets: [serie('Entradas', d.fluxo.map(function (x) { return x.entradas }), COR.verde), serie('Saídas', d.fluxo.map(function (x) { return x.saidas }), COR.vermelho), linha('Resultado', d.fluxo.map(function (x) { return x.resultado }), COR.azul)] }, options: { scales: moedaTicks(), plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } }, tooltip: { callbacks: tipMoeda() } } } })
     chart('da-inad', { type: 'doughnut', data: { labels: ['Pago', 'Inadimplente', 'A vencer'], datasets: [{ data: [ip.pago, ip.inadimplente, ip.a_vencer], backgroundColor: [COR.verde, COR.vermelho, COR.azul], borderColor: '#fff', borderWidth: 2 }] },

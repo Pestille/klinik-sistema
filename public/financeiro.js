@@ -432,32 +432,42 @@
   // ════════════════════════════════════════════════════════════════
   // CONTAS A RECEBER
   // ════════════════════════════════════════════════════════════════
-  var SIT_R = { vencido: ['Vencido', 'err'], a_vencer: ['A vencer', 'pend'], pago: ['Pago', 'ok'] }
+  var SIT_R = { vencido: ['Vencido', 'err'], a_vencer: ['A vencer', 'pend'], pago: ['Pago', 'ok'], sem_checkout: ['Sem check-out', 'info'] }
   async function renderCReceber() {
     var box = sub('contasreceber'); if (!box) return
-    var F = FN.f.cr = FN.f.cr || { de: inicioMes(), ate: fimMes(), situacao: 'todos', q: '' }
+    var F = FN.f.cr = FN.f.cr || { de: inicioMes(), ate: fimMes(), situacao: 'todos', q: '', sem_checkout: '' }
     box.innerHTML = '<div class="fn-pg"><div class="fn-head"><div><div class="gpage-title">Contas a receber</div><div class="gpage-sub">Parcelas de tratamento e cobranças avulsas por vencimento.</div></div>' +
       '<div class="fn-acoes"><button class="btn" id="cr-exp">Exportar</button></div></div>' +
       '<div class="fn-filtros"><div class="ag-f"><label>Vencimento de</label><input class="ag-in" type="date" id="cr-de" value="' + F.de + '"></div><div class="ag-f"><label>Até</label><input class="ag-in" type="date" id="cr-ate" value="' + F.ate + '"></div>' +
       '<div class="ag-f"><label>Situação</label><select class="ag-in" id="cr-sit">' + [['todos', 'Todas'], ['vencido', 'Vencidas'], ['a_vencer', 'A vencer'], ['pago', 'Pagas']].map(function (t) { return '<option value="' + t[0] + '"' + (F.situacao === t[0] ? ' selected' : '') + '>' + t[1] + '</option>' }).join('') + '</select></div>' +
       '<div class="ag-f" style="flex:2"><label>Buscar</label><input class="ag-in" id="cr-q" placeholder="Paciente ou descrição" value="' + esc(F.q) + '"></div>' +
-      '<div class="ag-f fn-f-btn"><label>&nbsp;</label><button class="btn btn-primary" id="cr-ok">Listar</button></div></div><div id="cr-res">' + carregando() + '</div></div>'
-    el('cr-ok').onclick = function () { F.de = el('cr-de').value; F.ate = el('cr-ate').value; F.situacao = el('cr-sit').value; F.q = el('cr-q').value; renderCReceber() }
+      '<div class="ag-f fn-f-btn"><label>&nbsp;</label><button class="btn btn-primary" id="cr-ok">Listar</button></div></div>' +
+      '<label class="ag-chk" style="margin:0 0 16px"><input type="checkbox" id="cr-sck"' + (F.sem_checkout ? ' checked' : '') + '> <span>Exibir lançamentos sem check-out<small style="display:block;color:var(--text3)">Tratamentos aprovados no período que ainda não tiveram a forma de pagamento definida.</small></span></label>' +
+      '<div id="cr-res">' + carregando() + '</div></div>'
+    el('cr-ok').onclick = function () { F.de = el('cr-de').value; F.ate = el('cr-ate').value; F.situacao = el('cr-sit').value; F.q = el('cr-q').value; F.sem_checkout = el('cr-sck').checked ? '1' : ''; renderCReceber() }
+    el('cr-sck').onchange = function () { el('cr-ok').click() }
     el('cr-q').onkeydown = function (e) { if (e.key === 'Enter') el('cr-ok').click() }
     var d = await apiData('fin-receber', F).catch(function (e) { return { success: false, error: e.message } })
     var res = el('cr-res'); if (!res) return
     if (!d.success) { res.innerHTML = '<div class="ag-err">' + esc(d.error || 'Erro') + '</div>'; return }
     el('cr-exp').onclick = function () { csv('contas-a-receber', [['Vencimento', 'Situação', 'Paciente', 'Descrição', 'Forma', 'Pagamento', 'Valor']].concat(d.itens.map(function (i) { return [br(i.vencimento), SIT_R[i.situacao][0], i.paciente_nome || '', i.descricao, i.forma, br(i.pagamento), i.valor.toFixed(2).replace('.', ',')] }))) }
-    var t = d.totais, total = t.vencido + t.a_vencer + t.pago
-    res.innerHTML = '<div class="fn-kpis">' + kpi('Vencido', t.vencido, null, 'err') + kpi('A vencer', t.a_vencer) + kpi('Recebido', t.pago, null, 'ok') + kpi('Total do período', total) + '</div>' +
+    var t = d.totais, total = t.vencido + t.a_vencer + t.pago + (t.sem_checkout || 0)
+    res.innerHTML = '<div class="fn-kpis">' + kpi('Vencido', t.vencido, null, 'err') + kpi('A vencer', t.a_vencer) + kpi('Recebido', t.pago, null, 'ok') + (F.sem_checkout ? kpi('Sem check-out', t.sem_checkout || 0) : '') + kpi('Total do período', total) + '</div>' +
       (d.itens.length ? '<div class="pc-box" style="padding:0"><div class="oc-scroll"><table class="pc-tbl"><thead><tr><th>Situação</th><th>Vencimento</th><th>Paciente</th><th class="hide-sm">Descrição</th><th class="hide-sm">Forma</th><th style="text-align:right">Valor</th><th></th></tr></thead><tbody>' +
         d.itens.map(function (i) {
           var s = SIT_R[i.situacao]
           return '<tr><td><span class="pc-badge ' + s[1] + '">' + s[0] + '</span>' + (i.pagamento ? '<div class="ag-hint" style="margin:2px 0 0">em ' + br(i.pagamento) + '</div>' : '') + '</td><td>' + br(i.vencimento) + '</td><td>' + linkPac(i.paciente_id, i.paciente_nome) + '</td>' +
             '<td class="hide-sm">' + esc(i.descricao) + '</td><td class="hide-sm">' + esc(i.forma) + '</td><td class="fn-num">' + moeda(i.valor) + '</td><td style="text-align:right;white-space:nowrap">' +
-            (i.situacao !== 'pago' ? ((i.origem === 'parcela' || i.origem === 'avulso' || i.origem === 'plano') && pode('financeiro.dar_baixa') ? '<button class="btn btn-sm btn-primary" data-rec="' + i.id + '" data-org="' + i.origem + '">Receber</button>' : i.origem === 'cobranca' ? '<span class="ag-hint" style="margin:0">via Asaas</span>' : '') : '') + '</td></tr>'
+            (i.origem === 'sem_checkout' ? (window.gerarParcelasRetroativo ? '<button class="btn btn-sm" data-ck="' + i.id + '" data-pac="' + i.paciente_id + '">Definir pagamento</button>' : '') : i.situacao !== 'pago' ? ((i.origem === 'parcela' || i.origem === 'avulso' || i.origem === 'plano') && pode('financeiro.dar_baixa') ? '<button class="btn btn-sm btn-primary" data-rec="' + i.id + '" data-org="' + i.origem + '">Receber</button>' : i.origem === 'cobranca' ? '<span class="ag-hint" style="margin:0">via Asaas</span>' : '') : '') + '</td></tr>'
         }).join('') + '</tbody><tfoot><tr><td colspan="5"><b>Total</b></td><td class="fn-num"><b>' + moeda(total) + '</b></td><td></td></tr></tfoot></table></div></div>' : vazio('Nada a receber no período.'))
     ligarPacientes(res)
+    // Check-out: abre a definição de forma de pagamento e parcelas; ao fechar, lista de novo
+    res.querySelectorAll('[data-ck]').forEach(function (b) {
+      b.onclick = async function () {
+        await window.gerarParcelasRetroativo(+b.getAttribute('data-ck'), +b.getAttribute('data-pac'))
+        var n = 0, t = setInterval(function () { n++; if (!document.getElementById('config-parcelas-modal') || n > 1200) { clearInterval(t); if (el('cr-res')) renderCReceber() } }, 500)
+      }
+    })
     res.querySelectorAll('[data-rec]').forEach(function (b) { b.onclick = function () { receberParcela(d.itens.filter(function (i) { return i.origem === b.getAttribute('data-org') && i.id === +b.getAttribute('data-rec') })[0]) } })
   }
   async function receberParcela(i, depois) {

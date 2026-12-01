@@ -6960,6 +6960,28 @@ async function loadFinanceiroPaciente(pacId){
   }catch(e){el.innerHTML='<div style="color:var(--text3);text-align:center;padding:30px">Erro: '+e.message+'</div>'}
 }
 
+// Etapas do financeiro de cada tratamento:
+// 1 Lançamento (tratamento aprovado) · 2 Check-out (forma de pagamento e parcelas definidas)
+// 3 Pagamento (parcelas baixadas) · 4 Recebimento (cartões e cheques já caíram na conta)
+function _finEtapasHtml(orc,semParcelas,pagas,ativas){
+  var aRec=Number(orc.a_receber_qtd)||0
+  var e3=!semParcelas&&ativas>0&&pagas===ativas?'ok':(pagas>0?'parcial':'pend')
+  var e4=e3==='ok'&&aRec===0?'ok':(pagas>0?'parcial':'pend')
+  var etapas=[
+    ['Lançamento','ok',orc.data_aprovacao?'Aprovado em '+fmtDt(String(orc.data_aprovacao).slice(0,10)):'Tratamento aprovado'],
+    ['Check-out',semParcelas?'pend':'ok',semParcelas?'Forma de pagamento a definir':'Pagamento definido'],
+    ['Pagamento',e3,semParcelas?'Aguardando check-out':pagas+' de '+ativas+' parcela(s) paga(s)'],
+    ['Recebimento',e4,e4==='ok'?'Valor recebido pela clínica':aRec>0?aRec+' cartão/cheque a receber ('+fmtBrl(orc.a_receber_valor||0)+')':pagas>0?'Recebido até aqui: '+pagas+' de '+ativas:'Aguardando pagamento']
+  ]
+  var cor={ok:['var(--green-light)','var(--green)'],parcial:['var(--orange-light)','var(--orange)'],pend:['var(--surface2)','var(--text3)']}
+  return '<div role="list" aria-label="Etapas do financeiro" style="display:flex;flex-wrap:wrap;border-bottom:1px solid var(--border)">'+etapas.map(function(e,i){
+    var c=cor[e[1]]
+    return '<div role="listitem" style="flex:1;min-width:150px;display:flex;gap:8px;align-items:center;padding:8px 12px;background:'+c[0]+';border-right:1px solid var(--border2)">'+
+      '<span style="flex:none;width:20px;height:20px;border-radius:4px;border:1.5px solid '+c[1]+';color:'+c[1]+';font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center">'+(e[1]==='ok'?'&#10003;':(i+1))+'</span>'+
+      '<div><div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:'+c[1]+'">'+e[0]+'</div><div style="font-size:12px;color:var(--text2)">'+e[2]+'</div></div></div>'
+  }).join('')+'</div>'
+}
+
 function renderFinanceiroPaciente(el,pacId){
   var orcs=_finPacData||[]
 
@@ -7041,6 +7063,9 @@ function renderFinanceiroPaciente(el,pacId){
       (!semParcelas?'<button onclick="editarNegociacao('+orc.orcamento_id+','+pacId+','+orcPago+','+orcTotal+')" style="background:#1565C0;color:#fff;border:none;border-radius:6px;padding:8px 14px;font-size:12px;font-weight:500;cursor:pointer;font-family:Roboto,sans-serif;margin-right:6px" title="Editar forma de pagamento do saldo restante">Editar</button>'+
         '<button onclick="renegociarOrcamento('+orc.orcamento_id+','+pacId+')" style="background:#C62828;color:#fff;border:none;border-radius:6px;padding:8px 14px;font-size:12px;font-weight:500;cursor:pointer;font-family:Roboto,sans-serif" title="Cancela parcelas pendentes e cobrancas">Cancelar</button>':'')+
     '</div>'
+
+    // Status em 4 etapas (Clinicorp): Lançamento → Check-out → Pagamento → Recebimento
+    html+=_finEtapasHtml(orc,semParcelas,orcPagas,orcAtivas)
 
     if(semParcelas){
       // No parcelas yet - show action to generate
@@ -7497,7 +7522,7 @@ async function renderPlanoFichaClinica(el,p){
                   (!temPermissao?'<div style="padding:10px 14px;font-size:12px;color:var(--text3)">Sem permissao para editar</div>':'')+
                 '</div>'+
               '</div>'+
-              '<div style="min-width:180px"><div style="font-size:10px;color:var(--text3)">Procedimento</div><div style="font-size:13px;color:var(--text);font-weight:500">'+escHtml(it.procedimento_nome||'—')+'</div></div>'+
+              '<div style="min-width:180px"><div style="font-size:10px;color:var(--text3)">Procedimento</div><div style="font-size:13px;color:var(--text);font-weight:500">'+escHtml(it.procedimento_nome||'—')+'</div>'+_execInfoHtml(it,pacId,false)+'</div>'+
               '<div style="min-width:80px"><div style="font-size:10px;color:var(--text3)">Status</div><div style="font-size:13px;color:var(--text)">Executado</div></div>'+
               '<div style="min-width:90px"><div style="font-size:10px;color:var(--text3)">Data de Execucao</div><div style="font-size:13px;color:var(--text)">'+fmtDt(it.data_execucao)+'</div></div>'+
               '<div style="min-width:80px"><div style="font-size:10px;color:var(--text3)">Dente/Região</div><div style="font-size:13px;color:var(--text)">'+escHtml(it.dente||it.regiao||'—')+'</div></div>'+
@@ -7521,7 +7546,7 @@ async function renderPlanoFichaClinica(el,p){
 
             html+='<div style="display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #E0E0E0;flex-wrap:wrap">'+
               '<div style="font-size:14px;font-weight:600;color:var(--text3);min-width:20px">'+( idx+1)+'</div>'+
-              '<div style="min-width:160px"><div style="font-size:10px;color:var(--text3)">Procedimento</div><div style="font-size:13px;color:var(--text);font-weight:500">'+escHtml(it.procedimento_nome||'—')+'</div></div>'+
+              '<div style="min-width:160px"><div style="font-size:10px;color:var(--text3)">Procedimento</div><div style="font-size:13px;color:var(--text);font-weight:500">'+escHtml(it.procedimento_nome||'—')+'</div>'+_execInfoHtml(it,pacId,true)+'</div>'+
               '<div style="min-width:200px">'+
                 '<div style="font-size:10px;color:#E65100;font-weight:500">Profissional</div>'+
                 '<select id="fc-prof-'+it.id+'" style="border:1.5px solid var(--border);border-radius:6px;padding:8px 10px;font-size:13px;color:var(--text);background:#fff;outline:none;min-width:200px">'+selOpts+'</select>'+
@@ -7710,6 +7735,33 @@ async function salvarEdicaoExecucao(itemId,pacId){
   }catch(e){alert('Erro: '+e.message)}
 }
 
+// Sessões e tempo de execução (Configurações › Prontuário › Geral)
+function _cfgPront(){return (ST.cfgPublica&&ST.cfgPublica.prontuario)||{}}
+function _fmtMin(m){m=Number(m)||0;if(!m)return '';var h=Math.floor(m/60),r=m%60;return h?(h+'h'+(r?' '+r+'min':'')):(r+'min')}
+function _execInfoHtml(it,pacId,pendente){
+  var feitas=Number(it.sessoes_feitas)||0,total=Number(it.sessoes_total)||0,partes=[]
+  if(feitas>0)partes.push('Sessões: '+feitas+' de '+Math.max(total,feitas))
+  if(Number(it.tempo_execucao_min)>0)partes.push('Tempo: '+_fmtMin(it.tempo_execucao_min))
+  if(!partes.length)return ''
+  var temPerm=!ST.permissoes||ST.permissoes['prontuario.editar']===1||ST.perfil==='admin'||ST.perfil==='dentista'
+  return '<div style="font-size:12px;color:var(--text3);margin-top:2px">'+partes.join(' · ')+
+    (pendente&&feitas>0&&temPerm?' · <button type="button" onclick="desfazerSessao('+it.id+')" style="background:none;border:none;padding:0;color:var(--red);font-size:12px;cursor:pointer;font-family:Roboto,sans-serif;text-decoration:underline">desfazer última sessão</button>':'')+'</div>'
+}
+async function desfazerSessao(itemId){
+  if(!confirm('Desfazer a última sessão registrada deste procedimento?'))return
+  try{
+    var r=await apiPost('desfazer-execucao',{orcamento_item_id:itemId,so_sessao:true})
+    if(r.success){var p=((_prontData||{}).paciente)||{};renderPlanoFichaClinica(document.getElementById('pront-content'),p)}
+    else alert(r.error||'Erro')
+  }catch(e){alert('Erro: '+e.message)}
+}
+function _execSessaoUI(){
+  var t=document.getElementById('exec-ses-total'),f=document.getElementById('exec-ses-fim'),tx=document.getElementById('exec-ses-txt');if(!t||!f||!tx)return
+  var feitas=Number(t.getAttribute('data-feitas'))||0,atual=feitas+1,total=Math.max(parseInt(t.value,10)||1,atual)
+  tx.textContent='Esta é a sessão '+atual+' de '+total+'.'
+  if(atual>=total){f.checked=true;f.disabled=true}else{f.disabled=false}
+}
+
 async function desfazerExecucao(itemId,pacId){
   document.querySelectorAll('[id^="menu-exec-"]').forEach(function(m){m.style.display='none'})
   if(!confirm('Desfazer a execucao deste procedimento?\n\nEle voltara ao status pendente.'))return
@@ -7770,6 +7822,20 @@ function abrirExecutarModal(itemId,pacId,procNome){
         '<input id="exec-obs" type="text" placeholder="" style="width:100%;box-sizing:border-box;border:1.5px solid var(--border);border-radius:6px;padding:12px 14px;font-size:15px;color:var(--text);outline:none">'+
       '</div>'+
 
+      (_cfgPront().tempo_execucao?'<div style="margin-bottom:20px">'+
+        '<label for="exec-tempo" style="display:block;font-size:13px;font-weight:500;color:var(--text3);margin-bottom:6px">Tempo de execução (minutos)</label>'+
+        '<input id="exec-tempo" type="number" min="0" max="1440" inputmode="numeric" style="width:160px;box-sizing:border-box;border:1.5px solid var(--border);border-radius:6px;padding:12px 14px;font-size:15px;color:var(--text);outline:none">'+
+      '</div>':'')+
+      (_cfgPront().sessoes_procedimento?'<div style="border-top:1px solid var(--border2);padding-top:16px;margin-bottom:24px">'+
+        '<div style="font-size:13px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px">Sessões</div>'+
+        '<div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:12px;flex-wrap:wrap">'+
+          '<div style="width:160px"><label for="exec-ses-total" style="display:block;font-size:13px;font-weight:500;color:var(--text3);margin-bottom:6px">Total de sessões</label>'+
+          '<input id="exec-ses-total" type="number" min="1" max="60" value="1" data-feitas="0" oninput="_execSessaoUI()" style="width:100%;box-sizing:border-box;border:1.5px solid var(--border);border-radius:6px;padding:12px 14px;font-size:15px;color:var(--text);outline:none"></div>'+
+          '<span id="exec-ses-txt" style="font-size:14px;color:var(--text2);padding-bottom:12px">Esta é a sessão 1 de 1.</span>'+
+        '</div>'+
+        '<label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--text2);cursor:pointer"><input id="exec-ses-fim" type="checkbox" checked disabled> Finalizar o procedimento nesta sessão</label>'+
+        '<div id="exec-ses-lista" style="font-size:12px;color:var(--text3);margin-top:8px"></div>'+
+      '</div>':'')+
       '<div style="border-top:1px solid var(--border2);padding-top:16px;margin-bottom:24px;display:'+(((ST.cfgPublica&&ST.cfgPublica.prontuario)||{}).retorno_procedimentos===false?'none':'block')+'">'+
         '<div style="font-size:13px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px">Retorno</div>'+
         '<div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:12px">'+
@@ -7797,6 +7863,13 @@ function abrirExecutarModal(itemId,pacId,procNome){
     if(d.retorno_meses){document.getElementById('exec-ret').value=d.retorno_meses;document.getElementById('exec-alerta').checked=true}
     document.getElementById('exec-acao').value=d.acao_indicada||''
     _execRetornoUI()
+    var st=document.getElementById('exec-ses-total'),ss=d.sessoes||{}
+    if(st){
+      st.value=Math.max(Number(ss.total)||1,(Number(ss.feitas)||0)+1);st.setAttribute('data-feitas',Number(ss.feitas)||0);st.min=(Number(ss.feitas)||0)+1
+      var sf=document.getElementById('exec-ses-fim');sf.checked=false;_execSessaoUI()
+      var sl=document.getElementById('exec-ses-lista')
+      if(sl&&(ss.lista||[]).length)sl.innerHTML='Já registradas: '+ss.lista.map(function(x){return escHtml(x.numero+'ª em '+fmtDt(x.data)+(x.tempo_min?' ('+_fmtMin(x.tempo_min)+')':''))}).join(' · ')
+    }
     var ins=d.insumos||[]
     if(ins.length){
       document.getElementById('exec-ins-box').style.display=''
@@ -7939,7 +8012,7 @@ async function confirmarExecucao(itemId,pacId){
 
   try{
     var g=function(id){var e=document.getElementById(id);return e?e.value:''}
-    var r=await apiPost('marcar-executado',{orcamento_item_id:itemId,data_execucao:data,profissional_id:profId,profissional_nome:profNome,prox_consulta:g('exec-prox'),obs:g('exec-obs'),retorno_meses:g('exec-ret'),acao_indicada:g('exec-acao'),gerar_alerta:!!(document.getElementById('exec-alerta')||{}).checked,insumos:Array.prototype.map.call(document.querySelectorAll('[data-exec-ins]'),function(r){return{produto_id:r.getAttribute('data-exec-ins'),quantidade:r.querySelector('.exec-ins-q').value.replace(',','.')}})})
+    var r=await apiPost('marcar-executado',{orcamento_item_id:itemId,data_execucao:data,profissional_id:profId,profissional_nome:profNome,prox_consulta:g('exec-prox'),obs:g('exec-obs'),retorno_meses:g('exec-ret'),acao_indicada:g('exec-acao'),gerar_alerta:!!(document.getElementById('exec-alerta')||{}).checked,tempo_min:g('exec-tempo'),sessao:!!document.getElementById('exec-ses-total'),sessoes_total:g('exec-ses-total'),finalizar:!!(document.getElementById('exec-ses-fim')||{}).checked,insumos:Array.prototype.map.call(document.querySelectorAll('[data-exec-ins]'),function(r){return{produto_id:r.getAttribute('data-exec-ins'),quantidade:r.querySelector('.exec-ins-q').value.replace(',','.')}})})
     if(r.success){
       document.getElementById('modal-executar').remove()
       var p=((_prontData||{}).paciente)||{}

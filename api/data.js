@@ -2811,13 +2811,16 @@ async function handlerInterno(req, res, cap) {
                 var mpd = await client.execute({ sql: "SELECT tp.retorno_meses, tp.acao_indicada FROM orcamento_itens oi JOIN orcamentos o ON o.id=oi.orcamento_id AND o.clinica_id=oi.clinica_id JOIN tabela_precos tp ON tp.clinica_id=oi.clinica_id AND UPPER(tp.procedimento)=UPPER(oi.procedimento_nome) AND UPPER(tp.tabela)=UPPER(COALESCE(o.tabela_preco,'PARTICULAR')) AND COALESCE(tp.ativo,1)=1 WHERE oi.id=? AND oi.clinica_id=? LIMIT 1", args: [parseInt(q.orcamento_item_id, 10) || 0, clinica_id] }).catch(function () { return { rows: [] } })
                 var mpr = mpd.rows[0] || {}
                 var mpk = await require('../lib/rotas/extras').kitInsumos(client, clinica_id, parseInt(q.orcamento_item_id, 10) || 0).catch(function () { return [] })
-                return res.status(200).json({ success: true, retorno_meses: mpr.retorno_meses || null, acao_indicada: mpr.acao_indicada || '', insumos: mpk })
+                // Sessões já registradas e o total previsto (do item ou do cadastro do procedimento)
+                var mpIt = (await client.execute({ sql: "SELECT oi.sessoes_total, COALESCE(oi.sessoes_feitas,0) feitas, (SELECT tp.sessoes FROM orcamentos o JOIN tabela_precos tp ON tp.clinica_id=o.clinica_id AND UPPER(tp.procedimento)=UPPER(oi.procedimento_nome) AND UPPER(tp.tabela)=UPPER(COALESCE(o.tabela_preco,'PARTICULAR')) WHERE o.id=oi.orcamento_id AND o.clinica_id=oi.clinica_id LIMIT 1) padrao FROM orcamento_itens oi WHERE oi.id=? AND oi.clinica_id=?", args: [parseInt(q.orcamento_item_id, 10) || 0, clinica_id] }).catch(function () { return { rows: [] } })).rows[0] || {}
+                var mpSes = (await client.execute({ sql: "SELECT numero, data, profissional_nome, tempo_min, obs FROM procedimento_sessoes WHERE clinica_id=? AND orcamento_item_id=? ORDER BY numero", args: [clinica_id, parseInt(q.orcamento_item_id, 10) || 0] }).catch(function () { return { rows: [] } })).rows
+                return res.status(200).json({ success: true, retorno_meses: mpr.retorno_meses || null, acao_indicada: mpr.acao_indicada || '', insumos: mpk, sessoes: { total: Number(mpIt.sessoes_total) || Number(mpIt.padrao) || 1, feitas: Number(mpIt.feitas) || 0, lista: mpSes } })
             }
             if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'POST required' })
             var me = req.body || {}
             if (!me.orcamento_item_id) return res.status(400).json({ success: false, error: 'orcamento_item_id obrigatório' })
             var meData = me.data_execucao || new Date().toISOString().slice(0, 10)
-            var meJa = await client.execute({ sql: "SELECT COALESCE(oi.executado,0) ex, oi.autorizacao, o.tabela_preco FROM orcamento_itens oi LEFT JOIN orcamentos o ON o.id=oi.orcamento_id AND o.clinica_id=oi.clinica_id WHERE oi.id=? AND oi.clinica_id=?", args: [me.orcamento_item_id, clinica_id] })
+            var meJa = await client.execute({ sql: "SELECT COALESCE(oi.executado,0) ex, COALESCE(oi.sessoes_feitas,0) ses_feitas, oi.autorizacao, o.tabela_preco FROM orcamento_itens oi LEFT JOIN orcamentos o ON o.id=oi.orcamento_id AND o.clinica_id=oi.clinica_id WHERE oi.id=? AND oi.clinica_id=?", args: [me.orcamento_item_id, clinica_id] })
             if (!meJa.rows.length) return res.status(404).json({ success: false, error: 'Procedimento não encontrado' })
             if (Number(meJa.rows[0].ex)) return res.status(200).json({ success: true, msg: 'Procedimento já estava executado', ja_executado: true })
             // Convênio: só executa depois de autorizado (Em análise / Negado bloqueiam)
@@ -2828,6 +2831,21 @@ async function handlerInterno(req, res, cap) {
             // Insumos: confere o saldo antes de executar (Clinicorp: "Produto sem saldo em estoque")
             var meIns = await require('../lib/rotas/extras').conferirInsumos(client, clinica_id, me.insumos)
             if (meIns.erro) return res.status(409).json({ success: false, error: meIns.erro })
+
+            // Configurações › Prontuário › Geral: tempo de execução e sessões de procedimento
+            var mePr = (await require('../lib/config').lerCfg(client, clinica_id)).prontuario
+            var meTempo = mePr.tempo_execucao ? Math.min(Math.max(parseInt(me.tempo_min, 10) || 0, 0), 1440) : 0
+            if (mePr.sessoes_procedimento && me.sessao) {
+                var meSesTot = Math.min(Math.max(parseInt(me.sessoes_total, 10) || 1, 1), 60)
+                var meSesNum = (Number(meJa.rows[0].ses_feitas) || 0) + 1
+                if (meSesTot < meSesNum) meSesTot = meSesNum
+                await client.execute({ sql: "INSERT INTO procedimento_sessoes(clinica_id,orcamento_item_id,numero,data,profissional_id,profissional_nome,tempo_min,obs,criado_por_nome) VALUES(?,?,?,?,?,?,?,?,?)", args: [clinica_id, me.orcamento_item_id, meSesNum, String(meData).slice(0, 10), me.profissional_id || null, String(me.profissional_nome || '').slice(0, 120), meTempo || null, String(me.obs || '').slice(0, 500), auth.nome || null] })
+                await client.execute({ sql: "UPDATE orcamento_itens SET sessoes_total=?, sessoes_feitas=?, tempo_execucao_min=CASE WHEN ?>0 THEN COALESCE(tempo_execucao_min,0)+? ELSE tempo_execucao_min END WHERE id=? AND clinica_id=?", args: [meSesTot, meSesNum, meTempo, meTempo, me.orcamento_item_id, clinica_id] })
+                // Sessão intermediária: o procedimento continua pendente
+                if (!me.finalizar && meSesNum < meSesTot) return res.status(200).json({ success: true, parcial: true, sessao: meSesNum, sessoes_total: meSesTot, msg: 'Sessão ' + meSesNum + ' de ' + meSesTot + ' registrada' })
+            } else if (meTempo > 0) {
+                await client.execute({ sql: "UPDATE orcamento_itens SET tempo_execucao_min=? WHERE id=? AND clinica_id=?", args: [meTempo, me.orcamento_item_id, clinica_id] })
+            }
 
             // Update item (including professional if provided)
             if (me.profissional_id) {
@@ -2897,6 +2915,16 @@ async function handlerInterno(req, res, cap) {
                     if (!dePerm) return res.status(403).json({ success: false, error: 'Sem permissão para desfazer execuções' })
                 } catch(e) {}
             }
+            // Sessões de procedimento: desfaz a última sessão registrada (e o tempo dela)
+            var deSes = (await client.execute({ sql: "SELECT id, numero, tempo_min FROM procedimento_sessoes WHERE clinica_id=? AND orcamento_item_id=? ORDER BY numero DESC LIMIT 1", args: [clinica_id, de2.orcamento_item_id] }).catch(function () { return { rows: [] } })).rows[0]
+            if (deSes) {
+                await client.execute({ sql: "DELETE FROM procedimento_sessoes WHERE id=? AND clinica_id=?", args: [deSes.id, clinica_id] })
+                await client.execute({ sql: "UPDATE orcamento_itens SET sessoes_feitas=?, tempo_execucao_min=NULLIF(MAX(COALESCE(tempo_execucao_min,0)-?,0),0) WHERE id=? AND clinica_id=?", args: [Math.max(Number(deSes.numero) - 1, 0), Number(deSes.tempo_min) || 0, de2.orcamento_item_id, clinica_id] })
+            } else {
+                await client.execute({ sql: "UPDATE orcamento_itens SET tempo_execucao_min=NULL WHERE id=? AND clinica_id=?", args: [de2.orcamento_item_id, clinica_id] }).catch(function () {})
+            }
+            // Só a sessão (procedimento ainda pendente): não mexe em execução, comissão nem estoque
+            if (de2.so_sessao) return res.status(200).json({ success: true, msg: deSes ? 'Sessão desfeita' : 'Nenhuma sessão registrada' })
             await client.execute({ sql: "UPDATE orcamento_itens SET executado=0, data_execucao=NULL WHERE id=? AND clinica_id=?", args: [de2.orcamento_item_id, clinica_id] })
             // Cancel related commission
             try { await client.execute({ sql: "UPDATE comissoes_lancamentos SET status='cancelado' WHERE orcamento_item_id=? AND clinica_id=? AND momento='execucao' AND status IN ('pendente','aguardando')", args: [de2.orcamento_item_id, clinica_id] }) } catch(e) {}
@@ -3602,6 +3630,15 @@ async function handlerInterno(req, res, cap) {
                 }
             }
             var ppResult = Object.values(ppGroups)
+            // Etapa "Recebimento": cartões e cheques destas parcelas que ainda não caíram na conta
+            var ppRec = {}
+            try {
+                ;(await client.execute({ sql: "SELECT origem_id, COUNT(*) n, COALESCE(SUM(valor_final),0) v FROM recebiveis WHERE clinica_id=? AND paciente_id=? AND origem='parcela' AND status='pendente' GROUP BY origem_id", args: [clinica_id, ppPacId] })).rows.forEach(function (r) { ppRec[r.origem_id] = { n: Number(r.n) || 0, v: Number(r.v) || 0 } })
+            } catch (e) { /* controle de recebíveis ainda não usado */ }
+            ppResult.forEach(function (g) {
+                g.a_receber_qtd = 0; g.a_receber_valor = 0
+                g.parcelas.forEach(function (pp) { var x = ppRec[pp.id]; if (x) { pp.a_receber = x.n; g.a_receber_qtd += x.n; g.a_receber_valor += x.v } })
+            })
             return res.status(200).json({ success: true, orcamentos: ppResult })
         }
 

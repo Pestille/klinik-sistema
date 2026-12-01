@@ -215,6 +215,9 @@
   // O que mudou no Klinov, da mais recente para a mais antiga. Ao publicar algo
   // que o usuário percebe, acrescente uma linha no topo.
   var NOVIDADES = [
+    ['03/12/2026', 'Ficha › Financeiro: cada tratamento mostra as 4 etapas (Lançamento, Check-out, Pagamento e Recebimento). Contas a receber: opção "Exibir lançamentos sem check-out".'],
+    ['03/12/2026', 'Configurações › Prontuário › Geral: sessões de procedimento e registro de tempo de execução. Configurações › Relatórios: contas do DRE por categoria.'],
+    ['03/12/2026', 'Dashboard: parcelamento médio por profissional. Relatórios: Marcadores também no grupo Geral.'],
     ['02/12/2026', 'Agenda: preferência "Mostrar horário de almoço" — desligada, o intervalo entre os turnos some da grade.'],
     ['02/12/2026', 'CRC: anexe imagem ou PDF ao registrar uma interação. Contas a pagar: lista de contas recorrentes. Novo relatório de confirmações e alertas enviados.'],
     ['02/12/2026', 'Dashboard: novos gráficos de notas e recibos emitidos, oportunidades × vendas realizadas e parcelamento médio.'],

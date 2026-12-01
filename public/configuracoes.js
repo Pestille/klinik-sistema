@@ -33,9 +33,9 @@
   var GRUPOS = [
     ['Clínica', [['clinica-dados', 'Dados da clínica', 'Nome, CNPJ, contato, endereço, responsável técnico e logo', true], ['clinica-cobranca', 'Cobrança e Asaas', 'PIX, conta para recebimento e chave da API do Asaas', true], ['clinica-tema', 'Personalização', 'Cor da barra superior e título do sistema', true]]],
     ['Agenda', [['agenda-geral', 'Geral', 'Atendimentos no mesmo horário e encaixes', true], ['agenda-horarios', 'Horários e categorias', 'Horário de funcionamento, agenda dos profissionais e categorias'], ['agenda-mensagens', 'Confirmações e lembretes', 'Envio automático e textos das mensagens', true], ['agenda-checkin', 'Check-in por QR Code', 'Cartaz para a recepção e chegadas do dia'], ['agenda-online', 'Agendamento online', 'Link para o paciente marcar consulta pela internet', true], ['agenda-bloqueios', 'Bloqueios', 'O que fazer ao agendar paciente com parcelas vencidas', true]]],
-    ['Prontuário', [['pront-geral', 'Geral', 'Numeração de prontuário e retorno de procedimentos', true], ['pront-assinatura', 'Assinatura eletrônica', 'Métodos de assinatura do paciente e validade do link', true], ['pront-documentos', 'Modelos de documento', 'Atestados, receituários, contratos e termos'], ['pront-anamnese', 'Questionário de anamnese', 'Perguntas, ordem e alertas; o paciente também responde por link', true], ['pront-medicamentos', 'Medicamentos', 'Lista usada no receituário, com posologia']]],
+    ['Prontuário', [['pront-geral', 'Geral', 'Numeração de prontuário, sessões, retorno e tempo de execução', true], ['pront-assinatura', 'Assinatura eletrônica', 'Métodos de assinatura do paciente e validade do link', true], ['pront-documentos', 'Modelos de documento', 'Atestados, receituários, contratos e termos'], ['pront-anamnese', 'Questionário de anamnese', 'Perguntas, ordem e alertas; o paciente também responde por link', true], ['pront-medicamentos', 'Medicamentos', 'Lista usada no receituário, com posologia']]],
     ['Orçamentos', [['orc-tabelas', 'Tabelas de preço', 'Particular, convênios e planos próprios'], ['orc-especialidades', 'Especialidades', 'Lista usada no cadastro de profissionais e procedimentos'], ['orc-regras', 'Regras de orçamento', 'Desconto máximo por perfil', true], ['orc-vouchers', 'Vouchers', 'Crie e personalize o Voucher, venda a seus pacientes e eles o utilizam na tela de orçamento', true]]],
-    ['Financeiro', [['fin-caixa', 'Caixa', 'Ligar ou desligar o caixa do dia, senha nas operações e formas aceitas', true], ['fin-relatorios', 'Relatórios', 'Alíquotas do DRE e saldo inicial do fluxo financeiro', true], ['fin-contas', 'Contas bancárias', 'Caixa e contas usadas nos lançamentos e conciliação'], ['fin-taxas', 'Taxas e encargos', 'Taxas da maquininha, multa, juros e desconto'], ['fin-regua', 'Régua de cobrança', 'Lembretes automáticos de pagamento'], ['fin-recibos', 'Recibos', 'Numeração sequencial dos recibos', true]]],
+    ['Financeiro', [['fin-caixa', 'Caixa', 'Ligar ou desligar o caixa do dia, senha nas operações e formas aceitas', true], ['fin-relatorios', 'Relatórios', 'Contas e alíquotas do DRE e saldo inicial do fluxo financeiro', true], ['fin-contas', 'Contas bancárias', 'Caixa e contas usadas nos lançamentos e conciliação'], ['fin-taxas', 'Taxas e encargos', 'Taxas da maquininha, multa, juros e desconto'], ['fin-regua', 'Régua de cobrança', 'Lembretes automáticos de pagamento'], ['fin-recibos', 'Recibos', 'Numeração sequencial dos recibos', true]]],
     ['Equipe', [['eq-usuarios', 'Usuários e permissões', 'Acessos, perfis e exceções por usuário'], ['eq-profissionais', 'Profissionais', 'Cadastro, agenda de trabalho e comissões']]],
     ['Segurança', [['seg-acesso', 'Segurança e acesso', 'Login em duas etapas, duração da sessão e exportação', true], ['seg-auditoria', 'Auditoria', 'Quem fez o quê: acessos, exportações e alterações', true]]],
     ['Dados', [['dados-exportar', 'Exportar dados', 'Planilhas de pacientes, agenda, financeiro e mais', true], ['dados-lixeira', 'Administração de dados', 'Registros excluídos e restauração', true]]]
@@ -296,21 +296,36 @@
   }
   SECOES['fin-relatorios'] = async function (box) {
     var d; try { d = await dados() } catch (e) { return falha(box, e) }
-    var r = d.cfg.relatorios
+    var r = d.cfg.relatorios, mapa = r.dre_mapa || {}
+    var cats = await apiData('fin-categorias', {}).catch(function () { return {} })
+    var vistos = {}, desp = (cats.data || []).filter(function (c) { var k = String(c.nome).trim().toLowerCase(); if (c.tipo === 'receita' || c.classificacao === 'Receita' || vistos[k]) return false; vistos[k] = 1; return true })
+    var LINHAS = [['', 'Pela classificação'], ['impostos', 'Impostos'], ['fixos', 'Custos fixos'], ['variaveis', 'Custos variáveis'], ['marketing', 'Marketing'], ['outras', 'Outras despesas'], ['invest', 'Investimentos'], ['ignorar', 'Não entra no DRE']]
     box.innerHTML = '<div class="pc-box"><div class="pc-box-h">DRE</div><div class="ag-row c2"><div class="ag-f"><label>Provisão de IR (%)</label><input class="ag-in" type="number" min="0" max="100" step="0.01" id="rl-ir" value="' + (r.ir_pct || 0) + '"></div>' +
       '<div class="ag-f"><label>Provisão de CSLL (%)</label><input class="ag-in" type="number" min="0" max="100" step="0.01" id="rl-cs" value="' + (r.csll_pct || 0) + '"></div></div>' +
       '<p class="ag-hint">Com alíquota maior que zero, o DRE ganha as linhas de provisão e o lucro líquido, calculados sobre o resultado positivo. Confirme as alíquotas com o contador.</p>' +
       '<div class="pc-box-h" style="margin:20px 0 12px">Fluxo financeiro</div><div class="ag-row c2"><div class="ag-f"><label>Montante inicial (R$)</label><input class="ag-in" type="number" step="0.01" id="rl-mi" value="' + (r.montante_inicial || 0) + '"></div><div></div></div>' +
-      '<p class="ag-hint">Saldo de partida da coluna Acumulado do relatório Fluxo financeiro mensal.</p><div style="text-align:right"><button class="ag-btn-novo" id="rl-ok">Salvar</button></div></div>'
-    el('rl-ok').onclick = function () { salvar('relatorios', { ir_pct: v('rl-ir'), csll_pct: v('rl-cs'), montante_inicial: v('rl-mi') }) }
+      '<p class="ag-hint">Saldo de partida da coluna Acumulado do relatório Fluxo financeiro mensal.</p>' +
+      '<div class="pc-box-h" style="margin:20px 0 12px">Contas do DRE</div><p class="ag-hint" style="margin-top:0">Em qual linha do DRE cada categoria de despesa entra. Em "Pela classificação", vale o tipo escolhido no lançamento.</p>' +
+      (desp.length ? '<div class="oc-scroll"><table class="pc-tbl"><thead><tr><th>Categoria</th><th class="hide-sm">Classificação</th><th>Linha do DRE</th></tr></thead><tbody>' + desp.map(function (c, i) {
+        var at = mapa[String(c.nome).trim().toLowerCase()] || ''
+        return '<tr><td>' + esc(c.nome) + '</td><td class="hide-sm">' + esc(c.classificacao || '') + '</td><td><select class="ag-in" id="rl-dre-' + i + '" aria-label="Linha do DRE de ' + esc(c.nome) + '">' + LINHAS.map(function (l) { return '<option value="' + l[0] + '"' + (at === l[0] ? ' selected' : '') + '>' + l[1] + '</option>' }).join('') + '</select></td></tr>'
+      }).join('') + '</tbody></table></div>' : '<p class="ag-hint">Nenhuma categoria de despesa cadastrada.</p>') +
+      '<div style="text-align:right;margin-top:12px"><button class="ag-btn-novo" id="rl-ok">Salvar</button></div></div>'
+    el('rl-ok').onclick = function () {
+      var novo = {}
+      desp.forEach(function (c, i) { var x = v('rl-dre-' + i); if (x) novo[String(c.nome).trim().toLowerCase()] = x })
+      salvar('relatorios', { ir_pct: v('rl-ir'), csll_pct: v('rl-cs'), montante_inicial: v('rl-mi'), dre_mapa: novo })
+    }
   }
   SECOES['pront-geral'] = async function (box) {
     var d; try { d = await dados() } catch (e) { return falha(box, e) }
     var p = d.cfg.prontuario
     box.innerHTML = '<div class="pc-box">' + chk('pg-num', 'Numeração automática de prontuário', p.numeracao_automatica, 'Cada paciente recebe um número sequencial, mostrado no cabeçalho da ficha. Ao ligar, quem já está cadastrado é numerado pela ordem de cadastro.') +
       chk('pg-ret', 'Retorno de procedimentos', p.retorno_procedimentos !== false, 'Ao executar um procedimento, permite informar o prazo de retorno e gerar o alerta automático.') +
+      chk('pg-ses', 'Sessões de procedimento', p.sessoes_procedimento, 'Ao executar, permite registrar uma sessão por vez (1 de 3, 2 de 3...). O procedimento só fica executado na última sessão.') +
+      chk('pg-tmp', 'Registro de tempo de execução', p.tempo_execucao, 'Ao executar, pede os minutos gastos. O tempo aparece no plano de tratamento e no relatório de procedimentos executados.') +
       '<div style="text-align:right;margin-top:12px"><button class="ag-btn-novo" id="pg-ok">Salvar</button></div></div>'
-    el('pg-ok').onclick = async function () { var r = await salvar('prontuario', { numeracao_automatica: v('pg-num'), retorno_procedimentos: v('pg-ret') }); if (r && r.success && r.numerados) msg('Salvo. ' + r.numerados + ' paciente(s) numerado(s).', true) }
+    el('pg-ok').onclick = async function () { var r = await salvar('prontuario', { numeracao_automatica: v('pg-num'), retorno_procedimentos: v('pg-ret'), sessoes_procedimento: v('pg-ses'), tempo_execucao: v('pg-tmp') }); if (r && r.success && r.numerados) msg('Salvo. ' + r.numerados + ' paciente(s) numerado(s).', true) }
   }
   SECOES['pront-assinatura'] = async function (box) {
     var d; try { d = await dados() } catch (e) { return falha(box, e) }
