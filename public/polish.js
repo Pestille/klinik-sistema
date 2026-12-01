@@ -215,6 +215,8 @@
   // O que mudou no Klinov, da mais recente para a mais antiga. Ao publicar algo
   // que o usuário percebe, acrescente uma linha no topo.
   var NOVIDADES = [
+    ['02/12/2026', 'Dashboard: novos gráficos de notas e recibos emitidos, oportunidades × vendas realizadas e parcelamento médio.'],
+    ['02/12/2026', 'Configurações: Caixa (senha nas operações e formas aceitas), Prontuário › Geral (numeração automática), Relatórios (IR, CSLL e saldo inicial) e Assinatura eletrônica.'],
     ['01/12/2026', 'Relatório "Todos lançamentos" (Financeiro): vendas, parcelas, contas a pagar e conta corrente numa lista só.'],
     ['01/12/2026', 'Agenda: novas preferências — mostrar lista de espera, visualização detalhada na semana e modo conforto.'],
     ['01/12/2026', 'Profissional › Assinatura: envie a imagem da assinatura para sair nos documentos emitidos.'],

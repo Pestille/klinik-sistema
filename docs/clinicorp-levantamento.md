@@ -455,11 +455,11 @@ Financeiro, metas, profissionais, usuários e perfis, 54 relatórios (todos exec
 
 | Item do Clinicorp | Situação no Klinov |
 |---|---|
-| Configurações › Caixa (desabilitar caixa, exigir senha, formas aceitas) | Não existe a seção |
-| Configurações › Prontuário › Geral (numeração automática, sessões, retorno, tempo de execução) | Não existe a seção |
-| Configurações › Relatórios (contas do DRE, alíquotas, montante inicial do fluxo) | Não existe a seção |
-| Configurações › Assinatura eletrônica (métodos e nível de segurança) | Não existe a seção |
-| Dashboard: Emissão de notas e recibos · Parcelamento médio · Oportunidades × vendas · banner "Oportunidade parada" | 4 dos 17 blocos ausentes |
+| Configurações › Caixa (desabilitar caixa, exigir senha, formas aceitas) | **Feito em 02/12** |
+| Configurações › Prontuário › Geral (numeração automática, sessões, retorno, tempo de execução) | **Feito em 02/12** numeração automática e retorno; sessões e tempo de execução não |
+| Configurações › Relatórios (contas do DRE, alíquotas, montante inicial do fluxo) | **Feito em 02/12** alíquotas de IR/CSLL e montante inicial; o mapeamento de contas do DRE não |
+| Configurações › Assinatura eletrônica (métodos e nível de segurança) | **Feito em 02/12** (link e presencial, validade do link) |
+| Dashboard: Emissão de notas e recibos · Parcelamento médio · Oportunidades × vendas · banner "Oportunidade parada" | **Feito em 02/12** os três gráficos; o banner já existia (só aparece com orçamento em aberto). Parcelamento médio sem filtro por profissional |
 | Agenda › preferência "Mostrar horário de almoço" | Ausente (não há cadastro de almoço) |
 | Relatórios: Geral › Marcadores · Mensagens de confirmações e alertas enviadas | Ausentes (existem Agendamentos › Marcadores e Mensagens enviadas) |
 | CRC › Nova interação › Anexar arquivo | Ausente |
