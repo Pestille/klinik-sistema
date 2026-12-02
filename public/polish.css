@@ -190,6 +190,17 @@ select.ag-in { cursor: pointer }
 /* ── Texto clicável com aparência de botão (ver polish.js) ── */
 .kl-btn-texto{display:inline-flex!important;align-items:center;gap:4px;padding:4px 12px!important;border:1.5px solid var(--green3)!important;border-radius:6px!important;background:transparent;color:var(--green)!important;font-size:12px!important;font-weight:500!important;text-decoration:none!important;line-height:1.5;cursor:pointer;white-space:nowrap;transition:background .12s ease}
 .kl-btn-texto:hover{background:var(--green-light)}
+.kl-btn-texto.perigo{color:var(--red)!important;border-color:var(--red)!important}
+.kl-btn-texto.perigo:hover{background:#FFEBEE}
+button.kl-btn-texto{font-family:Roboto,sans-serif}
+
+/* ── Botões com estilo próprio: medidas iguais em todo o sistema (ver polish.js) ── */
+.kl-bt{padding:10px 20px!important;font-size:13px!important;font-weight:500!important;border-radius:6px!important;font-family:Roboto,sans-serif!important;line-height:1.2!important;cursor:pointer;transition:filter .12s ease,transform .1s ease}
+.kl-bt.kl-bt-p{padding:6px 12px!important;font-size:12px!important}
+.kl-bt:hover{filter:brightness(.95)}
+.kl-bt:active{transform:scale(.98)}
+.kl-bt:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(46,125,82,.2)}
+.kl-bt:disabled{opacity:.5;cursor:default;filter:none;transform:none}
 .kl-btn-texto:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(46,125,82,.12)}
 
 /* ── Novidades do sistema ── */
@@ -207,3 +218,14 @@ select.ag-in { cursor: pointer }
 #pl-senha-ov{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:11000;display:flex;align-items:center;justify-content:center;animation:plNovIn .15s ease}
 #pl-senha{background:var(--surface);border-radius:8px;width:400px;max-width:calc(100vw - 32px);box-shadow:0 4px 12px rgba(0,0,0,.12)}
 #pl-senha-in:focus{border-color:var(--green3);box-shadow:0 0 0 3px rgba(46,125,82,.12)}
+
+/* ── Classes de botão: mesmas medidas do guia em todas as telas ──
+   Normal: 13px/500, canto 6px, 10px 20px (9px com borda). Pequeno: 12px, 6px 12px (5px com borda). */
+.btn,.btn-novo,.ag-btn-novo,.pdt-btn-outline,.pdt-btn-fill,.btn-confirm-consulta{font-size:13px;font-weight:500;border-radius:6px;line-height:1.2;font-family:Roboto,sans-serif}
+.btn,.pdt-btn-outline,.pdt-btn-fill{padding:9px 20px}
+.btn-novo,.ag-btn-novo,.btn-confirm-consulta{padding:10px 20px}
+.btn.btn-sm,.btn-hoje,.btn-ico{font-size:12px;font-weight:500;border-radius:6px;line-height:1.2;padding:5px 12px}
+.kl-btn-texto{padding:5px 12px!important;line-height:1.2!important}
+.pdt-btn-outline:active,.pdt-btn-fill:active,.btn-confirm-consulta:active{transform:scale(.98)}
+.pdt-btn-fill:hover{background:var(--orange2);border-color:var(--orange2)}
+.pdt-btn-outline:focus-visible,.pdt-btn-fill:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(46,125,82,.2)}

@@ -197,10 +197,38 @@
   document.addEventListener('keydown', function (ev) {
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.classList && ev.target.classList.contains('kl-btn-texto')) { ev.preventDefault(); ev.target.click() }
   })
+  // ── Botões com estilo escrito à mão: mesmas medidas em todo o sistema ──
+  // Mais de 150 botões definiam tamanho, fonte e canto por conta própria (64 combinações).
+  // Aqui só as medidas são padronizadas (normal ou pequeno); cor e fundo ficam como estão,
+  // porque várias telas trocam a cor do botão para indicar seleção.
+  var FORA_BT = '#sidebar,#topbar,.odont-dentition,.odont-proc-page,[class*="cal"],[class*="chip"],[class*="tab"],.dp-nav,.kc-drop,.user-menu-dd,#pl-cmd,.oc-menu'
+  var JA_PADRAO = /(^|\s)(btn|ag-btn-novo|pdt-btn-outline|pdt-btn-fill|pdt-icon-btn|icon-btn|oc-ic|oc-menu-i|modal-close|ctrl-listar|ctrl-expand|login-btn|dp-nav-btn|kl-bt|kl-btn-texto)(\s|$)/
+  function padronizar(raiz) {
+    if (!raiz || !raiz.querySelectorAll) return
+    var lista = raiz.querySelectorAll('button[style]')
+    for (var i = 0; i < lista.length; i++) {
+      var b = lista[i]
+      if (JA_PADRAO.test(b.className || '') || b.closest(FORA_BT)) continue
+      var t = (b.textContent || '').trim()
+      if (t.length < 2 || !/[A-Za-zÀ-ú]/.test(t)) continue // só ícone ou símbolo
+      var st = b.style, cs = getComputedStyle(b)
+      if (cs.position === 'absolute' || cs.position === 'fixed') continue
+      var semFundo = (cs.backgroundColor === 'rgba(0, 0, 0, 0)' || cs.backgroundColor === 'transparent') && parseFloat(cs.borderTopWidth) === 0
+      if (semFundo) {
+        // texto clicável ("Baixa", "Cobrar"): vira botão pequeno contornado
+        var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(cs.color) || [0, 0, 0, 0]
+        b.classList.add('kl-btn-texto'); if (+m[1] > 150 && +m[2] < 90 && +m[3] < 90) b.classList.add('perigo')
+        continue
+      }
+      var pequeno = parseFloat(st.fontSize || cs.fontSize) <= 12 || parseFloat(cs.paddingTop) <= 6
+      b.classList.add('kl-bt'); if (pequeno) b.classList.add('kl-bt-p')
+    }
+  }
+
   var filaBotoes = [], agendado = false
-  function processarFila() { agendado = false; var f = filaBotoes; filaBotoes = []; f.forEach(abotoar) }
+  function processarFila() { agendado = false; var f = filaBotoes; filaBotoes = []; f.forEach(function (n) { abotoar(n); padronizar(n) }) }
   function iniciarBotoes() {
-    abotoar(document.body)
+    abotoar(document.body); padronizar(document.body)
     new MutationObserver(function (muts) {
       for (var i = 0; i < muts.length; i++) for (var j = 0; j < muts[i].addedNodes.length; j++) {
         var n = muts[i].addedNodes[j]
@@ -215,6 +243,7 @@
   // O que mudou no Klinov, da mais recente para a mais antiga. Ao publicar algo
   // que o usuário percebe, acrescente uma linha no topo.
   var NOVIDADES = [
+    ['03/12/2026', 'Visual: botões com o mesmo tamanho em todas as telas. Orçamentos em colunas (status, data, tratamento, responsável e valor) com as ações no menu ⋮. Odontograma com a vista oclusal e as faces de cada dente.'],
     ['03/12/2026', 'Ficha › Financeiro: cada tratamento mostra as 4 etapas (Lançamento, Check-out, Pagamento e Recebimento). Contas a receber: opção "Exibir lançamentos sem check-out".'],
     ['03/12/2026', 'Configurações › Prontuário › Geral: sessões de procedimento e registro de tempo de execução. Configurações › Relatórios: contas do DRE por categoria.'],
     ['03/12/2026', 'Dashboard: parcelamento médio por profissional. Relatórios: Marcadores também no grupo Geral.'],

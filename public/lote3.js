@@ -197,9 +197,10 @@
   // ════════════════════════════════════════════════════════════════
   // ODONTOGRAMA: dentição mista e tela cheia
   // ════════════════════════════════════════════════════════════════
+  var FACES_MAPA = {}
   function tooth(t, sup, odMap) {
     var st = (odMap[t] || {}).status || '', sel = window._odontSelected === t ? ' selected' : ''
-    return '<div class="odont-tooth-col' + sel + '" data-status="' + st + '" data-tooth="' + t + '" onclick="odontSelectTooth(' + t + ')">' + (sup ? '<div class="odont-tooth-num">' + t + '</div>' : '') + '<div class="odont-tooth-svg">' + toothSvg(t, sup) + '</div>' + (!sup ? '<div class="odont-tooth-num">' + t + '</div>' : '') + '</div>'
+    return '<div class="odont-tooth-col' + sel + '" data-status="' + st + '" data-tooth="' + t + '" onclick="odontSelectTooth(' + t + ')">' + (sup ? '<div class="odont-tooth-num">' + t + '</div>' : '') + (!sup && window.odontFacesSvg ? odontFacesSvg(t, false, FACES_MAPA) : '') + '<div class="odont-tooth-svg">' + toothSvg(t, sup) + '</div>' + (sup && window.odontFacesSvg ? odontFacesSvg(t, true, FACES_MAPA) : '') + (!sup ? '<div class="odont-tooth-num">' + t + '</div>' : '') + '</div>'
   }
   function linha(arr, sup, odMap) { return arr.map(function (t) { return tooth(t, sup, odMap) }).join('') }
   var CHEIA = false
@@ -230,6 +231,7 @@
       // mista: permanentes por fora e decíduos por dentro (arcada superior e inferior)
       var odMap = {}; ((window._prontData || {}).odontograma || []).forEach(function (o) { odMap[o.dente] = o })
       var chart = box.querySelector('.odont-chart'); if (!chart) return
+      FACES_MAPA = window.odontMapaFaces ? odontMapaFaces() : {}
       chart.innerHTML = '<div class="odont-row">' + linha([18, 17, 16, 15, 14, 13, 12, 11], true, odMap) + '<div class="odont-separator"></div>' + linha([21, 22, 23, 24, 25, 26, 27, 28], true, odMap) + '</div>' +
         '<div class="odont-row l3-dec">' + linha([55, 54, 53, 52, 51], true, odMap) + '<div class="odont-separator"></div>' + linha([61, 62, 63, 64, 65], true, odMap) + '</div>' +
         '<div style="border-top:1px solid var(--border);margin:8px 20px"></div>' +

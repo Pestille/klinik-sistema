@@ -13,6 +13,8 @@
 :root{
   --green:#1B5E3B;--green2:#2E7D52;--green3:#4CAF7D;--green-dark:#134530;
   --orange:#E65100;--orange2:#FF6D00;
+  /* Cores da paleta que eram usadas em 50+ lugares sem estar definidas (ficavam transparentes) */
+  --surface:#FFFFFF;--surface2:#FAFAFA;--green-light:#E8F5E9;--orange-light:#FFF3E0;
   --bg:#F5F5F5;--white:#FFFFFF;--gray1:#FAFAFA;--gray2:#F0F0F0;--gray3:#E0E0E0;
   --gray4:#BDBDBD;--gray5:#9E9E9E;--gray6:#757575;--gray7:#616161;
   --text:#212121;--text2:#424242;--text3:#757575;
@@ -405,6 +407,8 @@ body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);heig
 .odont-tooth-svg{width:32px;height:56px;position:relative}
 .odont-tooth-svg svg{width:100%;height:100%}
 .odont-tooth-num{font-size:9px;font-weight:500;color:var(--text3);text-align:center;margin:2px 0}
+.odont-faces{display:flex;justify-content:center;padding:4px 3px}
+.odont-faces svg{display:block}
 .odont-separator{width:1px;background:var(--border);margin:0 6px;align-self:stretch}
 /* Status colors on teeth */
 .odont-tooth-col[data-status="cariado"] .odont-tooth-svg svg path{fill:#E53935!important}
@@ -3759,9 +3763,36 @@ function toothSvg(num,isUpper){
   return '<svg viewBox="0 0 32 54" xmlns="http://www.w3.org/2000/svg"><g '+transform+'>'+svg+'</g></svg>'
 }
 
+// Vista oclusal: as 5 faces de cada dente (V, L/P, M, D e O no centro), pintadas pelas faces
+// informadas nos procedimentos dos orçamentos. Executado vence A realizar, que vence Orçado.
+function odontMapaFaces(){
+  var peso={orcado:1,realizar:2,executado:3},m={}
+  ;((_prontData||{}).orcamentos||[]).forEach(function(o){
+    if(o.status==='reprovado'||o.status==='desaprovado')return
+    ;(o.itens||[]).forEach(function(i){
+      if(+i.excluido||!i.faces||!i.dente)return
+      var st=i.executado?'executado':(o.status==='aprovado'?'realizar':'orcado')
+      String(i.dente).split(/[^0-9]+/).filter(Boolean).forEach(function(d){
+        m[d]=m[d]||{}
+        String(i.faces).toUpperCase().replace(/P/g,'L').split('').forEach(function(f){if('MDOVL'.indexOf(f)>=0&&(!m[d][f]||peso[st]>peso[m[d][f]]))m[d][f]=st})
+      })
+    })
+  })
+  return m
+}
+function odontFacesSvg(t,isUpper,mapa){
+  var f=(mapa||{})[t]||{},cor={executado:'#4CAF50',realizar:'#E53935',orcado:'#E65100'}
+  var q=Math.floor(t/10),mesialDireita=(q===1||q===4||q===5||q===8)
+  var cima=isUpper?'V':'L',baixo=isUpper?'L':'V',esq=mesialDireita?'D':'M',dir=mesialDireita?'M':'D'
+  var nomes={V:'vestibular',L:isUpper?'palatina':'lingual',M:'mesial',D:'distal',O:'oclusal'}
+  function p(face,d){return '<path d="'+d+'" fill="'+(f[face]?cor[f[face]]:'#fff')+'" stroke="#9E9E9E" stroke-width="1"><title>Face '+nomes[face]+(f[face]?' · '+({executado:'executado',realizar:'a realizar',orcado:'orçado'})[f[face]]:'')+'</title></path>'}
+  return '<div class="odont-faces"><svg viewBox="0 0 26 26" width="26" height="26" role="img" aria-label="Faces do dente '+t+'">'+
+    p(cima,'M1 1H25L18 8H8Z')+p(baixo,'M1 25H25L18 18H8Z')+p(esq,'M1 1L8 8V18L1 25Z')+p(dir,'M25 1L18 8V18L25 25Z')+p('O','M8 8H18V18H8Z')+'</svg></div>'
+}
 function renderOdontograma(el,p,ag){
   var odData=(_prontData.odontograma||[])
   var odMap={};odData.forEach(function(o){odMap[o.dente]=o})
+  var odFaces=odontMapaFaces()
 
   // Tooth arrays — permanent
   var supL=[18,17,16,15,14,13,12,11], supR=[21,22,23,24,25,26,27,28]
@@ -3780,7 +3811,9 @@ function renderOdontograma(el,p,ag){
       var sel=_odontSelected===t?' selected':''
       return '<div class="odont-tooth-col'+sel+'" data-status="'+st+'" data-tooth="'+t+'" onclick="odontSelectTooth('+t+')">'+
         (isUpper?'<div class="odont-tooth-num">'+t+'</div>':'')+
+        (!isUpper?odontFacesSvg(t,false,odFaces):'')+
         '<div class="odont-tooth-svg">'+toothSvg(t,isUpper)+'</div>'+
+        (isUpper?odontFacesSvg(t,true,odFaces):'')+
         (!isUpper?'<div class="odont-tooth-num">'+t+'</div>':'')+
       '</div>'
     }).join('')
@@ -3818,19 +3851,20 @@ function renderOdontograma(el,p,ag){
           '<div class="odont-legend-item"><div class="odont-legend-dot" style="background:#E53935"></div><span>A realizar</span></div>'+
           '<div class="odont-legend-item"><div class="odont-legend-dot" style="background:#4CAF50"></div><span>Executado</span></div>'+
           '<div class="odont-legend-item"><div class="odont-legend-dot" style="background:#1565C0"></div><span>Existente</span></div>'+
+          '<div class="odont-legend-item"><div class="odont-legend-dot" style="background:#E65100"></div><span>Orçado</span></div>'+
         '</div>'+
       '</div>'+
       // Chart
       '<div class="odont-chart">'+
         '<div style="display:flex;align-items:center;margin-bottom:2px">'+
-          '<div style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;color:var(--text3);letter-spacing:.04em;text-transform:uppercase;padding-right:6px">Vestibular</div>'+
+          '<div style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;color:var(--text3);letter-spacing:.04em;text-transform:uppercase;padding-right:6px">Vestibular · Oclusal</div>'+
           '<div style="flex:1">'+
             '<div class="odont-row">'+renderRow(sL,true)+'<div class="odont-separator"></div>'+renderRow(sR,true)+'</div>'+
           '</div>'+
         '</div>'+
         '<div style="border-top:1px solid var(--border);margin:8px 20px"></div>'+
         '<div style="display:flex;align-items:center;margin-top:2px">'+
-          '<div style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;color:var(--text3);letter-spacing:.04em;text-transform:uppercase;padding-right:6px">Vestibular</div>'+
+          '<div style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;color:var(--text3);letter-spacing:.04em;text-transform:uppercase;padding-right:6px">Oclusal · Vestibular</div>'+
           '<div style="flex:1">'+
             '<div class="odont-row">'+renderRow(iL,false)+'<div class="odont-separator"></div>'+renderRow(iR,false)+'</div>'+
           '</div>'+

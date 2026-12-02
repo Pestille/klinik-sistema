@@ -103,13 +103,31 @@
       var totPlano = ativos.reduce(function (s, i) { return s + num(i.valor_plano) * (i.quantidade || 1) }, 0)
       var vencido = o.validade && o.validade < hoje && (o.status === 'aberto' || !o.status)
       var exec = ativos.filter(function (i) { return i.executado }).length
-      return '<div class="pc-box" style="margin-bottom:10px;padding:0">' +
-        '<div class="oc-orc-h" data-tg="' + o.id + '"><span class="pc-badge ' + st[1] + '">' + st[0] + '</span>' +
-          '<div style="flex:1;min-width:0"><b style="color:var(--text);font-weight:500">' + esc(o.titulo || ('Orçamento #' + o.id)) + '</b>' +
-            '<div class="ag-hint" style="margin:2px 0 0">' + br(o.data_criacao) + ' · ' + esc(o.tabela_preco || '') + (o.profissional_nome ? ' · ' + esc(o.profissional_nome) : '') +
+      // Linha no formato do Clinicorp: Status · Data · Tratamento · Responsável · Valor · abrir · ⋮
+      var resumo = ativos.slice(0, 3).map(function (i) { return esc(i.procedimento_nome) + (i.dente ? ' (' + esc(i.dente) + ')' : '') }).join(' · ') + (ativos.length > 3 ? ' · +' + (ativos.length - 3) : '')
+      var resp = o.profissional_nome || '', ini = resp.replace(/^(dra?\.?|dr\.?)\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (x) { return x.charAt(0).toUpperCase() }).join('')
+      function item(ac, rot, extra) { return '<button type="button" role="menuitem" class="oc-menu-i' + (extra || '') + '" data-ac="' + ac + '" data-id="' + o.id + '">' + rot + '</button>' }
+      return '<div class="pc-box oc-orc" style="margin-bottom:8px;padding:0">' +
+        '<div class="oc-orc-h oc-lin" data-tg="' + o.id + '">' +
+          '<div><span class="pc-badge ' + st[1] + '">' + st[0] + '</span></div>' +
+          '<div class="oc-c-data">' + br(o.data_criacao) + '</div>' +
+          '<div class="oc-c-trat"><b>' + esc(o.titulo || ('Orçamento #' + o.id)) + '</b>' +
+            '<div class="ag-hint" style="margin:2px 0 0">' + (resumo || 'Sem procedimentos') + '</div>' +
+            '<div class="ag-hint" style="margin:2px 0 0">' + esc(o.tabela_preco || '') +
             (o.validade ? ' · <span style="color:' + (vencido ? 'var(--red)' : 'inherit') + '">válido até ' + br(o.validade) + (vencido ? ' (vencido)' : '') + '</span>' : '') +
             (o.status === 'aprovado' && ativos.length ? ' · ' + exec + '/' + ativos.length + ' executado(s)' : '') + '</div></div>' +
-          '<div style="text-align:right"><b style="color:var(--green);font-size:15px">' + moeda(o.valor_total - (o.desconto || 0)) + '</b>' + (totPlano ? '<div class="ag-hint" style="margin:0">Plano ' + moeda(totPlano) + '</div>' : '') + '</div></div>' +
+          '<div class="oc-c-resp">' + (resp ? '<span class="oc-av" aria-hidden="true">' + esc(ini) + '</span><span>' + esc(resp) + '</span>' : '<span class="ag-hint" style="margin:0">—</span>') + '</div>' +
+          '<div class="oc-c-valor"><b>' + moeda(o.valor_total - (o.desconto || 0)) + '</b>' + (totPlano ? '<div class="ag-hint" style="margin:0">Plano ' + moeda(totPlano) + '</div>' : '') + '</div>' +
+          '<div class="oc-c-acoes">' +
+            '<button type="button" class="oc-ic" data-ac="editar" data-id="' + o.id + '" title="' + (o.status === 'aprovado' ? 'Abrir' : 'Editar') + '" aria-label="' + (o.status === 'aprovado' ? 'Abrir orçamento' : 'Editar orçamento') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></button>' +
+            '<div class="oc-menu-w"><button type="button" class="oc-ic" data-menu="' + o.id + '" aria-haspopup="menu" aria-expanded="false" title="Mais ações" aria-label="Mais ações do orçamento"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>' +
+              '<div class="oc-menu" role="menu" id="oc-menu-' + o.id + '" hidden>' +
+                item('email', 'Enviar por e-mail') + item('whatsapp', 'Enviar por WhatsApp') + item('imprimir', 'Imprimir') +
+                (o.status === 'aprovado' ? item('desaprovar', 'Desaprovar') : item('aprovar', 'Aprovar')) +
+                item('duplicar', 'Duplicar') + (itens.length ? item('contrato', 'Gerar contrato') : '') +
+                (o.status !== 'aprovado' ? item('excluir', 'Excluir', ' perigo') : '') +
+              '</div></div>' +
+          '</div></div>' +
         (abertos[o.id] ? '<div style="padding:0 16px 14px;border-top:1px solid var(--border2)">' +
           '<div class="oc-scroll"><table class="pc-tbl" style="margin-top:8px"><thead><tr><th>Procedimento</th><th>Dente / região</th><th class="hide-sm">Profissional</th><th style="text-align:right">Particular</th><th style="text-align:right">Plano</th></tr></thead><tbody>' +
           itens.map(function (i) {
@@ -118,13 +136,7 @@
               '<td class="hide-sm"' + ex + '>' + esc(i.profissional_nome || '—') + '</td><td' + ex + ' style="text-align:right' + (+i.excluido ? ';text-decoration:line-through;color:#9e9e9e' : '') + '">' + (num(i.valor_unitario) || !num(i.valor_plano) ? moeda(num(i.valor_unitario) * (i.quantidade || 1)) : '—') + '</td><td' + ex + ' style="text-align:right' + (+i.excluido ? ';text-decoration:line-through;color:#9e9e9e' : '') + '">' + (num(i.valor_plano) ? moeda(num(i.valor_plano) * (i.quantidade || 1)) : '—') + '</td></tr>'
           }).join('') + '</tbody></table></div>' +
           (o.observacoes ? '<div class="ag-hint">' + esc(o.observacoes) + '</div>' : '') +
-          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-sm" data-ac="editar" data-id="' + o.id + '">' + (o.status === 'aprovado' ? 'Abrir' : 'Editar') + '</button>' +
-            (o.status === 'aprovado' ? '<button class="btn btn-sm" data-ac="desaprovar" data-id="' + o.id + '">Desaprovar</button>' : '<button class="btn btn-sm" data-ac="aprovar" data-id="' + o.id + '">Aprovar</button>') +
-            '<button class="btn btn-sm" data-ac="imprimir" data-id="' + o.id + '">Imprimir</button><button class="btn btn-sm" data-ac="whatsapp" data-id="' + o.id + '">Enviar por WhatsApp</button>' +
-            '<button class="btn btn-sm" data-ac="email" data-id="' + o.id + '">Enviar por e-mail</button>' +
-            '<button class="btn btn-sm" data-ac="duplicar" data-id="' + o.id + '">Duplicar</button>' +
-            (itens.length ? '<button class="btn btn-sm" data-ac="contrato" data-id="' + o.id + '">Gerar contrato</button>' : '') +
-            (o.status !== 'aprovado' ? '<button class="btn btn-sm" data-ac="excluir" data-id="' + o.id + '" style="color:var(--red)">Excluir</button>' : '') + '</div></div>' : '') +
+          '</div></div>' : '') +
         '</div>'
     }
 
@@ -153,13 +165,31 @@
         (temExcl ? '<label style="display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface);border-radius:6px;padding:8px 12px;font-size:12px;color:var(--text2);cursor:pointer"><input type="checkbox" id="oc-excl-toggle" ' + (mostrarExcl ? 'checked' : '') + ' style="accent-color:var(--green)">Exibir orçamentos com procedimentos excluídos</label>' : '') +
         '<button class="btn" id="oc-agrupar">Agrupar Oportunidades</button>' +
         '<button class="ag-btn-novo" id="oc-novo">+ Novo orçamento</button>' +
-      '</div></div>' + corpo
+      '</div></div>' + (orcs.length ? '<div class="oc-lin oc-lin-h" aria-hidden="true"><div>Status</div><div>Data</div><div>Tratamento</div><div class="oc-c-resp">Responsável</div><div class="oc-c-valor">Valor</div><div></div></div>' : '') + corpo
     el('oc-novo').onclick = function () { abrirOrcamentoModal(null) }
     el('oc-agrupar').onclick = function () { abrirOportunidadeModal(null) }
     var tg = el('oc-excl-toggle')
     if (tg) tg.onchange = function () { window._orcMostrarExcluidos = this.checked; window.PRONT_TABS.orcamentos(box, p) }
     box.querySelectorAll('[data-opo-edit]').forEach(function (h) { h.onclick = function (e) { e.stopPropagation(); abrirOportunidadeModal(+this.getAttribute('data-opo-edit')) } })
     box.querySelectorAll('[data-tg]').forEach(function (h) { h.onclick = function () { var id = +this.getAttribute('data-tg'); abertos[id] = !abertos[id]; window.PRONT_TABS.orcamentos(box, p) } })
+    function fecharMenus() { box.querySelectorAll('.oc-menu').forEach(function (m) { m.hidden = true }); box.querySelectorAll('[data-menu]').forEach(function (b) { b.setAttribute('aria-expanded', 'false') }) }
+    box.querySelectorAll('[data-menu]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation()
+        var m = el('oc-menu-' + this.getAttribute('data-menu')), abrir = m.hidden
+        fecharMenus(); m.hidden = !abrir; this.setAttribute('aria-expanded', abrir ? 'true' : 'false')
+        if (abrir) {
+          // posição fixa: o painel da ficha corta o que passa da borda
+          var r = this.getBoundingClientRect(), alt = m.offsetHeight, larg = m.offsetWidth
+          m.style.left = Math.max(8, r.right - larg) + 'px'
+          m.style.top = (r.bottom + 4 + alt > window.innerHeight ? Math.max(8, r.top - alt - 4) : r.bottom + 4) + 'px'
+        }
+        if (abrir) { var pri = m.querySelector('button'); if (pri) pri.focus() }
+      }
+    })
+    box.onkeydown = function (e) { if (e.key === 'Escape') fecharMenus() }
+    if (!window._ocMenuRola) { window._ocMenuRola = true; window.addEventListener('scroll', function () { document.querySelectorAll('.oc-menu').forEach(function (m) { m.hidden = true }) }, true) }
+    if (!window._ocMenuFora) { window._ocMenuFora = true; document.addEventListener('click', function () { document.querySelectorAll('.oc-menu').forEach(function (m) { m.hidden = true }); document.querySelectorAll('[data-menu]').forEach(function (b) { b.setAttribute('aria-expanded', 'false') }) }) }
     box.querySelectorAll('[data-ac]').forEach(function (b) {
       b.onclick = async function (e) {
         e.stopPropagation()

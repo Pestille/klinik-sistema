@@ -8,7 +8,7 @@
 .oc-dentes + .oc-dentes{border-top:1px dashed var(--border);padding-top:8px}
 
 /* Lista de orçamentos no prontuário */
-.oc-orc-h{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;transition:background .12s ease}
+.oc-orc-h{padding:12px 16px;cursor:pointer;transition:background .12s ease}
 .oc-orc-h:hover{background:#FAFAFA}
 
 /* Badge de procedimento aprovado e não executado */
@@ -24,4 +24,28 @@
 
 /* Tabelas largas rolam dentro do card no celular */
 .oc-scroll{overflow-x:auto}
-@media (max-width:600px){.oc-orc-h{flex-wrap:wrap}.oc-orc-h > div:first-of-type{flex:1 1 100% !important;order:3}}
+
+/* Lista de orçamentos em colunas (Status · Data · Tratamento · Responsável · Valor · ações) */
+.oc-lin{display:grid;grid-template-columns:112px 92px minmax(0,1fr) 200px 130px 76px;gap:12px;align-items:center}
+.oc-lin-h .oc-c-resp{font-size:11px;color:var(--text3)}
+.oc-lin-h{padding:0 16px 8px;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--text3)}
+.oc-c-data{font-size:13px;color:var(--text2);font-variant-numeric:tabular-nums}
+.oc-c-trat b{color:var(--text);font-weight:500}
+.oc-c-trat .ag-hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oc-c-resp{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);min-width:0}
+.oc-c-resp span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oc-av{flex:none;width:28px;height:28px;border-radius:50%;background:var(--green-light);color:var(--green);font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center}
+.oc-c-valor{text-align:right;font-variant-numeric:tabular-nums}
+.oc-c-valor b{color:var(--green);font-size:15px;font-weight:500}
+.oc-c-acoes{display:flex;justify-content:flex-end;gap:4px}
+.oc-ic{background:transparent;border:none;color:var(--text3);border-radius:6px;padding:8px;cursor:pointer;display:flex;transition:background .12s ease,color .12s ease}
+.oc-ic:hover,.oc-ic[aria-expanded=true]{background:var(--border2);color:var(--text)}
+.oc-ic:focus-visible,.oc-menu-i:focus-visible{outline:2px solid var(--green3);outline-offset:1px}
+.oc-menu-w{position:relative}
+.oc-menu{position:fixed;z-index:300;min-width:200px;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.12);padding:4px;animation:ocMenu .12s ease}
+.oc-menu[hidden]{display:none}
+.oc-menu-i{display:block;width:100%;text-align:left;background:transparent;border:none;border-radius:6px;padding:8px 12px;font-size:13px;color:var(--text2);cursor:pointer;font-family:inherit;transition:background .12s ease}
+.oc-menu-i:hover{background:var(--surface2);color:var(--text)}
+.oc-menu-i.perigo{color:var(--red)}
+@keyframes ocMenu{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media (max-width:900px){.oc-lin{grid-template-columns:auto minmax(0,1fr) auto}.oc-lin-h,.oc-c-data,.oc-c-resp{display:none}.oc-c-acoes{grid-column:1/-1}.oc-c-valor{text-align:right}}
