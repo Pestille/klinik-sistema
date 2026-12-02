@@ -104,22 +104,22 @@
       var vencido = o.validade && o.validade < hoje && (o.status === 'aberto' || !o.status)
       var exec = ativos.filter(function (i) { return i.executado }).length
       // Linha no formato do Clinicorp: Status · Data · Tratamento · Responsável · Valor · abrir · ⋮
-      var resumo = ativos.slice(0, 3).map(function (i) { return esc(i.procedimento_nome) + (i.dente ? ' (' + esc(i.dente) + ')' : '') }).join(' · ') + (ativos.length > 3 ? ' · +' + (ativos.length - 3) : '')
+      var resumo = ativos.slice(0, 2).map(function (i) { return '<div class="oc-proc">· ' + (i.procedimento_codigo ? esc(i.procedimento_codigo) + ' - ' : '') + esc(i.procedimento_nome) + (i.dente || i.regiao ? ' (' + esc(i.dente || i.regiao) + ')' : '') + '</div>' }).join('') + (ativos.length > 2 ? '<div class="oc-proc">· e mais ' + (ativos.length - 2) + '</div>' : '')
       var resp = o.profissional_nome || '', ini = resp.replace(/^(dra?\.?|dr\.?)\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (x) { return x.charAt(0).toUpperCase() }).join('')
       function item(ac, rot, extra) { return '<button type="button" role="menuitem" class="oc-menu-i' + (extra || '') + '" data-ac="' + ac + '" data-id="' + o.id + '">' + rot + '</button>' }
       return '<div class="pc-box oc-orc" style="margin-bottom:8px;padding:0">' +
         '<div class="oc-orc-h oc-lin" data-tg="' + o.id + '">' +
           '<div><span class="pc-badge ' + st[1] + '">' + st[0] + '</span></div>' +
           '<div class="oc-c-data">' + br(o.data_criacao) + '</div>' +
-          '<div class="oc-c-trat"><b>' + esc(o.titulo || ('Orçamento #' + o.id)) + '</b>' +
-            '<div class="ag-hint" style="margin:2px 0 0">' + (resumo || 'Sem procedimentos') + '</div>' +
+          '<div class="oc-c-trat">' + (o.titulo ? '<b>' + esc(o.titulo) + '</b>' : '') + (resumo || '<div class="oc-proc">Sem procedimentos</div>') +
             '<div class="ag-hint" style="margin:2px 0 0">' + esc(o.tabela_preco || '') +
             (o.validade ? ' · <span style="color:' + (vencido ? 'var(--red)' : 'inherit') + '">válido até ' + br(o.validade) + (vencido ? ' (vencido)' : '') + '</span>' : '') +
             (o.status === 'aprovado' && ativos.length ? ' · ' + exec + '/' + ativos.length + ' executado(s)' : '') + '</div></div>' +
-          '<div class="oc-c-resp">' + (resp ? '<span class="oc-av" aria-hidden="true">' + esc(ini) + '</span><span>' + esc(resp) + '</span>' : '<span class="ag-hint" style="margin:0">—</span>') + '</div>' +
+          '<div class="oc-c-resp">' + (resp ? '<span class="oc-av" title="' + esc(resp) + '" role="img" aria-label="Responsável: ' + esc(resp) + '">' + esc(ini) + '</span>' : '<span class="ag-hint" style="margin:0">—</span>') + '</div>' +
+          '<div class="oc-c-contrato">' + (itens.length ? '<button type="button" class="oc-ic oc-ic-b" data-ac="contrato" data-id="' + o.id + '" title="Gerar contrato" aria-label="Gerar contrato"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg></button>' : '') + '</div>' +
           '<div class="oc-c-valor"><b>' + moeda(o.valor_total - (o.desconto || 0)) + '</b>' + (totPlano ? '<div class="ag-hint" style="margin:0">Plano ' + moeda(totPlano) + '</div>' : '') + '</div>' +
           '<div class="oc-c-acoes">' +
-            '<button type="button" class="oc-ic" data-ac="editar" data-id="' + o.id + '" title="' + (o.status === 'aprovado' ? 'Abrir' : 'Editar') + '" aria-label="' + (o.status === 'aprovado' ? 'Abrir orçamento' : 'Editar orçamento') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></button>' +
+            '<button type="button" class="oc-ic oc-ic-b" data-ac="editar" data-id="' + o.id + '" title="' + (o.status === 'aprovado' ? 'Abrir' : 'Editar') + '" aria-label="' + (o.status === 'aprovado' ? 'Abrir orçamento' : 'Editar orçamento') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></button>' +
             '<div class="oc-menu-w"><button type="button" class="oc-ic" data-menu="' + o.id + '" aria-haspopup="menu" aria-expanded="false" title="Mais ações" aria-label="Mais ações do orçamento"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>' +
               '<div class="oc-menu" role="menu" id="oc-menu-' + o.id + '" hidden>' +
                 item('email', 'Enviar por e-mail') + item('whatsapp', 'Enviar por WhatsApp') + item('imprimir', 'Imprimir') +
@@ -160,36 +160,19 @@
     } else corpo = '<div class="pc-vazio">Nenhum orçamento. Use "+ Novo orçamento".</div>'
 
     box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px">' +
-      '<div class="pc-box-h" style="margin:0">Orçamentos (' + orcs.length + ')</div>' +
+      '<div class="oc-titulo">Orçamentos</div>' +
       '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
-        (temExcl ? '<label style="display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface);border-radius:6px;padding:8px 12px;font-size:12px;color:var(--text2);cursor:pointer"><input type="checkbox" id="oc-excl-toggle" ' + (mostrarExcl ? 'checked' : '') + ' style="accent-color:var(--green)">Exibir orçamentos com procedimentos excluídos</label>' : '') +
+        (temExcl ? '<label class="oc-sw"><span>Exibir orçamentos com procedimentos excluídos</span><input type="checkbox" id="oc-excl-toggle" role="switch" ' + (mostrarExcl ? 'checked' : '') + '><i aria-hidden="true"></i></label>' : '') +
         '<button class="btn" id="oc-agrupar">Agrupar Oportunidades</button>' +
         '<button class="ag-btn-novo" id="oc-novo">+ Novo orçamento</button>' +
-      '</div></div>' + (orcs.length ? '<div class="oc-lin oc-lin-h" aria-hidden="true"><div>Status</div><div>Data</div><div>Tratamento</div><div class="oc-c-resp">Responsável</div><div class="oc-c-valor">Valor</div><div></div></div>' : '') + corpo
+      '</div></div>' + (orcs.length ? '<div class="oc-lin oc-lin-h" aria-hidden="true"><div>Status</div><div>Data</div><div>Tratamento</div><div class="oc-c-resp">Responsável</div><div class="oc-c-contrato">Contrato</div><div class="oc-c-valor">Valor</div><div></div></div>' : '') + corpo
     el('oc-novo').onclick = function () { abrirOrcamentoModal(null) }
     el('oc-agrupar').onclick = function () { abrirOportunidadeModal(null) }
     var tg = el('oc-excl-toggle')
     if (tg) tg.onchange = function () { window._orcMostrarExcluidos = this.checked; window.PRONT_TABS.orcamentos(box, p) }
     box.querySelectorAll('[data-opo-edit]').forEach(function (h) { h.onclick = function (e) { e.stopPropagation(); abrirOportunidadeModal(+this.getAttribute('data-opo-edit')) } })
     box.querySelectorAll('[data-tg]').forEach(function (h) { h.onclick = function () { var id = +this.getAttribute('data-tg'); abertos[id] = !abertos[id]; window.PRONT_TABS.orcamentos(box, p) } })
-    function fecharMenus() { box.querySelectorAll('.oc-menu').forEach(function (m) { m.hidden = true }); box.querySelectorAll('[data-menu]').forEach(function (b) { b.setAttribute('aria-expanded', 'false') }) }
-    box.querySelectorAll('[data-menu]').forEach(function (b) {
-      b.onclick = function (e) {
-        e.stopPropagation()
-        var m = el('oc-menu-' + this.getAttribute('data-menu')), abrir = m.hidden
-        fecharMenus(); m.hidden = !abrir; this.setAttribute('aria-expanded', abrir ? 'true' : 'false')
-        if (abrir) {
-          // posição fixa: o painel da ficha corta o que passa da borda
-          var r = this.getBoundingClientRect(), alt = m.offsetHeight, larg = m.offsetWidth
-          m.style.left = Math.max(8, r.right - larg) + 'px'
-          m.style.top = (r.bottom + 4 + alt > window.innerHeight ? Math.max(8, r.top - alt - 4) : r.bottom + 4) + 'px'
-        }
-        if (abrir) { var pri = m.querySelector('button'); if (pri) pri.focus() }
-      }
-    })
-    box.onkeydown = function (e) { if (e.key === 'Escape') fecharMenus() }
-    if (!window._ocMenuRola) { window._ocMenuRola = true; window.addEventListener('scroll', function () { document.querySelectorAll('.oc-menu').forEach(function (m) { m.hidden = true }) }, true) }
-    if (!window._ocMenuFora) { window._ocMenuFora = true; document.addEventListener('click', function () { document.querySelectorAll('.oc-menu').forEach(function (m) { m.hidden = true }); document.querySelectorAll('[data-menu]').forEach(function (b) { b.setAttribute('aria-expanded', 'false') }) }) }
+    ligarMenus(box)
     box.querySelectorAll('[data-ac]').forEach(function (b) {
       b.onclick = async function (e) {
         e.stopPropagation()
@@ -283,24 +266,56 @@
   // ════════════════════════════════════════════════════════════════
   // ODONTOGRAMA: painel de procedimentos dos orçamentos por dente
   // ════════════════════════════════════════════════════════════════
+  // Menus ⋮ (lista de orçamentos e procedimentos do odontograma): um aberto por vez, em posição
+  // fixa para não ser cortado pelo painel da ficha; fecha com Esc, clique fora ou rolagem
+  function ligarMenus(box) {
+    function fecharMenus() { document.querySelectorAll('.oc-menu').forEach(function (m) { m.hidden = true }); document.querySelectorAll('[data-menu]').forEach(function (b) { b.setAttribute('aria-expanded', 'false') }) }
+    box.querySelectorAll('[data-menu]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation()
+        var m = el('oc-menu-' + this.getAttribute('data-menu')), abrir = m.hidden
+        fecharMenus(); m.hidden = !abrir; this.setAttribute('aria-expanded', abrir ? 'true' : 'false')
+        if (abrir) {
+          var r = this.getBoundingClientRect(), alt = m.offsetHeight, larg = m.offsetWidth
+          m.style.left = Math.max(8, r.right - larg) + 'px'
+          m.style.top = (r.bottom + 4 + alt > window.innerHeight ? Math.max(8, r.top - alt - 4) : r.bottom + 4) + 'px'
+          var pri = m.querySelector('button'); if (pri) pri.focus()
+        }
+      }
+    })
+    box.onkeydown = function (e) { if (e.key === 'Escape') fecharMenus() }
+    if (!window._ocMenuFora) {
+      window._ocMenuFora = true
+      document.addEventListener('click', fecharMenus)
+      window.addEventListener('scroll', function () { document.querySelectorAll('.oc-menu').forEach(function (m) { m.hidden = true }) }, true)
+    }
+  }
+
   window.PRONT_TABS.odontograma = function (box, p, d) {
-    box.innerHTML = '<div class="oc-odo"><div id="oc-odo-esq" style="min-width:0"></div><div class="pc-box" id="oc-odo-dir"></div></div>'
+    box.innerHTML = '<div id="oc-odo-esq" style="min-width:0"></div>'
     if (typeof renderOdontograma === 'function') renderOdontograma(el('oc-odo-esq'), p, (d && d.agendamentos) || [])
+    var corpo = el('odont-proc-corpo'); if (!corpo) return
     var itens = []
     ;(_prontData.orcamentos || []).forEach(function (o) {
       if (o.status === 'reprovado' || o.status === 'desaprovado') return
-      ;(o.itens || []).forEach(function (i) { itens.push({ i: i, o: o }) })
+      ;(o.itens || []).forEach(function (i) { if (!+i.excluido) itens.push({ i: i, o: o }) })
     })
     function situacao(x) { return x.i.executado ? ['Executado', 'ok'] : (x.o.status === 'aprovado' ? ['A realizar', 'err'] : ['Orçado', 'pend']) }
-    itens.sort(function (a, b) { return String(a.i.dente || 'zz').localeCompare(String(b.i.dente || 'zz'), undefined, { numeric: true }) })
-    el('oc-odo-dir').innerHTML = '<div class="pc-box-h">Procedimentos orçados <a id="oc-odo-novo">+ Orçamento</a></div>' +
-      (itens.length ? itens.map(function (x) {
-        var s = situacao(x)
-        return '<div class="pc-nota"><div><b style="color:var(--text);font-weight:500">' + esc(x.i.dente || x.i.regiao || '—') + (x.i.faces ? ' (' + esc(x.i.faces) + ')' : '') + '</b> · ' + esc(x.i.procedimento_nome) +
-          '<small>Orç. #' + x.o.id + ' · ' + br(x.o.data_criacao) + (x.i.profissional_nome ? ' · ' + esc(x.i.profissional_nome) : '') + '</small></div><span class="pc-badge ' + s[1] + '">' + s[0] + '</span></div>'
-      }).join('') + '<div class="ag-hint">Vermelho: aprovado e ainda não executado · Verde: executado · Laranja: orçamento em aberto.</div>'
-        : '<div class="pc-vazio">Nenhum procedimento orçado.</div>')
-    el('oc-odo-novo').onclick = function () { abrirOrcamentoModal(null) }
+    function data(x) { return String(x.i.data_execucao || x.o.data_aprovacao || x.o.data_criacao || '').slice(0, 10) }
+    itens.sort(function (a, b) { return data(b).localeCompare(data(a)) })
+    if (!itens.length) { corpo.innerHTML = '<div class="pc-vazio">Nenhum procedimento orçado. Use "+ Adicionar procedimento".</div>'; return }
+    corpo.innerHTML = '<div class="oc-scroll"><table class="odont-proc-table"><thead><tr><th>Data</th><th>Dente</th><th>Procedimento</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>' +
+      itens.map(function (x, k) {
+        var s = situacao(x), dente = x.i.dente ? x.i.dente + (x.i.faces || '') : (x.i.regiao || '')
+        return '<tr><td style="white-space:nowrap">' + br(data(x)) + '</td><td>' + (dente ? '<span class="odont-chip">' + esc(dente) + '</span>' : '<span class="ag-hint" style="margin:0">—</span>') + '</td>' +
+          '<td><div style="color:var(--text)">' + (x.i.procedimento_codigo ? esc(x.i.procedimento_codigo) + ' - ' : '') + esc(x.i.procedimento_nome) + '</div><span class="pc-badge ' + s[1] + '" style="margin-top:4px">' + s[0] + '</span></td>' +
+          '<td style="text-align:right"><div class="oc-menu-w" style="display:inline-block"><button type="button" class="oc-ic" data-menu="odo' + k + '" aria-haspopup="menu" aria-expanded="false" title="Mais ações" aria-label="Mais ações do procedimento"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>' +
+          '<div class="oc-menu" role="menu" id="oc-menu-odo' + k + '" hidden><button type="button" role="menuitem" class="oc-menu-i" data-odo-orc="' + x.o.id + '">Abrir orçamento #' + x.o.id + '</button>' +
+          (x.i.dente ? '<button type="button" role="menuitem" class="oc-menu-i" data-odo-dente="' + esc(String(x.i.dente).split(/[^0-9]+/).filter(Boolean)[0] || '') + '">Ver dente no odontograma</button>' : '') + '</div></div></td></tr>'
+      }).join('') + '</tbody></table></div><div class="odont-proc-rodape"><b>' + itens.length + '</b> procedimento' + (itens.length > 1 ? 's' : '') + '</div>'
+    ligarMenus(corpo)
+    corpo.querySelectorAll('[data-odo-orc]').forEach(function (b) { b.onclick = function () { abrirOrcamentoModal(+this.getAttribute('data-odo-orc')) } })
+    corpo.querySelectorAll('[data-odo-dente]').forEach(function (b) { b.onclick = function () { var n = +this.getAttribute('data-odo-dente'); if (n && window.odontSelectTooth) { window._odontSelected = null; odontSelectTooth(n) } } })
   }
 
   // ════════════════════════════════════════════════════════════════
@@ -444,6 +459,7 @@
   window.abrirSeletorDentes = abrirSeletorDentes
   window.imprimirOrcamento = imprimirOrcamento
   window.enviarOrcamentoWhatsApp = enviarOrcamentoWhatsApp
+  window.enviarOrcamentoEmail = enviarOrcamentoEmail
   window.duplicarOrcamento = duplicarOrcamento
   window.abrirTabelasPreco = abrirTabelasPreco
 })()

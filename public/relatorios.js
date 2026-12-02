@@ -50,19 +50,21 @@
     var atual = cat.relatorios.filter(function (r) { return r.id === id })[0] || null
     RL.atual = atual
     if (atual) RL.aberta[atual.cat] = true
+    var ICONE = { 'Agendamentos': 'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14v10zM5 8V6h14v2H5z', 'Estoque': 'M20 8h-3V4H7v4H4a2 2 0 0 0-2 2v10h20V10a2 2 0 0 0-2-2zM9 6h6v2H9V6zm11 12H4v-8h16v8z', 'Financeiro': 'M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z', 'Geral': 'M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z', 'Pacientes': 'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z', 'Tratamentos': 'M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z' }
+    var cats = cat.categorias.slice().sort(function (a, b) { return a.localeCompare(b, 'pt-BR') })
     pg.innerHTML = '<div class="rl-wrap"><aside class="rl-menu" id="rl-menu"><div class="rl-menu-h">Relatórios</div>' +
-      cat.categorias.map(function (c) {
+      cats.map(function (c) {
         var rs = cat.relatorios.filter(function (r) { return r.cat === c })
         if (!rs.length) return ''
-        return '<div class="rl-cat' + (RL.aberta[c] ? ' aberta' : '') + '"><div class="rl-cat-h" data-cat="' + esc(c) + '">' + esc(c) + ' <span>' + rs.length + '</span></div><div class="rl-cat-b">' +
+        return '<div class="rl-cat' + (RL.aberta[c] ? ' aberta' : '') + '"><button type="button" class="rl-cat-h" data-cat="' + esc(c) + '" aria-expanded="' + (RL.aberta[c] ? 'true' : 'false') + '"><svg class="rl-cat-i" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + (ICONE[c] || ICONE.Geral) + '"/></svg><b>' + esc(c) + '</b><svg class="rl-seta" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></button><div class="rl-cat-b">' +
           rs.map(function (r) { return '<a class="rl-item' + (atual && atual.id === r.id ? ' on' : '') + '" data-rel="' + r.id + '">' + esc(r.nome) + '</a>' }).join('') + '</div></div>'
       }).join('') + '</aside><section class="rl-main" id="rl-main"></section></div>'
-    pg.querySelectorAll('[data-cat]').forEach(function (h) { h.onclick = function () { var c = this.getAttribute('data-cat'); RL.aberta[c] = !RL.aberta[c]; this.parentNode.classList.toggle('aberta') } })
+    pg.querySelectorAll('[data-cat]').forEach(function (h) { h.onclick = function () { var c = this.getAttribute('data-cat'); RL.aberta[c] = !RL.aberta[c]; this.parentNode.classList.toggle('aberta'); this.setAttribute('aria-expanded', RL.aberta[c] ? 'true' : 'false') } })
     pg.querySelectorAll('[data-rel]').forEach(function (a) { a.onclick = function () { var rid = this.getAttribute('data-rel'); if (typeof setRouteHash === 'function') setRouteHash('relatorios/' + rid); abrirRelatorios(rid) } })
     if (!atual) {
-      el('rl-main').innerHTML = '<div class="gpage-title">Relatórios</div><div class="gpage-sub" style="margin-bottom:24px">Escolha um relatório no menu. Todos têm filtros, impressão e exportação para planilha.</div>' +
-        '<div class="rl-grade">' + cat.categorias.map(function (c) { var rs = cat.relatorios.filter(function (r) { return r.cat === c }); return rs.length ? '<div class="pc-box"><div class="pc-box-h">' + esc(c) + '</div>' + rs.map(function (r) { return '<a class="rl-link" data-rel2="' + r.id + '">' + esc(r.nome) + '<small>' + esc(r.desc) + '</small></a>' }).join('') + '</div>' : '' }).join('') + '</div>'
-      el('rl-main').querySelectorAll('[data-rel2]').forEach(function (a) { a.onclick = function () { var rid = this.getAttribute('data-rel2'); if (typeof setRouteHash === 'function') setRouteHash('relatorios/' + rid); abrirRelatorios(rid) } })
+      el('rl-main').innerHTML = '<div class="rl-topo"><span class="gpage-title">Relatórios</span><span class="gpage-sub">Acompanhe métricas com relatórios da clínica.</span></div>' +
+        '<div class="rl-vazio"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="var(--orange-light)"/><rect x="24" y="30" width="30" height="40" rx="4" fill="#fff" stroke="var(--orange)" stroke-width="2.5"/><rect x="42" y="24" width="30" height="40" rx="4" fill="#fff" stroke="var(--orange)" stroke-width="2.5"/><path d="M49 52v-8M56 52V40M63 52v-5" stroke="var(--orange)" stroke-width="3" stroke-linecap="round"/><path d="M30 60h18M30 54h8" stroke="var(--orange)" stroke-width="2.5" stroke-linecap="round"/></svg>' +
+        '<div class="rl-vazio-t">Aqui você encontra os relatórios da sua clínica.</div><div class="rl-vazio-s">Para explorar os dados do seu negócio, selecione um relatório ao lado.</div></div>'
       return
     }
     desenharFiltros(atual)

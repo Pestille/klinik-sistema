@@ -57,3 +57,17 @@
   .da-grade{grid-template-columns:1fr}
   .rl-bar{grid-template-columns:minmax(60px,120px) 1fr auto}
 }
+
+/* Menu em acordeão com ícone e seta; estado vazio da área principal */
+.rl-menu-h{font-size:16px;font-weight:500;color:var(--text);text-transform:none;letter-spacing:0;padding:4px 16px 12px}
+.rl-cat-h{width:100%;background:transparent;border:none;font-family:Roboto,sans-serif;text-align:left;gap:10px;justify-content:flex-start;padding:12px 16px}
+.rl-cat-h b{flex:1;font-weight:400;font-size:14px;color:var(--text)}
+.rl-cat-h .rl-cat-i{color:var(--text3);flex:none}
+.rl-cat-h .rl-seta{color:var(--text3);flex:none;transition:transform .12s ease}
+.rl-cat.aberta .rl-seta{transform:rotate(90deg)}
+.rl-cat-h:focus-visible{outline:2px solid var(--green2);outline-offset:-2px}
+.rl-item{padding-left:44px}
+.rl-topo{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.rl-vazio{display:flex;flex-direction:column;align-items:center;text-align:center;padding:96px 16px}
+.rl-vazio-t{font-size:20px;font-weight:500;color:var(--text);line-height:1.2;max-width:280px;margin-top:24px}
+.rl-vazio-s{font-size:14px;color:var(--text3);max-width:480px;margin-top:12px;line-height:1.5}

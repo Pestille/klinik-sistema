@@ -8,7 +8,7 @@
 .oc-dentes + .oc-dentes{border-top:1px dashed var(--border);padding-top:8px}
 
 /* Lista de orçamentos no prontuário */
-.oc-orc-h{padding:12px 16px;cursor:pointer;transition:background .12s ease}
+.oc-orc-h{padding:20px 16px;cursor:pointer;transition:background .12s ease}
 .oc-orc-h:hover{background:#FAFAFA}
 
 /* Badge de procedimento aprovado e não executado */
@@ -26,9 +26,9 @@
 .oc-scroll{overflow-x:auto}
 
 /* Lista de orçamentos em colunas (Status · Data · Tratamento · Responsável · Valor · ações) */
-.oc-lin{display:grid;grid-template-columns:112px 92px minmax(0,1fr) 200px 130px 76px;gap:12px;align-items:center}
+.oc-lin{display:grid;grid-template-columns:120px 104px minmax(0,1fr) 110px 90px 130px 84px;gap:12px;align-items:center}
 .oc-lin-h .oc-c-resp{font-size:11px;color:var(--text3)}
-.oc-lin-h{padding:0 16px 8px;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--text3)}
+.oc-lin-h{padding:14px 16px;margin-bottom:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--text3)}
 .oc-c-data{font-size:13px;color:var(--text2);font-variant-numeric:tabular-nums}
 .oc-c-trat b{color:var(--text);font-weight:500}
 .oc-c-trat .ag-hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -49,3 +49,25 @@
 .oc-menu-i.perigo{color:var(--red)}
 @keyframes ocMenu{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 @media (max-width:900px){.oc-lin{grid-template-columns:auto minmax(0,1fr) auto}.oc-lin-h,.oc-c-data,.oc-c-resp{display:none}.oc-c-acoes{grid-column:1/-1}.oc-c-valor{text-align:right}}
+
+.oc-titulo{font-size:20px;font-weight:500;color:var(--text);line-height:1.2}
+.oc-lin-h{color:var(--text);font-weight:500}
+.oc-lin-h .oc-c-resp,.oc-lin-h .oc-c-contrato{color:var(--text);justify-content:center;text-align:center}
+.oc-c-data{font-size:15px;color:var(--text)}
+.oc-c-trat b{display:block;margin-bottom:2px}
+.oc-proc{font-size:14px;font-style:italic;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.6}
+.oc-c-resp{justify-content:center}
+.oc-c-contrato{display:flex;justify-content:center}
+.oc-av{width:40px;height:40px;font-size:14px}
+.oc-c-valor b{font-size:16px}
+.oc-ic-b{border:1px solid var(--border);background:var(--surface)}
+.oc-orc{box-shadow:0 1px 3px rgba(0,0,0,.08)}
+/* interruptor (Exibir orçamentos com procedimentos excluídos) */
+.oc-sw{display:flex;align-items:center;gap:12px;border:1px solid var(--border);background:var(--surface);border-radius:6px;padding:8px 12px;font-size:13px;color:var(--text2);cursor:pointer}
+.oc-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.oc-sw i{flex:none;width:36px;height:20px;border-radius:10px;background:var(--border);position:relative;transition:background .12s ease}
+.oc-sw i::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .12s ease}
+.oc-sw input:checked + i{background:var(--green)}
+.oc-sw input:checked + i::after{transform:translateX(16px)}
+.oc-sw input:focus-visible + i{box-shadow:0 0 0 3px rgba(46,125,82,.2)}
+@media (max-width:900px){.oc-c-contrato{display:none}}

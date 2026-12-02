@@ -198,10 +198,7 @@
   // ODONTOGRAMA: dentição mista e tela cheia
   // ════════════════════════════════════════════════════════════════
   var FACES_MAPA = {}
-  function tooth(t, sup, odMap) {
-    var st = (odMap[t] || {}).status || '', sel = window._odontSelected === t ? ' selected' : ''
-    return '<div class="odont-tooth-col' + sel + '" data-status="' + st + '" data-tooth="' + t + '" onclick="odontSelectTooth(' + t + ')">' + (sup ? '<div class="odont-tooth-num">' + t + '</div>' : '') + (!sup && window.odontFacesSvg ? odontFacesSvg(t, false, FACES_MAPA) : '') + '<div class="odont-tooth-svg">' + toothSvg(t, sup) + '</div>' + (sup && window.odontFacesSvg ? odontFacesSvg(t, true, FACES_MAPA) : '') + (!sup ? '<div class="odont-tooth-num">' + t + '</div>' : '') + '</div>'
-  }
+  function tooth(t, sup, odMap) { return window.odontToothCol(t, sup, odMap, FACES_MAPA) }
   function linha(arr, sup, odMap) { return arr.map(function (t) { return tooth(t, sup, odMap) }).join('') }
   var CHEIA = false
   if (typeof window.renderOdontograma === 'function') {
@@ -214,13 +211,13 @@
       var dent = box.querySelector('.odont-dentition')
       if (dent && !dent.querySelector('[data-mista]')) {
         dent.querySelectorAll('button').forEach(function (bt) { if (mista) bt.classList.remove('active') })
-        var bm = document.createElement('button'); bm.textContent = 'Mista'; bm.setAttribute('data-mista', '1'); if (mista) bm.className = 'active'
+        var bm = document.createElement('button'); bm.textContent = 'Dentição mista'; bm.setAttribute('data-mista', '1'); if (mista) bm.className = 'active'
         bm.onclick = function () { window._odontDenticao = 'mista'; renderProntTab() }
         dent.appendChild(bm)
       }
       var hdr = box.querySelector('.odont-header')
       if (hdr && !hdr.querySelector('[data-cheia]')) {
-        var fc = document.createElement('button'); fc.className = 'pdt-btn-outline'; fc.setAttribute('data-cheia', '1'); fc.style.cssText = 'font-size:12px;padding:5px 12px;margin-left:auto'
+        var fc = document.createElement('button'); fc.className = 'btn btn-sm'; fc.setAttribute('data-cheia', '1'); fc.style.cssText = 'margin-left:auto'
         var wrap = box.querySelector('.odont-wrap') || box
         fc.textContent = CHEIA ? 'Sair da tela cheia' : 'Tela cheia'
         fc.onclick = function () { telaCheia() }
@@ -230,13 +227,12 @@
       if (!mista) return
       // mista: permanentes por fora e decíduos por dentro (arcada superior e inferior)
       var odMap = {}; ((window._prontData || {}).odontograma || []).forEach(function (o) { odMap[o.dente] = o })
-      var chart = box.querySelector('.odont-chart'); if (!chart) return
+      var chart = box.querySelector('.odont-arcadas'); if (!chart) return
       FACES_MAPA = window.odontMapaFaces ? odontMapaFaces() : {}
-      chart.innerHTML = '<div class="odont-row">' + linha([18, 17, 16, 15, 14, 13, 12, 11], true, odMap) + '<div class="odont-separator"></div>' + linha([21, 22, 23, 24, 25, 26, 27, 28], true, odMap) + '</div>' +
-        '<div class="odont-row l3-dec">' + linha([55, 54, 53, 52, 51], true, odMap) + '<div class="odont-separator"></div>' + linha([61, 62, 63, 64, 65], true, odMap) + '</div>' +
-        '<div style="border-top:1px solid var(--border);margin:8px 20px"></div>' +
-        '<div class="odont-row l3-dec">' + linha([85, 84, 83, 82, 81], false, odMap) + '<div class="odont-separator"></div>' + linha([71, 72, 73, 74, 75], false, odMap) + '</div>' +
-        '<div class="odont-row">' + linha([48, 47, 46, 45, 44, 43, 42, 41], false, odMap) + '<div class="odont-separator"></div>' + linha([31, 32, 33, 34, 35, 36, 37, 38], false, odMap) + '</div>'
+      function rot(sup) { var r = sup ? ['Vestibular', 'Oclusal', 'Palatina'] : ['Lingual', 'Oclusal', 'Vestibular']; return '<div class="odont-rot' + (sup ? '' : ' inf') + '" aria-hidden="true"><span class="v">' + r[0] + '</span><span class="o">' + r[1] + '</span><span class="v">' + r[2] + '</span></div>' }
+      function arc(esq, dir, sup) { return '<div class="odont-linha">' + rot(sup) + '<div class="odont-row">' + linha(esq, sup, odMap) + '<div class="odont-separator"></div>' + linha(dir, sup, odMap) + '</div></div>' }
+      chart.innerHTML = arc([18, 17, 16, 15, 14, 13, 12, 11], [21, 22, 23, 24, 25, 26, 27, 28], true) + arc([55, 54, 53, 52, 51], [61, 62, 63, 64, 65], true) +
+        '<div class="odont-meio"></div>' + arc([85, 84, 83, 82, 81], [71, 72, 73, 74, 75], false) + arc([48, 47, 46, 45, 44, 43, 42, 41], [31, 32, 33, 34, 35, 36, 37, 38], false)
     }
   }
   function telaCheia() {
