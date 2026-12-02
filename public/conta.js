@@ -1,4 +1,6 @@
-// public/conta.js — Minha conta: visão geral, plano, cobranças, termos, integrações e suporte.
+// public/conta.js — Minha conta: visão geral, termos, integrações e suporte.
+// O sistema não está sendo comercializado: plano, cobranças e planos e serviços ficam ocultos.
+// Para voltar a exibir, defina window.KLINOV_VENDA = true antes deste script.
 // Substitui a escolha de plano por janela de texto do navegador. Os valores dos planos não
 // aparecem aqui: o preço em vigor é o do checkout (Stripe), que é a fonte da cobrança.
 ;(function () {
@@ -19,7 +21,9 @@
     integracoes: 'M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z',
     suporte: 'M12 1a9 9 0 0 0-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2a7 7 0 0 1 14 0v2h-4v8h4v1h-7v2h6c1.66 0 3-1.34 3-3V10a9 9 0 0 0-9-9z'
   }
+  var VENDA = !!window.KLINOV_VENDA
   var MENU = [['geral', 'Visão geral da conta'], ['cobrancas', 'Histórico de cobranças'], ['planos', 'Planos e serviços'], ['termos', 'Contratos e termos'], ['integracoes', 'Acesso externo e integrações'], ['suporte', 'Suporte']]
+    .filter(function (m) { return VENDA || (m[0] !== 'cobrancas' && m[0] !== 'planos') })
   var NOME_PLANO = { trial: 'Teste gratuito', basico: 'Básico', profissional: 'Profissional', premium: 'Premium' }
   // Mesma descrição da página comercial (public/index.html)
   var PLANOS = [
@@ -33,7 +37,7 @@
     return r.json()
   }
   async function carregar() {
-    if (!CT.status) CT.status = await billing('status').catch(function (e) { return { success: false, error: e.message } })
+    if (VENDA && !CT.status) CT.status = await billing('status').catch(function (e) { return { success: false, error: e.message } })
     if (!CT.cfg && admin()) CT.cfg = await apiData('clinica-config', {}).catch(function () { return null })
   }
   function aviso(msg) { var a = el('ct-aviso'); if (a) { a.textContent = msg || ''; a.hidden = !msg } }
@@ -60,14 +64,14 @@
         '<div class="ct-ola"><div class="ct-ola-i" aria-hidden="true"><svg width="72" height="72" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></div>' +
           '<div><div class="ct-ola-t">Olá' + (primeiro ? ' ' + esc(primeiro.toUpperCase()) : '') + ', <span>' + saudacao() + '</span></div><div class="ct-ola-barra"></div>' +
           '<div class="ct-ola-s">Precisando conferir ou editar alguma informação da sua conta?</div><div class="ct-ola-p">Aqui é o seu lugar.</div></div></div>' +
-        '<div class="ct-sub"><span class="ct-cab-i">' + ic('M20 18a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z') + '</span><h3>Seu plano</h3></div>' +
+        (!VENDA ? '' : '<div class="ct-sub"><span class="ct-cab-i">' + ic('M20 18a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z') + '</span><h3>Seu plano</h3></div>' +
         (s.success === false ? '<div class="ag-err">' + esc(s.error || 'Não foi possível consultar a assinatura.') + '</div>' :
         '<div class="ct-plano"><div class="ct-plano-n"><div class="ct-plano-nome">' + esc(plano) + '</div><span class="pc-badge ' + situacao[1] + '">' + esc(situacao[0]) + '</span>' +
             '<button type="button" class="btn btn-sm" data-ir="planos" style="margin-top:12px">Saiba mais sobre os planos</button></div>' +
           '<div><div class="ct-rot">' + (s.is_trial ? 'Fim do teste' : 'Vigência') + '</div><div class="ct-val">' + (s.is_trial ? (br(s.plano_fim) || 'Sem data definida') : ((br(s.plano_inicio) ? 'Desde ' + br(s.plano_inicio) : '—') + (br(s.plano_fim) ? ' · até ' + br(s.plano_fim) : ''))) + '</div>' +
             (s.has_stripe && admin() ? '<button type="button" class="btn btn-sm" data-portal style="margin-top:8px">Ver cobranças</button>' : '') + '</div>' +
           '<div><div class="ct-rot">Forma de pagamento</div><div class="ct-val">' + (s.has_stripe ? 'Cadastrada na página de pagamento' : 'Nenhuma cadastrada') + '</div>' +
-            (admin() ? (s.has_stripe ? '<button type="button" class="btn btn-sm" data-portal style="margin-top:8px">Atualizar</button>' : '<button type="button" class="ag-btn-novo" data-ir="planos" style="margin-top:8px">Escolher plano</button>') : '') + '</div></div>') +
+            (admin() ? (s.has_stripe ? '<button type="button" class="btn btn-sm" data-portal style="margin-top:8px">Atualizar</button>' : '<button type="button" class="ag-btn-novo" data-ir="planos" style="margin-top:8px">Escolher plano</button>') : '') + '</div></div>')) +
         '<div class="ct-sub"><span class="ct-cab-i">' + ic(I.geral) + '</span><h3>Titular</h3></div>' +
         '<div class="ct-titular"><div><div class="ct-rot">Clínica</div><div class="ct-val">' + esc(c.nome || '—') + '</div></div><div><div class="ct-rot">CNPJ / CPF</div><div class="ct-val">' + esc(c.cnpj || c.documento_numero || '—') + '</div></div>' +
           '<div><div class="ct-rot">Usuário</div><div class="ct-val">' + esc(u.nome || '—') + '</div></div><div><div class="ct-rot">E-mail</div><div class="ct-val">' + esc(u.email || '—') + '</div></div></div>' +
@@ -119,17 +123,18 @@
     pg.querySelectorAll('[data-sup]').forEach(function (b) { b.onclick = function () { if (window.userMenuAtalho) userMenuAtalho('Suporte') } })
     pg.querySelectorAll('[data-tut]').forEach(function (b) { b.onclick = function () { nav('tutoriais') } })
   }
-  function abrir(sec) { CT.secao = SECOES[sec] ? sec : 'geral'; if (typeof setRouteHash === 'function') setRouteHash('conta/' + CT.secao); desenhar() }
+  function existe(sec) { return MENU.some(function (m) { return m[0] === sec }) }
+  function abrir(sec) { CT.secao = existe(sec) ? sec : 'geral'; if (typeof setRouteHash === 'function') setRouteHash('conta/' + CT.secao); desenhar() }
 
   window.loadConta = async function (sec) {
     var pg = el('p-conta'); if (!pg) return
     var h = (location.hash || '').replace(/^#\/?/, '').split('/')
     sec = sec || CT.pend; CT.pend = null
-    CT.secao = SECOES[sec] ? sec : (h[0] === 'conta' && SECOES[h[1]] ? h[1] : 'geral')
+    CT.secao = existe(sec) ? sec : (h[0] === 'conta' && existe(h[1]) ? h[1] : 'geral')
     pg.innerHTML = '<div class="ct-wrap"><div class="fn-sk" style="height:320px;flex:1"></div></div>'
     CT.status = null
     await carregar(); desenhar()
   }
   // Antes era um prompt() do navegador com a lista de planos
-  window.openUpgrade = function () { CT.pend = 'planos'; nav('conta'); if (typeof setRouteHash === 'function') setRouteHash('conta/planos') }
+  window.openUpgrade = function () { CT.pend = VENDA ? 'planos' : 'geral'; nav('conta'); if (VENDA && typeof setRouteHash === 'function') setRouteHash('conta/planos') }
 })()
