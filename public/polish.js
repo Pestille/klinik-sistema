@@ -243,6 +243,7 @@
   // O que mudou no Klinov, da mais recente para a mais antiga. Ao publicar algo
   // que o usuário percebe, acrescente uma linha no topo.
   var NOVIDADES = [
+    ['03/12/2026', 'Minha conta (no menu do usuário): plano, cobranças, planos e serviços, termos, integrações e suporte. Dashboard analítico com filtros por mês e ano.'],
     ['03/12/2026', 'Novo visual: odontograma com três vistas por arcada e painel de procedimentos; orçamento com campos em grade e itens em cartões; relatórios com menu por categoria; menu do usuário com atalhos de suporte e tutoriais.'],
     ['03/12/2026', 'Visual: botões com o mesmo tamanho em todas as telas. Orçamentos em colunas (status, data, tratamento, responsável e valor) com as ações no menu ⋮. Odontograma com a vista oclusal e as faces de cada dente.'],
     ['03/12/2026', 'Ficha › Financeiro: cada tratamento mostra as 4 etapas (Lançamento, Check-out, Pagamento e Recebimento). Contas a receber: opção "Exibir lançamentos sem check-out".'],

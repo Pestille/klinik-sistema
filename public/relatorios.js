@@ -292,10 +292,22 @@
   async function loadAnalytics() {
     var pg = el('p-dashboard'); if (!pg) return
     if (!DA.mes) DA.mes = ymd(new Date()).slice(0, 7)
-    pg.innerHTML = '<div class="gpage-header" style="padding:16px 24px"><div><div class="gpage-title">Dashboard analítico</div><div class="gpage-sub">Indicadores do mês de referência e dos anteriores, calculados com os dados do sistema.</div></div>' +
-      '<div class="fn-acoes"><input class="ag-in" type="month" id="da-mes" value="' + DA.mes + '" style="width:auto"><select class="ag-in" id="da-n" style="width:auto">' + [[1, 'Só o mês'], [3, '3 meses'], [6, '6 meses'], [12, '12 meses']].map(function (x) { return '<option value="' + x[0] + '"' + (DA.meses === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') + '</select><button class="btn btn-primary" id="da-ok">Listar</button></div></div>' +
+    var MESES_N = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
+    var anoRef = +DA.mes.slice(0, 4), mesRef = +DA.mes.slice(5, 7), anoHoje = new Date().getFullYear(), anos = []
+    for (var an = anoHoje; an >= anoHoje - 6; an--) anos.push(an)
+    if (anos.indexOf(anoRef) < 0) anos.push(anoRef)
+    var tres = DA.meses === 3
+    pg.innerHTML = '<div class="da-topo"><span class="da-topo-i" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z"/></svg></span><div><div class="da-topo-t">Dashboard Analítico</div><div class="gpage-sub">Acompanhe os indicadores financeiros, operacionais e de vendas da clínica.</div></div></div>' +
+      '<div class="da-filtro"><div class="ag-f"><label>Filtrar por</label><div class="da-seg" role="group" aria-label="Filtrar por"><button type="button" id="da-seg-3" class="' + (tres ? 'on' : '') + '" aria-pressed="' + tres + '">Últimos 3 meses</button><button type="button" id="da-seg-p" class="' + (tres ? '' : 'on') + '" aria-pressed="' + !tres + '">Selecionar período</button></div></div>' +
+      '<div class="ag-f"><label for="da-mes-n">Mês de referência</label><select class="ag-in" id="da-mes-n">' + MESES_N.map(function (m, i) { return '<option value="' + (i + 1) + '"' + (mesRef === i + 1 ? ' selected' : '') + '>' + m + '</option>' }).join('') + '</select></div>' +
+      '<div class="ag-f"><label for="da-ano">Ano</label><select class="ag-in" id="da-ano">' + anos.map(function (y) { return '<option' + (y === anoRef ? ' selected' : '') + '>' + y + '</option>' }).join('') + '</select></div>' +
+      '<div class="ag-f" id="da-n-w"' + (tres ? ' hidden' : '') + '><label for="da-n">Período</label><select class="ag-in" id="da-n">' + [[1, 'Só o mês'], [3, '3 meses'], [6, '6 meses'], [12, '12 meses']].map(function (x) { return '<option value="' + x[0] + '"' + (DA.meses === x[0] ? ' selected' : '') + '>' + x[1] + '</option>' }).join('') + '</select></div>' +
+      '<div class="ag-f"><label>&nbsp;</label><button class="ag-btn-novo" id="da-ok">Listar</button></div></div>' +
       '<div class="gpage-body" style="padding:0 24px 24px" id="da-body"><div class="fn-sk"></div><div class="fn-sk" style="height:300px"></div></div>'
-    el('da-ok').onclick = function () { DA.mes = el('da-mes').value || DA.mes; DA.meses = +el('da-n').value; loadAnalytics() }
+    function lerFiltro() { DA.mes = el('da-ano').value + '-' + ('0' + el('da-mes-n').value).slice(-2); DA.meses = el('da-seg-3').classList.contains('on') ? 3 : +el('da-n').value }
+    el('da-ok').onclick = function () { lerFiltro(); loadAnalytics() }
+    el('da-seg-3').onclick = function () { this.classList.add('on'); el('da-seg-p').classList.remove('on'); lerFiltro(); loadAnalytics() }
+    el('da-seg-p').onclick = function () { this.classList.add('on'); this.setAttribute('aria-pressed', 'true'); el('da-seg-3').classList.remove('on'); el('da-seg-3').setAttribute('aria-pressed', 'false'); el('da-n-w').hidden = false; if (+el('da-n').value === 3) el('da-n').value = '6' }
     var d = await apiData('analitico', { mes: DA.mes, meses: DA.meses, parc_prof: DA.parcProf || '' }).catch(function (e) { return { success: false, error: e.message } })
     var b = el('da-body'); if (!b) return
     if (!d.success) { b.innerHTML = '<div class="ag-err">' + esc(d.error || 'Erro') + '</div>'; return }
@@ -306,16 +318,16 @@
     var profsDash = (typeof ST !== 'undefined' && ST.profissionais) || []
     b.innerHTML = (d.oportunidade.qtd ? '<div class="da-insight"><div><b>Oportunidade parada:</b> ' + d.oportunidade.qtd + ' orçamento(s) em aberto nos últimos 30 dias, somando ' + moeda(d.oportunidade.valor) + '.</div><button class="btn btn-sm" id="da-crc">Ver no CRC</button></div>' : '') +
       '<div class="da-grade">' +
-      card('da-fluxo', 'Fluxo de caixa', 'Entradas, saídas e resultado (regime de caixa)') +
-      card('da-inad', 'Inadimplência do mês', 'Parcelas que vencem em ' + d.meses[last].rotulo + ': ' + moeda(ip.pago + ip.inadimplente + ip.a_vencer)) +
-      card('da-prev', 'Previsto, recebido e inadimplente', 'Parcelas de tratamento por mês de vencimento') +
-      card('da-docs', 'Emissão de notas fiscais e recibos', 'Valor emitido por mês') +
+      card('da-fluxo', 'Fluxo de Caixa (R$)', 'Entradas, saídas e resultado (regime de caixa)') +
+      card('da-docs', 'Emissão de Notas Fiscais e Recibos (R$)', 'Valor emitido por mês') +
+      card('da-inad', 'Análise de Inadimplência', 'Parcelas que vencem em ' + d.meses[last].rotulo + ': ' + moeda(ip.pago + ip.inadimplente + ip.a_vencer)) +
+      card('da-prev', 'Entrada, Previsão e Inadimplência (R$)', 'Parcelas de tratamento por mês de vencimento') +
       card('da-oport', 'Oportunidades de vendas e vendas realizadas', 'Orçamentos apresentados × aprovados · conversão no mês: ' + pctf(orcRef.conversao)) +
       card('da-parc', 'Parcelamento médio', 'Tratamentos aprovados no mês: ' + (d.parcelamento ? d.parcelamento[last].pagamentos + ' · média de ' + String(d.parcelamento[last].media).replace('.', ',') + ' parcela(s)' : '—'),
         '<select class="ag-in" id="da-parc-prof" aria-label="Profissional do parcelamento médio" style="width:auto;margin-bottom:8px"><option value="">Todos os profissionais</option>' + profsDash.map(function (p) { return '<option value="' + p.id + '"' + (String(DA.parcProf || '') === String(p.id) ? ' selected' : '') + '>' + esc(p.nome || p.name || '') + '</option>' }).join('') + '</select><div class="da-cv"><canvas id="da-parc"></canvas></div>') +
-      card('da-desm', 'Desmarcações', 'Taxa no mês: ' + pctf(d.agenda[last].taxa_desm)) +
-      card('da-faltas', 'Faltas', 'Taxa no mês: ' + pctf(d.agenda[last].taxa_falta)) +
-      card('da-prim', 'Primeiras consultas e faltas na 1ª', 'Taxa de falta na 1ª no mês: ' + pctf(d.agenda[last].taxa_falta_primeira)) +
+      card('da-desm', 'Agendamentos Desmarcados', 'Taxa no mês: ' + pctf(d.agenda[last].taxa_desm)) +
+      card('da-faltas', 'Faltas no Agendamento Total', 'Taxa no mês: ' + pctf(d.agenda[last].taxa_falta)) +
+      card('da-prim', 'Faltas na Primeira Consulta', 'Taxa de falta na 1ª no mês: ' + pctf(d.agenda[last].taxa_falta_primeira)) +
       card('da-cat', 'Categorias mais agendadas', 'No período', d.categorias.length ? barrasHtml(d.categorias.map(function (x) { return [x.nome, x.total] }), numero) : '<div class="pc-vazio">Sem agendamentos.</div>') +
       card('da-ocup', 'Ocupação da agenda', 'Horas agendadas ÷ horas de atendimento cadastradas', d.ocupacao ? null : '<div class="pc-vazio" style="padding:24px 0">Cadastre os horários de atendimento (Configurações › Agenda) para medir a ocupação.</div>') +
       card('da-esp', 'Vendas por especialidade', 'Tratamentos aprovados no período', d.especialidades.length ? barrasHtml(d.especialidades.map(function (x) { return [x.nome, x.valor] }), moeda) : '<div class="pc-vazio">Sem vendas no período.</div>') +
