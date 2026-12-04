@@ -40,6 +40,9 @@
     ['Segurança', [['seg-acesso', 'Segurança e acesso', 'Login em duas etapas, duração da sessão e exportação', true], ['seg-auditoria', 'Auditoria', 'Quem fez o quê: acessos, exportações e alterações', true]]],
     ['Dados', [['dados-exportar', 'Exportar dados', 'Planilhas de pacientes, agenda, financeiro e mais', true], ['dados-lixeira', 'Administração de dados', 'Registros excluídos e restauração', true]]]
   ]
+  // A comunicação de cobrança (aviso e lembretes) é do Asaas: a régua própria fica oculta para o
+  // paciente não receber lembrete em dobro. Volta com window.KLINOV_REGUA = true.
+  if (!window.KLINOV_REGUA) GRUPOS.forEach(function (g) { g[1] = g[1].filter(function (i) { return i[0] !== 'fin-regua' }) })
   function itensVisiveis() {
     var b = String(CF.busca || '').toLowerCase()
     return GRUPOS.map(function (g) {
