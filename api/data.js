@@ -3749,6 +3749,9 @@ async function handlerInterno(req, res, cap) {
                 gpAsaasKey = (gpAk.rows.length && gpAk.rows[0].asaas_api_key) ? gpAk.rows[0].asaas_api_key : ''
             }
 
+            // Motivos pelos quais o Asaas recusou alguma cobrança: voltam para a tela (antes a falha era muda)
+            var gpAsaasErros = []
+            function gpErroAsaas(etapa, d) { var m = (d && d.errors && d.errors[0] && d.errors[0].description) || 'resposta inesperada'; if (gpAsaasErros.indexOf(etapa + ': ' + m) < 0) gpAsaasErros.push(etapa + ': ' + m); console.error('[gerar-parcelas] Asaas ' + etapa + ':', m) }
             // Helper to create Asaas charge
             async function criarCobrancaAsaas(tipo, valor, vencimento, descricao, parcNum) {
                 if (!gpAsaasKey || !gpPaciente) return null
@@ -3772,10 +3775,10 @@ async function handlerInterno(req, res, cap) {
                             body: JSON.stringify({ name: gpPaciente.nome || 'Cliente', cpfCnpj: cpf || undefined, email: gpPaciente.email || undefined })
                         })
                         var newCustData = await newCust.json()
-                        if (newCustData.errors) return null
+                        if (newCustData.errors) { gpErroAsaas('cadastro do paciente', newCustData); return null }
                         custId = newCustData.id || ''
                     }
-                    if (!custId) return null
+                    if (!custId) { gpErroAsaas('cadastro do paciente', null); return null }
 
                     var payBody = { customer: custId, billingType: billingType, value: valor, dueDate: vencimento, description: descricao }
                     if (billingType !== 'CREDIT_CARD') Object.assign(payBody, await rotasFinControles.encargosAsaas(client, clinica_id))
@@ -3785,7 +3788,7 @@ async function handlerInterno(req, res, cap) {
                         body: JSON.stringify(payBody)
                     })
                     var payData = await payRes.json()
-                    if (payData.errors) return null
+                    if (payData.errors || !payData.id) { gpErroAsaas('cobrança', payData); return null }
 
                     // Get PIX QR code if applicable
                     var pixQr = '', pixCola = ''
@@ -3827,6 +3830,7 @@ async function handlerInterno(req, res, cap) {
                     return { cobranca_id: Number(cobIns.lastInsertRowid), asaas_id: payData.id || '', invoice_url: payData.invoiceUrl || '' }
                 } catch(e) {
                     console.error('[gerar-parcelas] Asaas error:', e.message)
+                    if (gpAsaasErros.indexOf('comunicação: ' + e.message) < 0) gpAsaasErros.push('comunicação: ' + e.message)
                     return null
                 }
             }
@@ -3882,7 +3886,7 @@ async function handlerInterno(req, res, cap) {
                 gpParcelasGeradas.push({ numero: gpNumero, tipo: 'parcela', valor: gpVal, vencimento: gpVenc })
             }
 
-            return res.status(200).json({ success: true, parcelas: gpParcelasGeradas, total: gpValorLiquido, entrada: gpEntradaValor, valor_parcela: gpValorParcela })
+            return res.status(200).json({ success: true, parcelas: gpParcelasGeradas, total: gpValorLiquido, entrada: gpEntradaValor, valor_parcela: gpValorParcela, asaas_pedido: !!gpGerarAsaas, asaas_sem_chave: !!gpGerarAsaas && !gpAsaasKey, asaas_erros: gpAsaasErros })
         }
 
         return res.status(400).json({ success: false, error: 'Rota inválida: r=' + route })

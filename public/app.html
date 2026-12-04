@@ -3638,7 +3638,10 @@ async function confirmarGeracaoParcelas(orcId){
     if(r.success){
       fecharConfigParcelas(false)
       var nParcGer=r.parcelas?r.parcelas.length:0
-      alert('Parcelas geradas com sucesso! '+nParcGer+(nParcGer===1?' parcela criada.':' parcelas criadas.'))
+      var avisoAsaas=''
+      if(r.asaas_sem_chave)avisoAsaas='\n\nAs cobranças no Asaas NÃO foram criadas: a chave do Asaas não está cadastrada (Configurações › Cobrança e Asaas).'
+      else if(r.asaas_erros&&r.asaas_erros.length)avisoAsaas='\n\nAtenção: o Asaas recusou a cobrança.\n'+r.asaas_erros.join('\n')+'\n\nAs parcelas ficaram registradas sem cobrança. Corrija o motivo e use "Cobrar" na parcela.'
+      alert('Parcelas geradas com sucesso! '+nParcGer+(nParcGer===1?' parcela criada.':' parcelas criadas.')+avisoAsaas)
     }else{
       alert(r.error||'Erro ao gerar parcelas')
       btn.disabled=false;btn.textContent='Gerar Parcelas'
