@@ -111,7 +111,19 @@
     box.innerHTML = '<div class="pc-box"><div class="pc-box-h">PIX e conta para recebimento</div><div class="ag-row c2"><div class="ag-f"><label>Tipo de chave PIX</label><select class="ag-in" id="cb-pixt">' + [['', '—'], ['cnpj', 'CNPJ'], ['cpf', 'CPF'], ['email', 'E-mail'], ['telefone', 'Telefone'], ['aleatoria', 'Aleatória']].map(function (o) { return '<option value="' + o[0] + '"' + (d.pix_tipo === o[0] ? ' selected' : '') + '>' + o[1] + '</option>' }).join('') + '</select></div>' + campo('cb-pix', 'Chave PIX', d.pix_chave) + '</div>' +
       '<div class="ag-row c3">' + campo('cb-banco', 'Banco', d.banco_nome) + campo('cb-ag', 'Agência', d.banco_agencia) + campo('cb-conta', 'Conta', d.banco_conta) + '</div>' +
       '<div class="pc-box-h" style="margin-top:16px">Asaas</div><div class="ag-f"><label>Chave da API ' + (d.asaas_configurado ? '<span class="pc-badge ok">Configurada</span>' : '<span class="pc-badge off">Não configurada</span>') + '</label><input class="ag-in" id="cb-asaas" type="password" autocomplete="new-password" placeholder="' + (d.asaas_configurado ? 'Deixe em branco para manter a atual' : 'Cole aqui a chave ($aact_...)') + '"></div>' +
-      '<div style="text-align:right"><button class="ag-btn-novo" id="cb-ok">Salvar</button></div></div>'
+      '<div id="cb-teste" role="status" style="margin:8px 0 12px"></div>' +
+      '<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap"><button class="btn" id="cb-testar" type="button">Testar chave</button><button class="ag-btn-novo" id="cb-ok">Salvar</button></div></div>'
+    el('cb-testar').onclick = async function () {
+      var bt = this, out = el('cb-teste'), nova = String(v('cb-asaas') || '').trim()
+      bt.disabled = true; out.innerHTML = '<span class="ag-hint" style="margin:0">Consultando o Asaas...</span>'
+      var r = await apiPost('clinica-config', { secao: 'asaas_testar', dados: { chave: nova } }).catch(function (e) { return { success: false, error: e.message } })
+      bt.disabled = false
+      var qual = nova ? 'A chave colada no campo (ainda não salva)' : r.origem === 'plataforma' ? 'A chave de reserva da plataforma' : 'A chave salva'
+      if (!r.success) { out.innerHTML = '<div class="ag-err">' + esc(r.error || 'Erro ao testar') + '</div>'; return }
+      out.innerHTML = r.valida
+        ? '<div style="background:var(--green-light);color:var(--green);border-radius:6px;padding:8px 12px;font-size:13px"><b>' + qual + ' é válida.</b> Conta no Asaas: ' + esc(r.conta || 'sem nome') + (r.documento_final ? ' · documento terminado em ' + esc(r.documento_final) : '') + '.' + (nova ? ' Clique em Salvar para gravar.' : '') + '</div>'
+        : '<div class="ag-err"><b>' + qual + ' foi recusada.</b> ' + esc(r.motivo || '') + '</div>'
+    }
     el('cb-ok').onclick = function () { salvar('cobranca', { pix_tipo: v('cb-pixt'), pix_chave: v('cb-pix'), banco_nome: v('cb-banco'), banco_agencia: v('cb-ag'), banco_conta: v('cb-conta'), asaas_api_key: v('cb-asaas') }) }
   }
   SECOES['clinica-tema'] = async function (box) {
