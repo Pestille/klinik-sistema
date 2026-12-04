@@ -7292,6 +7292,12 @@ async function gerarParcelasRetroativo(orcId,pacId){
   }catch(e){alert('Erro: '+e.message)}
 }
 
+// Resultado do envio do link de pagamento, canal por canal (nunca diz "enviado" sem ter saído)
+function envioLinkHtml(env){
+  if(!env)return ''
+  function lin(rot,x){x=x||{};return '<div style="display:flex;gap:8px;align-items:flex-start;font-size:12px;margin-top:6px"><span class="pc-badge '+(x.ok?'ok':'err')+'" style="flex:none">'+rot+(x.ok?' enviado':' não enviado')+'</span><span style="color:var(--text2)">'+escHtml(x.ok?(x.aviso||''):(x.motivo||''))+'</span></div>'}
+  return '<div style="margin-top:12px;border-top:1px solid var(--border2);padding-top:8px"><div style="font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em">Link para o paciente</div>'+lin('WhatsApp',env.whatsapp)+lin('E-mail',env.email)+'</div>'
+}
 async function enviarCobrancaParcela(parcelaId,pacId,forma,valor,vencimento){
   var old=document.getElementById('modal-cobrar-parcela');if(old)old.remove()
   var pacNome=((_prontData||{}).paciente||{}).nome||''
@@ -7359,6 +7365,7 @@ async function executarCobrancaParcela(parcelaId,pacId,valor,vencimento){
       if(r.cobranca&&r.cobranca.boleto_url){
         resHtml+='<div style="margin-top:8px"><a href="'+r.cobranca.boleto_url+'" target="_blank" style="color:#1565C0;font-size:13px">Ver Boleto</a></div>'
       }
+      resHtml+=envioLinkHtml(r.envio)
       resHtml+='</div>'
       resultEl.innerHTML=resHtml;resultEl.style.display='block'
       btn.textContent='Enviado!';btn.style.background='#2E7D52'
@@ -8498,7 +8505,7 @@ async function enviarCobranca(pacienteId,pacienteNome){
           '<div style="background:var(--white);border:1px solid var(--border);border-radius:6px;padding:10px;font-size:12px;word-break:break-all;color:var(--text2);margin-bottom:8px">'+linkUrl+'</div>'+
           '<button onclick="navigator.clipboard.writeText(\''+linkUrl+'\');alert(\'Link copiado!\')" style="background:var(--orange);color:#fff;border:none;border-radius:6px;padding:8px 16px;font-size:12px;font-weight:500;cursor:pointer">Copiar Link</button>'
         :'<div style="font-size:13px;color:var(--text2)">Cobrança gerada. Aguardando pagamento.</div>')+
-        (body.enviar_link?'<div style="margin-top:12px;font-size:12px;color:var(--green)">Link enviado ao paciente via WhatsApp e Email</div>':'')+
+        envioLinkHtml(r.envio)+
       '</div>'
       resEl.style.display='block'
     }

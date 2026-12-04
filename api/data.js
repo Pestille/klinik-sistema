@@ -2298,7 +2298,7 @@ async function handlerInterno(req, res, cap) {
             // Check/create customer in Asaas
             var gcPaciente = null
             if (gc.paciente_id) {
-                var gcPacRow = await client.execute({ sql: "SELECT nome, cpf, email, telefone FROM pacientes WHERE id=? AND clinica_id=?", args: [gc.paciente_id, clinica_id] })
+                var gcPacRow = await client.execute({ sql: "SELECT nome, cpf, email, telefone, whatsapp FROM pacientes WHERE id=? AND clinica_id=?", args: [gc.paciente_id, clinica_id] })
                 if (gcPacRow.rows.length) gcPaciente = gcPacRow.rows[0]
             }
 
@@ -2404,40 +2404,17 @@ async function handlerInterno(req, res, cap) {
             })
             var gcNewId = Number(gcIns.lastInsertRowid)
 
-            // Send payment link via WhatsApp/Email if requested
+            // Link de pagamento por WhatsApp e e-mail (lib/cobranca-envio.js); o resultado de cada canal volta para a tela
+            var gcEnvio = null
             if (gc.enviar_link && gcInvoiceUrl && gcPaciente) {
-                var linkMsg = 'Olá ' + (gcPaciente.nome || '').split(' ')[0] + '! Segue o link para pagamento: ' + gcInvoiceUrl + ' - Valor: R$ ' + parseFloat(gc.valor).toFixed(2).replace('.', ',') + (gc.tipo === 'credito' && gc.parcelas > 1 ? ' ('+gc.parcelas+'x de R$ '+(parseFloat(gc.valor)/parseInt(gc.parcelas)).toFixed(2).replace('.',',')+')' : '') + ' - Klinov'
-                // WhatsApp
-                var waToken = process.env.WHATSAPP_TOKEN || ''
-                var waPhoneId = process.env.WHATSAPP_PHONE_ID || ''
-                if (waToken && waPhoneId && gcPaciente.telefone) {
-                    try {
-                        var waPhone = (gcPaciente.telefone || '').replace(/\D/g, '')
-                        if (waPhone.length <= 11) waPhone = '55' + waPhone
-                        await fetch('https://graph.facebook.com/v23.0/' + waPhoneId + '/messages', {
-                            method: 'POST',
-                            headers: { 'Authorization': 'Bearer ' + waToken, 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ messaging_product: 'whatsapp', to: waPhone, type: 'text', text: { body: linkMsg } })
-                        })
-                    } catch(ew) { console.error('[cobranca] WhatsApp send error:', ew.message) }
-                }
-                // Email
-                var resendKey = process.env.RESEND_API_KEY || ''
-                var resendFrom = process.env.RESEND_FROM_EMAIL || 'noreply@klinov.com.br'
-                if (resendKey && gcPaciente.email) {
-                    try {
-                        await fetch('https://api.resend.com/emails', {
-                            method: 'POST',
-                            headers: { 'Authorization': 'Bearer ' + resendKey, 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ from: resendFrom, to: [gcPaciente.email], subject: 'Link de Pagamento - Klinov', html: linkMsg.replace(/\n/g, '<br>') })
-                        })
-                    } catch(ee) { console.error('[cobranca] Email send error:', ee.message) }
-                }
+                try {
+                    gcEnvio = await require('../lib/cobranca-envio').enviarLinkPagamento(client, clinica_id, gcPaciente, { valor: parseFloat(gc.valor), vencimento: gc.data_vencimento || '', tipo: gc.tipo, descricao: gc.descricao || '', link: gcInvoiceUrl, pix_copia_cola: gcPixCola, parcelas: parseInt(gc.parcelas) || 1 })
+                } catch (eEnv) { console.error('[cobranca] envio do link:', eEnv.message); gcEnvio = { whatsapp: { ok: false, motivo: 'Erro ao enviar.' }, email: { ok: false, motivo: 'Erro ao enviar.' } } }
             }
 
             // Fetch the inserted record
             var gcRec = await client.execute({ sql: "SELECT * FROM cobrancas WHERE id=? AND clinica_id=?", args: [gcNewId, clinica_id] })
-            return res.status(200).json({ success: true, cobranca: gcRec.rows[0] || { id: gcNewId }, invoice_url: gcInvoiceUrl })
+            return res.status(200).json({ success: true, cobranca: gcRec.rows[0] || { id: gcNewId }, invoice_url: gcInvoiceUrl, envio: gcEnvio })
         }
 
         // ── COBRANCAS-PACIENTE ──────────────────────────────────────────
