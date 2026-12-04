@@ -2068,7 +2068,7 @@ async function handlerInterno(req, res, cap) {
                     try {
                         await fetch('https://api.asaas.com/v3/payments/' + rnAsaasIds.rows[rni].asaas_id, {
                             method: 'DELETE',
-                            headers: { 'access_token': rnApiKey }
+                            headers: { 'access_token': rnApiKey, 'User-Agent': 'klinik-sistema' }
                         })
                     } catch(e) {}
                 }
@@ -2314,7 +2314,7 @@ async function handlerInterno(req, res, cap) {
 
                 if (gcCpf) {
                     var gcCustSearch = await fetch('https://api.asaas.com/v3/customers?cpfCnpj=' + encodeURIComponent(gcCpf), {
-                        headers: { 'access_token': gcApiKey }
+                        headers: { 'access_token': gcApiKey, 'User-Agent': 'klinik-sistema' }
                     })
                     var gcCustData = await gcCustSearch.json()
                     if (gcCustData.data && gcCustData.data.length > 0) gcCustomerId = gcCustData.data[0].id
@@ -2329,7 +2329,7 @@ async function handlerInterno(req, res, cap) {
                     console.log('[gerar-cobranca] Criando cliente Asaas:', JSON.stringify(gcCustBody))
                     var gcNewCust = await fetch('https://api.asaas.com/v3/customers', {
                         method: 'POST',
-                        headers: { 'access_token': gcApiKey, 'Content-Type': 'application/json' },
+                        headers: { 'access_token': gcApiKey, 'User-Agent': 'klinik-sistema', 'Content-Type': 'application/json' },
                         body: JSON.stringify(gcCustBody)
                     })
                     var gcNewCustData = await gcNewCust.json()
@@ -2365,7 +2365,7 @@ async function handlerInterno(req, res, cap) {
                 console.log('[gerar-cobranca] Criando pagamento Asaas:', JSON.stringify(gcPayBody))
                 var gcPayment = await fetch('https://api.asaas.com/v3/payments', {
                     method: 'POST',
-                    headers: { 'access_token': gcApiKey, 'Content-Type': 'application/json' },
+                    headers: { 'access_token': gcApiKey, 'User-Agent': 'klinik-sistema', 'Content-Type': 'application/json' },
                     body: JSON.stringify(gcPayBody)
                 })
                 var gcPayData = await gcPayment.json()
@@ -2382,7 +2382,7 @@ async function handlerInterno(req, res, cap) {
                 if (gc.tipo === 'pix' && gcAsaasId) {
                     try {
                         var gcPixRes = await fetch('https://api.asaas.com/v3/payments/' + gcAsaasId + '/pixQrCode', {
-                            headers: { 'access_token': gcApiKey }
+                            headers: { 'access_token': gcApiKey, 'User-Agent': 'klinik-sistema' }
                         })
                         var gcPixData = await gcPixRes.json()
                         gcPixCola = gcPixData.payload || ''
@@ -2478,7 +2478,7 @@ async function handlerInterno(req, res, cap) {
                 var scCob = scPendentes.rows[sci]
                 try {
                     var scRes = await fetch('https://api.asaas.com/v3/payments/' + scCob.asaas_id, {
-                        headers: { 'access_token': scApiKey }
+                        headers: { 'access_token': scApiKey, 'User-Agent': 'klinik-sistema' }
                     })
                     if (!scRes.ok) { scErros++; scDetalhes.push({ asaas_id: scCob.asaas_id, erro: 'HTTP ' + scRes.status }); continue }
                     var scData = await scRes.json()
@@ -3764,14 +3764,14 @@ async function handlerInterno(req, res, cap) {
                     var custId = ''
                     var cpf = (gpPaciente.cpf || '').replace(/\D/g, '')
                     if (cpf) {
-                        var custSearch = await fetch('https://api.asaas.com/v3/customers?cpfCnpj=' + encodeURIComponent(cpf), { headers: { 'access_token': gpAsaasKey } })
+                        var custSearch = await fetch('https://api.asaas.com/v3/customers?cpfCnpj=' + encodeURIComponent(cpf), { headers: { 'access_token': gpAsaasKey, 'User-Agent': 'klinik-sistema' } })
                         var custData = await custSearch.json()
                         if (custData.data && custData.data.length > 0) custId = custData.data[0].id
                     }
                     if (!custId) {
                         var newCust = await fetch('https://api.asaas.com/v3/customers', {
                             method: 'POST',
-                            headers: { 'access_token': gpAsaasKey, 'Content-Type': 'application/json' },
+                            headers: { 'access_token': gpAsaasKey, 'User-Agent': 'klinik-sistema', 'Content-Type': 'application/json' },
                             body: JSON.stringify({ name: gpPaciente.nome || 'Cliente', cpfCnpj: cpf || undefined, email: gpPaciente.email || undefined })
                         })
                         var newCustData = await newCust.json()
@@ -3784,7 +3784,7 @@ async function handlerInterno(req, res, cap) {
                     if (billingType !== 'CREDIT_CARD') Object.assign(payBody, await rotasFinControles.encargosAsaas(client, clinica_id))
                     var payRes = await fetch('https://api.asaas.com/v3/payments', {
                         method: 'POST',
-                        headers: { 'access_token': gpAsaasKey, 'Content-Type': 'application/json' },
+                        headers: { 'access_token': gpAsaasKey, 'User-Agent': 'klinik-sistema', 'Content-Type': 'application/json' },
                         body: JSON.stringify(payBody)
                     })
                     var payData = await payRes.json()
@@ -3794,7 +3794,7 @@ async function handlerInterno(req, res, cap) {
                     var pixQr = '', pixCola = ''
                     if (tipo === 'pix' && payData.id) {
                         try {
-                            var pixRes = await fetch('https://api.asaas.com/v3/payments/' + payData.id + '/pixQrCode', { headers: { 'access_token': gpAsaasKey } })
+                            var pixRes = await fetch('https://api.asaas.com/v3/payments/' + payData.id + '/pixQrCode', { headers: { 'access_token': gpAsaasKey, 'User-Agent': 'klinik-sistema' } })
                             var pixData = await pixRes.json()
                             pixCola = pixData.payload || ''
                             pixQr = pixData.encodedImage || ''
