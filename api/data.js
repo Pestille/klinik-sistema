@@ -2317,23 +2317,20 @@ async function handlerInterno(req, res, cap) {
                         headers: { 'access_token': gcApiKey, 'User-Agent': 'klinik-sistema' }
                     })
                     var gcCustData = await gcCustSearch.json()
-                    if (gcCustData.data && gcCustData.data.length > 0) gcCustomerId = gcCustData.data[0].id
+                    if (gcCustData.data && gcCustData.data.length > 0) { gcCustomerId = gcCustData.data[0].id; await require('../lib/asaas').completarContato(gcApiKey, gcCustData.data[0], gcPaciente) }
                 }
                 if (!gcCustomerId) {
                     // Create customer
                     var gcCustBody = { name: (gcPaciente && gcPaciente.nome) || gc.paciente_nome || 'Cliente' }
                     if (gcCpf) gcCustBody.cpfCnpj = gcCpf
-                    if (gcPaciente && gcPaciente.email) gcCustBody.email = gcPaciente.email
-                    if (gcPaciente && gcPaciente.telefone) gcCustBody.mobilePhone = gcPaciente.telefone.replace(/\D/g, '')
-
-                    console.log('[gerar-cobranca] Criando cliente Asaas:', JSON.stringify(gcCustBody))
+                    // e-mail e celular: é por eles que o Asaas avisa o paciente da cobrança
+                    Object.assign(gcCustBody, require('../lib/asaas').contato(gcPaciente))
                     var gcNewCust = await fetch('https://api.asaas.com/v3/customers', {
                         method: 'POST',
                         headers: { 'access_token': gcApiKey, 'User-Agent': 'klinik-sistema', 'Content-Type': 'application/json' },
                         body: JSON.stringify(gcCustBody)
                     })
                     var gcNewCustData = await gcNewCust.json()
-                    console.log('[gerar-cobranca] Resposta criar cliente:', JSON.stringify(gcNewCustData))
                     if (gcNewCustData.errors) return res.status(400).json({ success: false, error: 'Asaas cliente: ' + (gcNewCustData.errors[0] && gcNewCustData.errors[0].description || JSON.stringify(gcNewCustData.errors)) })
                     gcCustomerId = gcNewCustData.id || ''
                 }
@@ -2404,17 +2401,9 @@ async function handlerInterno(req, res, cap) {
             })
             var gcNewId = Number(gcIns.lastInsertRowid)
 
-            // Link de pagamento por WhatsApp e e-mail (lib/cobranca-envio.js); o resultado de cada canal volta para a tela
-            var gcEnvio = null
-            if (gc.enviar_link && gcInvoiceUrl && gcPaciente) {
-                try {
-                    gcEnvio = await require('../lib/cobranca-envio').enviarLinkPagamento(client, clinica_id, gcPaciente, { valor: parseFloat(gc.valor), vencimento: gc.data_vencimento || '', tipo: gc.tipo, descricao: gc.descricao || '', link: gcInvoiceUrl, pix_copia_cola: gcPixCola, parcelas: parseInt(gc.parcelas) || 1 })
-                } catch (eEnv) { console.error('[cobranca] envio do link:', eEnv.message); gcEnvio = { whatsapp: { ok: false, motivo: 'Erro ao enviar.' }, email: { ok: false, motivo: 'Erro ao enviar.' } } }
-            }
-
             // Fetch the inserted record
             var gcRec = await client.execute({ sql: "SELECT * FROM cobrancas WHERE id=? AND clinica_id=?", args: [gcNewId, clinica_id] })
-            return res.status(200).json({ success: true, cobranca: gcRec.rows[0] || { id: gcNewId }, invoice_url: gcInvoiceUrl, envio: gcEnvio })
+            return res.status(200).json({ success: true, cobranca: gcRec.rows[0] || { id: gcNewId }, invoice_url: gcInvoiceUrl })
         }
 
         // ── COBRANCAS-PACIENTE ──────────────────────────────────────────
@@ -3721,7 +3710,7 @@ async function handlerInterno(req, res, cap) {
             var gpNumero = 0
 
             // Load patient info for Asaas
-            var gpPacRow = await client.execute({ sql: "SELECT nome, cpf, email, telefone FROM pacientes WHERE id=? AND clinica_id=?", args: [gpO.paciente_id, clinica_id] })
+            var gpPacRow = await client.execute({ sql: "SELECT nome, cpf, email, telefone, whatsapp FROM pacientes WHERE id=? AND clinica_id=?", args: [gpO.paciente_id, clinica_id] })
             var gpPaciente = gpPacRow.rows.length ? gpPacRow.rows[0] : null
 
             // Get Asaas API key
@@ -3748,13 +3737,13 @@ async function handlerInterno(req, res, cap) {
                     if (cpf) {
                         var custSearch = await fetch('https://api.asaas.com/v3/customers?cpfCnpj=' + encodeURIComponent(cpf), { headers: { 'access_token': gpAsaasKey, 'User-Agent': 'klinik-sistema' } })
                         var custData = await custSearch.json()
-                        if (custData.data && custData.data.length > 0) custId = custData.data[0].id
+                        if (custData.data && custData.data.length > 0) { custId = custData.data[0].id; await require('../lib/asaas').completarContato(gpAsaasKey, custData.data[0], gpPaciente) }
                     }
                     if (!custId) {
                         var newCust = await fetch('https://api.asaas.com/v3/customers', {
                             method: 'POST',
                             headers: { 'access_token': gpAsaasKey, 'User-Agent': 'klinik-sistema', 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ name: gpPaciente.nome || 'Cliente', cpfCnpj: cpf || undefined, email: gpPaciente.email || undefined })
+                            body: JSON.stringify(Object.assign({ name: gpPaciente.nome || 'Cliente', cpfCnpj: cpf || undefined }, require('../lib/asaas').contato(gpPaciente)))
                         })
                         var newCustData = await newCust.json()
                         if (newCustData.errors) { gpErroAsaas('cadastro do paciente', newCustData); return null }

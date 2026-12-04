@@ -7292,12 +7292,8 @@ async function gerarParcelasRetroativo(orcId,pacId){
   }catch(e){alert('Erro: '+e.message)}
 }
 
-// Resultado do envio do link de pagamento, canal por canal (nunca diz "enviado" sem ter saído)
-function envioLinkHtml(env){
-  if(!env)return ''
-  function lin(rot,x){x=x||{};return '<div style="display:flex;gap:8px;align-items:flex-start;font-size:12px;margin-top:6px"><span class="pc-badge '+(x.ok?'ok':'err')+'" style="flex:none">'+rot+(x.ok?' enviado':' não enviado')+'</span><span style="color:var(--text2)">'+escHtml(x.ok?(x.aviso||''):(x.motivo||''))+'</span></div>'}
-  return '<div style="margin-top:12px;border-top:1px solid var(--border2);padding-top:8px"><div style="font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em">Link para o paciente</div>'+lin('WhatsApp',env.whatsapp)+lin('E-mail',env.email)+'</div>'
-}
+// Quem avisa o paciente da cobrança é o Asaas (e-mail, SMS e lembretes da conta da clínica)
+var AVISO_ASAAS='<div style="margin-top:12px;border-top:1px solid var(--border2);padding-top:8px;font-size:12px;color:var(--text2);line-height:1.5">O Asaas avisa o paciente pelo e-mail e celular do cadastro, conforme as notificações da sua conta. Você também pode copiar o link acima e enviar.</div>'
 async function enviarCobrancaParcela(parcelaId,pacId,forma,valor,vencimento){
   var old=document.getElementById('modal-cobrar-parcela');if(old)old.remove()
   var pacNome=((_prontData||{}).paciente||{}).nome||''
@@ -7317,14 +7313,11 @@ async function enviarCobrancaParcela(parcelaId,pacId,forma,valor,vencimento){
           '<option value="credito"'+(forma==='credito'?' selected':'')+'>Cartão de Crédito</option>'+
         '</select>'+
       '</div>'+
-      '<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">'+
-        '<input type="checkbox" id="cob-parc-enviar" checked style="accent-color:#034030">'+
-        '<label for="cob-parc-enviar" style="font-size:13px;color:var(--text2)">Enviar link ao paciente (WhatsApp/Email)</label>'+
-      '</div>'+
+      '<div style="margin-bottom:16px;font-size:12px;color:var(--text3);line-height:1.5">O Asaas avisa o paciente pelo e-mail e celular do cadastro.</div>'+
       '<div id="cob-parc-result" style="display:none;margin-bottom:16px"></div>'+
       '<div style="display:flex;gap:8px;justify-content:flex-end">'+
         '<button onclick="document.getElementById(\'modal-cobrar-parcela\').remove()" style="background:transparent;color:#034030;border:1.5px solid #2E7D52;border-radius:6px;padding:9px 20px;font-size:13px;font-weight:500;cursor:pointer;font-family:Roboto,sans-serif">Cancelar</button>'+
-        '<button id="cob-parc-btn" onclick="executarCobrancaParcela('+parcelaId+','+pacId+','+valor+',\''+vencimento+'\')" style="background:var(--orange);color:#fff;border:none;border-radius:6px;padding:10px 24px;font-size:13px;font-weight:500;cursor:pointer;font-family:Roboto,sans-serif">Gerar e Enviar</button>'+
+        '<button id="cob-parc-btn" onclick="executarCobrancaParcela('+parcelaId+','+pacId+','+valor+',\''+vencimento+'\')" style="background:var(--orange);color:#fff;border:none;border-radius:6px;padding:10px 24px;font-size:13px;font-weight:500;cursor:pointer;font-family:Roboto,sans-serif">Gerar cobrança</button>'+
       '</div>'+
     '</div>'
   document.body.appendChild(m)
@@ -7332,7 +7325,6 @@ async function enviarCobrancaParcela(parcelaId,pacId,forma,valor,vencimento){
 
 async function executarCobrancaParcela(parcelaId,pacId,valor,vencimento){
   var tipo=document.getElementById('cob-parc-tipo').value
-  var enviar=document.getElementById('cob-parc-enviar').checked
   var btn=document.getElementById('cob-parc-btn');btn.disabled=true;btn.textContent='Gerando...'
   var resultEl=document.getElementById('cob-parc-result')
 
@@ -7344,7 +7336,7 @@ async function executarCobrancaParcela(parcelaId,pacId,valor,vencimento){
       data_vencimento:vencimento,
       paciente_id:pacId,
       paciente_nome:((_prontData||{}).paciente||{}).nome||'',
-      enviar_link:enviar
+      enviar_link:false
     })
     if(r.success){
       // Update parcela with cobranca_id
@@ -7365,7 +7357,7 @@ async function executarCobrancaParcela(parcelaId,pacId,valor,vencimento){
       if(r.cobranca&&r.cobranca.boleto_url){
         resHtml+='<div style="margin-top:8px"><a href="'+r.cobranca.boleto_url+'" target="_blank" style="color:#1565C0;font-size:13px">Ver Boleto</a></div>'
       }
-      resHtml+=envioLinkHtml(r.envio)
+      resHtml+=AVISO_ASAAS
       resHtml+='</div>'
       resultEl.innerHTML=resHtml;resultEl.style.display='block'
       btn.textContent='Enviado!';btn.style.background='#2E7D52'
@@ -8404,11 +8396,7 @@ function renderCobrancasTab(el,p){
           '<option value="1">1x (à vista)</option><option value="2">2x</option><option value="3">3x</option><option value="4">4x</option><option value="5">5x</option><option value="6">6x</option><option value="7">7x</option><option value="8">8x</option><option value="9">9x</option><option value="10">10x</option><option value="11">11x</option><option value="12">12x</option>'+
         '</select>'+
       '</div>'+
-      '<div style="margin-bottom:16px">'+
-        '<label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);cursor:pointer">'+
-          '<input type="checkbox" id="cob-enviar-link" checked style="accent-color:var(--orange)"> Enviar link de pagamento ao paciente (WhatsApp + Email)'+
-        '</label>'+
-      '</div>'+
+      '<div style="margin-bottom:16px;font-size:12px;color:var(--text3);line-height:1.5">O Asaas avisa o paciente pelo e-mail e celular do cadastro.</div>'+
       '<div style="display:flex;justify-content:flex-end;gap:8px">'+
         '<button onclick="toggleCobrancaForm()" style="background:transparent;color:var(--green);border:1.5px solid var(--green3);border-radius:6px;padding:9px 20px;font-size:13px;font-weight:500;cursor:pointer">Cancelar</button>'+
         '<button onclick="enviarCobranca('+pacId+',\''+((p.nome||'').replace(/'/g,"\\'"))+'\')" style="background:var(--orange);color:#fff;border:none;border-radius:6px;padding:10px 20px;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s ease">Gerar Cobrança</button>'+
@@ -8457,7 +8445,7 @@ async function enviarCobranca(pacienteId,pacienteNome){
       descricao:desc?desc.value:'',
       data_vencimento:venc?venc.value:'',
       parcelas:tipo.value==='credito'&&parcSel?parseInt(parcSel.value):1,
-      enviar_link:enviarLink&&enviarLink.checked?true:false,
+      enviar_link:false,
       referencia:''
     }
     var r=await apiPost('gerar-cobranca',body)
@@ -8505,7 +8493,7 @@ async function enviarCobranca(pacienteId,pacienteNome){
           '<div style="background:var(--white);border:1px solid var(--border);border-radius:6px;padding:10px;font-size:12px;word-break:break-all;color:var(--text2);margin-bottom:8px">'+linkUrl+'</div>'+
           '<button onclick="navigator.clipboard.writeText(\''+linkUrl+'\');alert(\'Link copiado!\')" style="background:var(--orange);color:#fff;border:none;border-radius:6px;padding:8px 16px;font-size:12px;font-weight:500;cursor:pointer">Copiar Link</button>'
         :'<div style="font-size:13px;color:var(--text2)">Cobrança gerada. Aguardando pagamento.</div>')+
-        envioLinkHtml(r.envio)+
+        AVISO_ASAAS+
       '</div>'
       resEl.style.display='block'
     }
