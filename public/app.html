@@ -7366,9 +7366,9 @@ async function executarCobrancaParcela(parcelaId,pacId,valor,vencimento){
       setTimeout(function(){loadFinanceiroPaciente(pacId)},2000)
     }else{
       alert(r.error||'Erro ao gerar cobranca')
-      btn.disabled=false;btn.textContent='Gerar e Enviar'
+      btn.disabled=false;btn.textContent='Gerar cobrança'
     }
-  }catch(e){alert('Erro: '+e.message);btn.disabled=false;btn.textContent='Gerar e Enviar'}
+  }catch(e){alert('Erro: '+e.message);btn.disabled=false;btn.textContent='Gerar cobrança'}
 }
 
 async function verComprovanteParcela(cobrancaId){
