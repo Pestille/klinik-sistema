@@ -3630,6 +3630,11 @@ async function handlerInterno(req, res, cap) {
                 }
             }
             var ppResult = Object.values(ppGroups)
+            // Mais recentes no topo: pelo dia da aprovação e, no mesmo dia, pelo número do orçamento (o maior é o mais novo)
+            ppResult.sort(function (x, y) {
+                var dx = String(x.data_aprovacao || '').slice(0, 10), dy = String(y.data_aprovacao || '').slice(0, 10)
+                return dx === dy ? Number(y.orcamento_id) - Number(x.orcamento_id) : (dx < dy ? 1 : -1)
+            })
             // Etapa "Recebimento": cartões e cheques destas parcelas que ainda não caíram na conta
             var ppRec = {}
             try {
