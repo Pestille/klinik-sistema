@@ -945,7 +945,7 @@ body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);heig
           <div class="fin-htab" onclick="finTab('dre',this)">DRE</div>
           <div class="fin-htab" onclick="finTab('conciliacoes',this)">Conciliações Bancárias</div>
           <div class="fin-htab" onclick="finTab('receitasaude',this)">Receita Saúde</div>
-          <div class="fin-htab" onclick="finTab('carteira',this)">Carteira</div>
+          <div class="fin-htab" id="fin-htab-carteira" onclick="finTab('carteira',this)" style="display:none">Carteira</div>
         </div>
       </div>
       <div style="flex:1;overflow-y:auto;background:var(--bg)">
@@ -8543,14 +8543,18 @@ async function sincronizarCobrancas(pacId){
   if(btn){btn.disabled=false;btn.textContent='Sincronizar Asaas'}
 }
 
-// Auto-polling: check Asaas every 10s while financial tab is open
-// Global Asaas sync - runs every 5 seconds while app is open
+// Confere no Asaas se alguma cobrança pendente foi paga. Antes rodava a cada 5 segundos em toda
+// tela aberta; agora a cada 2 minutos, só com a aba visível, e para quando não há chave.
+// O caminho principal da baixa é o aviso automático do Asaas (api/asaas-webhook.js).
 var _asaasPolling=null
 var _asaasSyncRunning=false
+// Carteira (saldo e saque) só faz sentido quando o dono do sistema recebe pela clínica.
+// A Klinik recebe na própria conta Asaas, então a aba fica oculta (volta com window.KLINOV_VENDA=true).
+document.addEventListener('DOMContentLoaded',function(){var t=document.getElementById('fin-htab-carteira');if(t&&window.KLINOV_VENDA)t.style.display=''})
 function iniciarPollingAsaasGlobal(){
   if(_asaasPolling)return // already running
   _asaasPolling=setInterval(async function(){
-    if(_asaasSyncRunning)return // skip if previous still running
+    if(_asaasSyncRunning||document.hidden)return // anterior ainda rodando, ou aba em segundo plano
     _asaasSyncRunning=true
     try{
       var r=await apiData('sincronizar-cobrancas',{})
@@ -8565,7 +8569,7 @@ function iniciarPollingAsaasGlobal(){
       }
     }catch(e){}
     _asaasSyncRunning=false
-  },5000)
+  },120000)
 }
 // Keep for backward compat - now just starts global
 function iniciarPollingAsaas(pacId){iniciarPollingAsaasGlobal()}

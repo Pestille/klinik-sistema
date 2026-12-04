@@ -59,7 +59,9 @@ module.exports = async function handler(req, res) {
             if (externalId) {
                 // Atualiza status da cobrança no banco
                 var upd = await client.execute({
-                    sql: "UPDATE cobrancas SET status='pago',data_pagamento=datetime('now'),updated_at=datetime('now') WHERE asaas_id=?",
+                    // "AND status!='pago'": o Asaas manda CONFIRMED e depois RECEIVED (e repete em caso de falha);
+                    // sem isso, cada aviso somava o valor de novo no saldo
+                    sql: "UPDATE cobrancas SET status='pago',data_pagamento=datetime('now','-4 hours'),updated_at=datetime('now') WHERE asaas_id=? AND COALESCE(status,'')<>'pago'",
                     args: [externalId]
                 })
                 // Se encontrou a cobrança, atualiza saldo da clínica
@@ -72,7 +74,7 @@ module.exports = async function handler(req, res) {
                         try {
                             var parcIds = (await client.execute({ sql: "SELECT id FROM parcelas_orcamento WHERE cobranca_id=? AND clinica_id=? AND status!='pago'", args: [cob.id, cob.clinica_id] })).rows.map(function (r) { return r.id })
                             var parcUpd = await client.execute({
-                                sql: "UPDATE parcelas_orcamento SET status='pago', data_pagamento=datetime('now'), updated_at=datetime('now') WHERE cobranca_id=? AND status!='pago'",
+                                sql: "UPDATE parcelas_orcamento SET status='pago', data_pagamento=datetime('now','-4 hours'), updated_at=datetime('now') WHERE cobranca_id=? AND status!='pago'",
                                 args: [cob.id]
                             })
                             if (parcUpd.rowsAffected > 0) console.log('[asaas-webhook] Parcela baixada automaticamente via cobranca_id=' + cob.id)
@@ -90,7 +92,7 @@ module.exports = async function handler(req, res) {
             var externalId2 = payment.id || ''
             if (externalId2) {
                 await client.execute({
-                    sql: "UPDATE cobrancas SET status='vencido',updated_at=datetime('now') WHERE asaas_id=?",
+                    sql: "UPDATE cobrancas SET status='vencido',updated_at=datetime('now') WHERE asaas_id=? AND COALESCE(status,'pendente')='pendente'",
                     args: [externalId2]
                 })
                 // Cascade: mark linked parcela as overdue
@@ -111,10 +113,22 @@ module.exports = async function handler(req, res) {
         if (event === 'PAYMENT_DELETED' || event === 'PAYMENT_REFUNDED' || event === 'PAYMENT_REFUND_IN_PROGRESS') {
             var externalId3 = payment.id || ''
             if (externalId3) {
-                await client.execute({
-                    sql: "UPDATE cobrancas SET status='cancelado',updated_at=datetime('now') WHERE asaas_id=?",
-                    args: [externalId3]
-                })
+                var cobEs = (await client.execute({ sql: "SELECT id,clinica_id,valor,status FROM cobrancas WHERE asaas_id=?", args: [externalId3] })).rows[0]
+                if (cobEs && cobEs.status !== 'cancelado') {
+                    await client.execute({ sql: "UPDATE cobrancas SET status='cancelado',updated_at=datetime('now') WHERE id=? AND clinica_id=?", args: [cobEs.id, cobEs.clinica_id] })
+                    // Estorno de cobrança já paga: desfaz o crédito, reabre a parcela e cancela a comissão ainda não paga
+                    if (cobEs.status === 'pago') {
+                        try {
+                            await client.execute({ sql: "UPDATE clinicas SET saldo=MAX(COALESCE(saldo,0)-?,0) WHERE id=?", args: [cobEs.valor, cobEs.clinica_id] })
+                            var parcEs = (await client.execute({ sql: "SELECT id FROM parcelas_orcamento WHERE cobranca_id=? AND clinica_id=? AND status='pago'", args: [cobEs.id, cobEs.clinica_id] })).rows
+                            for (var pe = 0; pe < parcEs.length; pe++) {
+                                await client.execute({ sql: "UPDATE parcelas_orcamento SET status=CASE WHEN substr(data_vencimento,1,10)<date('now','-4 hours') THEN 'vencido' ELSE 'pendente' END, data_pagamento=NULL, updated_at=datetime('now') WHERE id=? AND clinica_id=?", args: [parcEs[pe].id, cobEs.clinica_id] })
+                                await client.execute({ sql: "UPDATE comissoes_lancamentos SET status='cancelado' WHERE parcela_id=? AND clinica_id=? AND status IN ('pendente','aguardando')", args: [parcEs[pe].id, cobEs.clinica_id] })
+                            }
+                            console.log('[asaas-webhook] Estorno: cobranca_id=' + cobEs.id + ' parcelas reabertas=' + parcEs.length)
+                        } catch (ee) { console.error('[asaas-webhook] Estorno cascade error:', ee.message) }
+                    }
+                }
             }
             return res.status(200).json({ received: true })
         }

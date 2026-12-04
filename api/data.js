@@ -2496,13 +2496,13 @@ async function handlerInterno(req, res, cap) {
                     // PENDING, AWAITING_RISK_ANALYSIS = still pending, no update needed
 
                     if (scNovoStatus && scNovoStatus !== scCob.status) {
-                        await client.execute({ sql: "UPDATE cobrancas SET status=?, data_pagamento=CASE WHEN ?='pago' THEN datetime('now') ELSE data_pagamento END, updated_at=datetime('now') WHERE id=?", args: [scNovoStatus, scNovoStatus, scCob.id] })
+                        await client.execute({ sql: "UPDATE cobrancas SET status=?, data_pagamento=CASE WHEN ?='pago' THEN datetime('now','-4 hours') ELSE data_pagamento END, updated_at=datetime('now') WHERE id=?", args: [scNovoStatus, scNovoStatus, scCob.id] })
 
                         // Cascade to parcelas
                         try {
                             if (scNovoStatus === 'pago') {
                                 var scParcIds = (await client.execute({ sql: "SELECT id FROM parcelas_orcamento WHERE cobranca_id=? AND clinica_id=? AND status!='pago'", args: [scCob.id, clinica_id] })).rows.map(function (r) { return r.id })
-                                await client.execute({ sql: "UPDATE parcelas_orcamento SET status='pago', data_pagamento=datetime('now'), updated_at=datetime('now') WHERE cobranca_id=? AND status!='pago'", args: [scCob.id] })
+                                await client.execute({ sql: "UPDATE parcelas_orcamento SET status='pago', data_pagamento=datetime('now','-4 hours'), updated_at=datetime('now') WHERE cobranca_id=? AND clinica_id=? AND status!='pago'", args: [scCob.id, clinica_id] })
                                 for (var scPi = 0; scPi < scParcIds.length; scPi++) await comissaoRecebimentoSegura(client, clinica_id, scParcIds[scPi], new Date(Date.now() - 4 * 3600 * 1000).toISOString().slice(0, 10))
                                 await client.execute({ sql: "UPDATE clinicas SET saldo=saldo+? WHERE id=?", args: [scCob.valor, clinica_id] })
                             } else if (scNovoStatus === 'vencido') {
