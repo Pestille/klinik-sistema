@@ -28,6 +28,18 @@ module.exports = async function handler(req, res) {
         // rewrite /api/cron-followup → ?tarefa=followup). Roda só ele.
         var tarefa = (req.query || {}).tarefa || (/cron-followup/.test(req.url || '') ? 'followup' : '')
 
+        // Espelho do Clinicorp (cron próprio de madrugada, via rewrite
+        // /api/cron-espelho → ?tarefa=espelho). Só para a clínica que usa o Clinicorp.
+        if (!tarefa && /cron-espelho/.test(req.url || '')) tarefa = 'espelho'
+        if (tarefa === 'espelho') {
+            var espelho = require('../lib/espelho-clinicorp')
+            if (!espelho.configurado()) return res.status(200).json({ success: true, tarefa: 'espelho', msg: 'Clinicorp não configurado' })
+            var cidEsp = parseInt(process.env.CLINICORP_CLINICA_ID) || 1
+            var resEsp = await espelho.rodarDiario(client, cidEsp)
+            console.log('[cron] Espelho Clinicorp:', JSON.stringify(resEsp))
+            return res.status(200).json({ success: true, tarefa: 'espelho', resumo: resEsp })
+        }
+
         if (tarefa === 'followup') {
             var fuRes = await require('../lib/followup/motor').executarTodas(client, { sincronizar: (req.query || {}).sync === '1' })
             console.log('[cron] Follow-up de orçamentos:', JSON.stringify(fuRes))
