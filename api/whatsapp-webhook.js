@@ -41,9 +41,56 @@ function assinaturaOk(segredo, assinatura, textos) {
     })
 }
 
+// Token da API do WhatsApp do número (cadastro da clínica no banco ou variável da Vercel).
+async function tokenDoNumero(phoneId) {
+    var waToken = ''
+    try {
+        var r0 = await getClient().execute({ sql: "SELECT whatsapp_token FROM clinicas WHERE whatsapp_phone_id=? LIMIT 1", args: [phoneId] })
+        if (r0.rows.length) waToken = r0.rows[0].whatsapp_token || ''
+    } catch (e) {}
+    if (!waToken && phoneId === (process.env.WHATSAPP_PHONE_ID || '')) waToken = process.env.WHATSAPP_TOKEN || ''
+    return waToken
+}
+
+// Áudio do paciente → texto (ElevenLabs Speech-to-Text). O áudio só passa pelo serviço para
+// ser transcrito e não é guardado; quem guarda é o site, e só o texto. Sem a variável
+// ELEVENLABS_API_KEY na Vercel, devolve erro e o site pede para a pessoa escrever.
+async function transcreverAudio(mediaId, phoneId) {
+    var chave = String(process.env.ELEVENLABS_API_KEY || '').trim()
+    if (!chave) return { erro: 'transcricao desligada (sem ELEVENLABS_API_KEY)' }
+    var waToken = await tokenDoNumero(phoneId)
+    if (!waToken) return { erro: 'sem token do WhatsApp para baixar o audio' }
+    var ctrl = new AbortController()
+    var t = setTimeout(function () { ctrl.abort() }, 40000)
+    try {
+        var r1 = await fetch('https://graph.facebook.com/v23.0/' + encodeURIComponent(mediaId), { headers: { 'Authorization': 'Bearer ' + waToken }, signal: ctrl.signal })
+        var meta = await r1.json().catch(function () { return {} })
+        if (!r1.ok || !meta.url) return { erro: 'Meta nao entregou o audio (HTTP ' + r1.status + ')' }
+        var r2 = await fetch(meta.url, { headers: { 'Authorization': 'Bearer ' + waToken }, signal: ctrl.signal })
+        if (!r2.ok) return { erro: 'download do audio HTTP ' + r2.status }
+        var bytes = Buffer.from(await r2.arrayBuffer())
+        if (bytes.length > 20 * 1024 * 1024) return { erro: 'audio grande demais' }
+        var tipo = String(meta.mime_type || 'audio/ogg').split(';')[0]
+        var form = new FormData()
+        form.append('model_id', String(process.env.ELEVENLABS_STT_MODEL || 'scribe_v1').trim())
+        form.append('language_code', 'por')
+        form.append('tag_audio_events', 'false')
+        form.append('file', new Blob([bytes], { type: tipo }), 'audio.' + (tipo.split('/')[1] || 'ogg'))
+        var r3 = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', headers: { 'xi-api-key': chave }, body: form, signal: ctrl.signal })
+        var j = await r3.json().catch(function () { return {} })
+        if (!r3.ok) return { erro: 'ElevenLabs HTTP ' + r3.status + ' ' + JSON.stringify(j.detail || j).slice(0, 150) }
+        var texto = String(j.text || '').replace(/\s+/g, ' ').trim()
+        if (!texto) return { erro: 'audio sem fala reconhecida' }
+        return { texto: texto.slice(0, 2000) }
+    } catch (e) {
+        return { erro: e.name === 'AbortError' ? 'transcricao demorou demais' : e.message }
+    } finally { clearTimeout(t) }
+}
+
 // Repasse das mensagens do número de orçamentos para o site da Klinik (jornada de
 // orçamentos com a Isis). Só roda se as 3 variáveis estiverem na Vercel; o token
 // nunca fica no código. Não altera nada do processamento normal abaixo.
+// Áudio vai com a transcrição (klinik_transcricao) ou o motivo da falha (klinik_audio_erro).
 async function repassarOrcamentos(body) {
     var url = String(process.env.ORC_FORWARD_URL || '').trim()
     var token = String(process.env.ORC_FORWARD_TOKEN || '').trim()
@@ -53,12 +100,22 @@ async function repassarOrcamentos(body) {
     ;(body.entry || []).forEach(function (en) {
         (en.changes || []).forEach(function (ch) {
             var v = ch.value || {}
-            if (v.metadata && String(v.metadata.phone_number_id) === phoneId && (v.messages || []).length) changes.push(ch)
+            if (v.metadata && String(v.metadata.phone_number_id) === phoneId && (v.messages || []).length) changes.push(JSON.parse(JSON.stringify(ch)))
         })
     })
     if (!changes.length) return
+    for (var a = 0; a < changes.length; a++) {
+        var msgs = (changes[a].value || {}).messages || []
+        for (var b = 0; b < msgs.length; b++) {
+            if (msgs[b].type !== 'audio' || !msgs[b].audio || !msgs[b].audio.id) continue
+            var tr = await transcreverAudio(msgs[b].audio.id, phoneId)
+            if (tr.texto) msgs[b].klinik_transcricao = tr.texto
+            else msgs[b].klinik_audio_erro = tr.erro
+            console.log('[wa-webhook] audio de orcamentos: ' + (tr.texto ? 'transcrito (' + tr.texto.length + ' caracteres)' : 'falhou: ' + tr.erro))
+        }
+    }
     var ctrl = new AbortController()
-    var t = setTimeout(function () { ctrl.abort() }, 5000)
+    var t = setTimeout(function () { ctrl.abort() }, 8000)
     try {
         var r = await fetch(url, {
             method: 'POST', signal: ctrl.signal,
@@ -87,12 +144,7 @@ async function enviarRespostaOrcamento(req, res) {
     var to = String(b.to || '').replace(/\D/g, '')
     var texto = String(b.texto || '').slice(0, 4000)
     if (to.length < 12 || !texto) return res.status(422).json({ ok: false, erro: 'dados' })
-    var waToken = ''
-    try {
-        var r0 = await getClient().execute({ sql: "SELECT whatsapp_token FROM clinicas WHERE whatsapp_phone_id=? LIMIT 1", args: [phoneId] })
-        if (r0.rows.length) waToken = r0.rows[0].whatsapp_token || ''
-    } catch (e) {}
-    if (!waToken && phoneId === (process.env.WHATSAPP_PHONE_ID || '')) waToken = process.env.WHATSAPP_TOKEN || ''
+    var waToken = await tokenDoNumero(phoneId)
     if (!waToken) return res.status(500).json({ ok: false, erro: 'sem token do WhatsApp para o numero' })
     var r = await fetch('https://graph.facebook.com/v23.0/' + phoneId + '/messages', {
         method: 'POST',
