@@ -16,7 +16,8 @@ Se houver diferença entre este resumo e a central, vale a central. Resumo de 30
 - WhatsApp de orçamentos (desde 07/12/2026): áudio do paciente é transcrito (ElevenLabs) e a IA responde ao texto; o áudio não é guardado. Foto, vídeo ou arquivo nunca são analisados pela IA (nada de diagnóstico por foto): resposta educada e aviso à recepção.
 - Atende a partir de 12 anos. Pelo plano Cassems, a partir de 15 anos (Rafael, 09/12/2026).
 - Responsável técnica: "Responsável técnica: Maisa Keffler Candia · CRO/MS 6946 · EPAO-1222". Sempre "Maisa", sem acento.
-- Equipe que pode aparecer: Dra. Maisa, Dra. Adrieli, Dra. Fernanda, Dra. Lívia (ortodontia). Coordenação de tratamento: Geovana (recepção).
+- Equipe que pode aparecer: Dra. Maisa, Dra. Fernanda, Dra. Lívia (ortodontia). Coordenação de tratamento: Geovana (recepção). A Dra. Adrieli não faz mais parte da equipe (Rafael, 12/12/2026): não citar.
+- Dentistas parceiros atuais (Rafael, 12/12/2026): Fernanda, Lívia, Carol e Bárbara (ortodontia), Eloisa (cirurgia), Priscila, João e Nelson (implante). A lista só diz quem atende; não autoriza aparição em peça pública.
 
 ## Comunicação (Código de Ética Odontológica)
 - Nunca: promessa de resultado ("sem dor", "indolor", "definitivo", "garantido", "perfeito"), superlativo, antes e depois, paciente identificado sem autorização escrita, diagnóstico individual.
