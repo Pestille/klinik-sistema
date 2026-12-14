@@ -6,3 +6,5 @@ dados/
 .vercel
 token
 sqlerr.log
+scripts/dev/shots/
+scripts/dev/token
