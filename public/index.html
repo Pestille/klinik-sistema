@@ -4,28 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Klinov — Sistema de Gestão para Clínicas Odontológicas</title>
-<meta name="description" content="Klinov: software completo para gestão de clínicas odontológicas. Agenda, prontuário, financeiro, orçamentos, comissões, WhatsApp e Alexa. Teste grátis por 14 dias.">
+<meta name="description" content="Klinov: sistema de gestão para clínicas odontológicas. Agenda, prontuário, financeiro, orçamentos, comissões, WhatsApp e Alexa em uma única plataforma. Teste grátis por 14 dias.">
 <meta name="keywords" content="software odontologia, gestão clínica, sistema dentista, agenda dental, prontuário eletrônico, SaaS odontologia, clínica odontológica, DRE dentista, comissões dentista">
 <meta name="robots" content="index,follow">
 <meta name="author" content="Klinov">
+<meta name="theme-color" content="#034030">
 <link rel="canonical" href="https://klinov.com.br/">
 
-<meta property="og:title" content="Klinov — Gestão Inteligente para Odontologia">
-<meta property="og:description" content="O sistema mais completo para sua clínica odontológica. Agenda, financeiro, orçamentos, comissões e muito mais. Teste 14 dias grátis.">
+<meta property="og:title" content="Klinov — Gestão para clínicas odontológicas">
+<meta property="og:description" content="Agenda, prontuário, financeiro, orçamentos e comissões em uma única plataforma. Teste 14 dias grátis.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://klinov.com.br/">
-<meta property="og:image" content="https://klinov.com.br/og-image.svg">
+<meta property="og:image" content="https://klinov.com.br/img/site/inicio.webp">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Klinov">
 
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Klinov — Gestão Inteligente para Odontologia">
-<meta name="twitter:description" content="O sistema mais completo para sua clínica odontológica. Teste 14 dias grátis.">
-<meta name="twitter:image" content="https://klinov.com.br/og-image.svg">
+<meta name="twitter:title" content="Klinov — Gestão para clínicas odontológicas">
+<meta name="twitter:description" content="Agenda, prontuário, financeiro, orçamentos e comissões em uma única plataforma. Teste 14 dias grátis.">
+<meta name="twitter:image" content="https://klinov.com.br/img/site/inicio.webp">
 
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/favicon.svg">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/img/site/inicio.webp" as="image">
 
 <script type="application/ld+json">
 {
@@ -35,722 +37,595 @@
   "applicationCategory": "BusinessApplication",
   "applicationSubCategory": "DentalPracticeManagement",
   "operatingSystem": "Web",
-  "description": "Software completo para gestão de clínicas odontológicas: agenda, prontuário, financeiro, orçamentos e comissões.",
-  "offers": [
-    { "@type": "Offer", "name": "Básico",       "price": "197", "priceCurrency": "BRL" },
-    { "@type": "Offer", "name": "Profissional", "price": "397", "priceCurrency": "BRL" },
-    { "@type": "Offer", "name": "Premium",      "price": "697", "priceCurrency": "BRL" }
-  ]
+  "description": "Sistema de gestão para clínicas odontológicas: agenda, prontuário, financeiro, orçamentos e comissões."
 }
 </script>
 
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--primary:#034030;--primary2:#1B5E3B;--primary3:#2E7D52;--accent:#E65100;--accent2:#FF6D00;--bg:#F8FAFB;--surface:#FFFFFF;--text:#1A1A1A;--text2:#4A5568;--text3:#718096;--border:#E2E8F0;--border2:#F0F4F8;--blue:#2B6CB0;--green-light:#E8F5E9;--orange-light:#FFF3E0;--gradient:linear-gradient(135deg,#034030 0%,#2E7D52 100%)}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text2);line-height:1.6;-webkit-font-smoothing:antialiased}
-a{text-decoration:none;color:inherit}
-img{max-width:100%;display:block}
-
-/* NAV */
-nav{background:rgba(255,255,255,.95);backdrop-filter:blur(12px);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:fixed;top:0;left:0;right:0;z-index:100;border-bottom:1px solid var(--border)}
-.logo{font-size:24px;font-weight:800;color:var(--primary);letter-spacing:-.03em}
-.nav-links{display:flex;align-items:center;gap:32px}
-.nav-links a{color:var(--text2);font-size:14px;font-weight:500;transition:color .15s}
-.nav-links a:hover{color:var(--primary)}
-.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 24px;border-radius:8px;font-size:14px;font-weight:600;transition:all .15s;border:none;cursor:pointer;font-family:'Inter',sans-serif}
-.btn-primary{background:var(--accent);color:#fff}
-.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 4px 12px rgba(230,81,0,.3)}
-.btn-outline{border:2px solid var(--primary);color:var(--primary);background:transparent}
-.btn-outline:hover{background:var(--primary);color:#fff}
-.btn-white{background:#fff;color:var(--primary);font-weight:600}
-.btn-white:hover{background:#f0f0f0}
-
-/* HERO */
-.hero{padding:140px 32px 80px;text-align:center;background:var(--gradient);color:#fff;position:relative;overflow:hidden}
-.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:120px;background:linear-gradient(to top,var(--bg),transparent)}
-.hero h1{font-size:52px;font-weight:800;line-height:1.1;margin-bottom:20px;letter-spacing:-.03em}
-.hero h1 span{color:var(--accent2)}
-.hero p{font-size:20px;max-width:640px;margin:0 auto 32px;color:rgba(255,255,255,.85);font-weight:300}
-.hero-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-
-/* STATS */
-.stats{background:var(--gradient);padding:60px 32px;color:#fff}
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;max-width:1000px;margin:0 auto;text-align:center}
-.stat-num{font-size:42px;font-weight:800}
-.stat-label{font-size:14px;opacity:.8;margin-top:4px}
-
-/* SECTION base */
-.section{padding:80px 32px;max-width:1200px;margin:0 auto}
-.section-alt{background:#fff}
-.section-title{font-size:36px;font-weight:700;text-align:center;color:var(--text);margin-bottom:12px;letter-spacing:-.02em}
-.section-sub{font-size:18px;text-align:center;color:var(--text3);max-width:600px;margin:0 auto 48px}
-.section-eyebrow{display:block;text-align:center;font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
-
-/* FEATURES */
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.feature{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:32px;transition:all .2s}
-.feature:hover{border-color:var(--primary3);box-shadow:0 8px 24px rgba(0,0,0,.06);transform:translateY(-4px)}
-.feature-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:16px}
-.feature h3{font-size:18px;font-weight:600;color:var(--text);margin-bottom:8px}
-.feature p{font-size:14px;color:var(--text3);line-height:1.7}
-
-/* HOW IT WORKS */
-.how{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;counter-reset:step;max-width:1100px;margin:0 auto}
-.how-step{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:32px 24px;position:relative;text-align:center}
-.how-step::before{counter-increment:step;content:counter(step);position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.how-step h3{font-size:16px;font-weight:600;color:var(--text);margin:16px 0 8px}
-.how-step p{font-size:13px;color:var(--text3);line-height:1.6}
-.how-step .how-icon{font-size:28px;margin-top:4px}
-
-/* SCREENSHOTS — CSS mockups */
-.shots{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;max-width:1100px;margin:0 auto 64px}
-.shots:nth-child(even){direction:rtl}
-.shots:nth-child(even) > *{direction:ltr}
-.shot-copy h3{font-size:28px;font-weight:700;color:var(--text);margin-bottom:12px;letter-spacing:-.02em}
-.shot-copy p{font-size:15px;color:var(--text3);margin-bottom:16px;line-height:1.7}
-.shot-copy ul{list-style:none}
-.shot-copy li{padding:6px 0;font-size:14px;color:var(--text2);display:flex;align-items:center;gap:8px}
-.shot-copy li::before{content:'✓';color:var(--primary3);font-weight:700}
-
-.mock{background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.08);overflow:hidden;font-size:12px}
-.mock-bar{background:#F5F5F5;padding:10px 14px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border)}
-.mock-bar .dot{width:10px;height:10px;border-radius:50%;background:#E0E0E0}
-.mock-bar .dot.r{background:#FF5F57}.mock-bar .dot.y{background:#FEBC2E}.mock-bar .dot.g{background:#28C840}
-.mock-bar .addr{flex:1;background:#fff;border:1px solid var(--border);border-radius:4px;padding:3px 10px;font-size:11px;color:var(--text3);margin-left:8px;text-align:left}
-.mock-body{padding:16px}
-.mock-topbar{background:var(--primary);color:#fff;padding:10px 16px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
-.mock-topbar .mt-r{display:flex;gap:8px;font-size:11px;opacity:.9;font-weight:400}
-
-/* Agenda mock */
-.ag-grid{display:grid;grid-template-columns:60px repeat(5,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
-.ag-grid > div{background:#fff;padding:6px 4px;font-size:10px;color:var(--text3);min-height:20px}
-.ag-grid .ag-head{background:#FAFAFA;font-weight:600;color:var(--text2);text-align:center;padding:6px 2px}
-.ag-grid .ag-time{text-align:right;color:var(--text3);font-size:10px;padding-right:6px}
-.ag-apt{background:var(--green-light)!important;color:var(--primary)!important;font-weight:500;border-radius:3px;margin:1px;padding:4px 5px!important}
-.ag-apt.or{background:var(--orange-light)!important;color:var(--accent)!important}
-.ag-apt.b{background:#E3F2FD!important;color:var(--blue)!important}
-.ag-apt.p{background:#F3E5F5!important;color:#6A1B9A!important}
-
-/* Prontuário mock */
-.pr-head{display:flex;gap:12px;align-items:center;padding:12px;border-bottom:1px solid var(--border)}
-.pr-avatar{width:44px;height:44px;border-radius:50%;background:var(--gradient);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
-.pr-info h4{font-size:13px;color:var(--text);font-weight:600}
-.pr-info p{font-size:11px;color:var(--text3)}
-.pr-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);font-size:11px}
-.pr-tabs div{padding:8px 12px;color:var(--text3);cursor:pointer}
-.pr-tabs div.active{color:var(--primary);border-bottom:2px solid var(--primary);font-weight:600}
-.odontograma{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:16px}
-.tooth{aspect-ratio:1;background:#F5F5F5;border:1px solid var(--border);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--text3)}
-.tooth.done{background:var(--green-light);color:var(--primary);border-color:var(--primary3);font-weight:600}
-.tooth.alert{background:var(--orange-light);color:var(--accent);border-color:var(--accent)}
-
-/* Financeiro mock */
-.fin-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px}
-.fin-card{background:#FAFAFA;border-radius:6px;padding:10px}
-.fin-card .lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
-.fin-card .val{font-size:16px;font-weight:700;color:var(--text);margin-top:4px}
-.fin-card .val.g{color:var(--primary)}
-.fin-card .val.o{color:var(--accent)}
-.fin-chart{padding:14px 14px 20px;height:120px;position:relative}
-.fin-chart svg{width:100%;height:100%}
-.fin-rows{padding:0 14px 14px;font-size:11px}
-.fin-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border2);color:var(--text2)}
-.fin-row .r{font-weight:600;color:var(--primary)}
-
-/* DIFFERENTIALS */
-.diff-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;max-width:1100px;margin:0 auto}
-.diff-text h2{font-size:32px;font-weight:700;color:var(--text);margin-bottom:16px}
-.diff-text p{font-size:16px;color:var(--text3);margin-bottom:24px;line-height:1.8}
-.diff-list{list-style:none}
-.diff-list li{padding:12px 0;font-size:15px;color:var(--text2);display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border)}
-.diff-list li span{width:32px;height:32px;border-radius:8px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
-
-/* COMPARISON TABLE */
-.compare{max-width:900px;margin:0 auto;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden}
-.compare table{width:100%;border-collapse:collapse}
-.compare th,.compare td{padding:14px 18px;text-align:left;font-size:14px;border-bottom:1px solid var(--border2)}
-.compare th{background:#FAFAFA;font-weight:600;color:var(--text);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
-.compare th.us{background:var(--primary);color:#fff;text-align:center}
-.compare th.them{text-align:center;color:var(--text3)}
-.compare td{color:var(--text2)}
-.compare td.c{text-align:center;font-size:16px}
-.compare td.yes{color:var(--primary);font-weight:600}
-.compare td.no{color:#BDBDBD}
-.compare tr:last-child td{border-bottom:none}
-.compare tr:hover td{background:#FAFAFA}
-
-/* PRICING */
-.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1000px;margin:0 auto}
-.plan{background:var(--surface);border:2px solid var(--border);border-radius:16px;padding:32px;text-align:center;transition:all .2s;display:flex;flex-direction:column}
-.plan:hover{border-color:var(--primary3)}
-.plan.featured{border-color:var(--accent);position:relative;transform:scale(1.05)}
-.plan.featured::before{content:'MAIS POPULAR';position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;padding:4px 16px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.05em}
-.plan-name{font-size:20px;font-weight:700;color:var(--text);margin-bottom:4px}
-.plan-price{font-size:40px;font-weight:800;color:var(--primary);margin:16px 0}
-.plan-price span{font-size:16px;font-weight:400;color:var(--text3)}
-.plan-features{list-style:none;text-align:left;margin:24px 0;flex:1}
-.plan-features li{padding:8px 0;font-size:14px;color:var(--text2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
-.plan-features li::before{content:'✓';color:var(--primary3);font-weight:700}
-
-/* TESTIMONIALS */
-.testimonials{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1100px;margin:0 auto}
-.testi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px;position:relative}
-.testi::before{content:'"';position:absolute;top:8px;left:20px;font-size:64px;color:var(--primary3);opacity:.15;font-family:Georgia,serif;line-height:1}
-.testi p{font-size:15px;color:var(--text2);font-style:italic;line-height:1.7;margin-bottom:20px;position:relative;z-index:1}
-.testi-author{display:flex;align-items:center;gap:12px;border-top:1px solid var(--border);padding-top:16px}
-.testi-avatar{width:44px;height:44px;border-radius:50%;background:var(--gradient);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
-.testi-author-info .n{font-size:14px;font-weight:600;color:var(--text)}
-.testi-author-info .r{font-size:12px;color:var(--text3)}
-.testi-stars{color:#FFB300;font-size:14px;letter-spacing:2px;margin-bottom:8px}
-
-/* FAQ */
-.faq{max-width:800px;margin:0 auto}
-.faq-item{background:#fff;border:1px solid var(--border);border-radius:10px;margin-bottom:12px;overflow:hidden;transition:border-color .15s}
-.faq-item[open]{border-color:var(--primary3)}
-.faq-item summary{padding:18px 24px;cursor:pointer;font-size:15px;font-weight:600;color:var(--text);list-style:none;display:flex;justify-content:space-between;align-items:center;user-select:none}
-.faq-item summary::-webkit-details-marker{display:none}
-.faq-item summary::after{content:'+';font-size:22px;color:var(--primary);font-weight:300;transition:transform .2s}
-.faq-item[open] summary::after{content:'−'}
-.faq-item .a{padding:0 24px 20px;font-size:14px;color:var(--text2);line-height:1.7}
-
-/* LEAD FORM */
-.lead-wrap{max-width:980px;margin:0 auto;background:#fff;border-radius:16px;padding:48px;box-shadow:0 10px 40px rgba(0,0,0,.06);border:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
-.lead-copy h2{font-size:28px;font-weight:700;color:var(--text);margin-bottom:12px;letter-spacing:-.02em}
-.lead-copy p{font-size:15px;color:var(--text3);line-height:1.7;margin-bottom:16px}
-.lead-copy ul{list-style:none;margin-top:20px}
-.lead-copy li{padding:6px 0;font-size:14px;color:var(--text2);display:flex;align-items:center;gap:8px}
-.lead-copy li::before{content:'✓';color:var(--primary3);font-weight:700}
-.lead-form{display:flex;flex-direction:column;gap:14px}
-.lead-form label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
-.lead-form input,.lead-form textarea{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:11px 14px;font-size:14px;font-family:'Inter',sans-serif;color:var(--text);outline:none;transition:border-color .15s;background:#fff}
-.lead-form input:focus,.lead-form textarea:focus{border-color:var(--primary3);box-shadow:0 0 0 3px rgba(46,125,82,.12)}
-.lead-form textarea{resize:vertical;min-height:80px}
-.lead-form button{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:13px;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s;font-family:'Inter',sans-serif}
-.lead-form button:hover{background:var(--accent2)}
-.lead-form button:disabled{opacity:.6;cursor:not-allowed}
-.lead-msg{font-size:13px;padding:10px 14px;border-radius:8px;display:none}
-.lead-msg.ok{display:block;background:var(--green-light);color:var(--primary)}
-.lead-msg.err{display:block;background:#FFEBEE;color:#C62828}
-
-/* CTA */
-.cta{background:var(--gradient);padding:80px 32px;text-align:center;color:#fff}
-.cta h2{font-size:36px;font-weight:700;margin-bottom:16px}
-.cta p{font-size:18px;opacity:.85;max-width:500px;margin:0 auto 32px}
-
-/* FOOTER */
-footer{background:var(--text);color:rgba(255,255,255,.6);padding:48px 32px 28px;font-size:13px}
-.footer-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:32px}
-.footer-grid h4{color:#fff;font-size:13px;font-weight:600;margin-bottom:12px;text-transform:uppercase;letter-spacing:.05em}
-.footer-grid ul{list-style:none}
-.footer-grid li{margin-bottom:8px}
-.footer-grid a{color:rgba(255,255,255,.7);transition:color .15s}
-.footer-grid a:hover{color:#fff}
-.footer-brand .logo{color:#fff;margin-bottom:12px;display:block}
-.footer-brand p{color:rgba(255,255,255,.5);font-size:13px;line-height:1.6}
-.footer-bottom{max-width:1100px;margin:0 auto;padding-top:24px;border-top:1px solid rgba(255,255,255,.1);text-align:center;font-size:12px;color:rgba(255,255,255,.4)}
-
-/* RESPONSIVE */
-@media(max-width:900px){
-  .shots,.diff-grid,.lead-wrap{grid-template-columns:1fr;gap:32px}
-  .shots:nth-child(even){direction:ltr}
-  .how{grid-template-columns:repeat(2,1fr)}
-  .footer-grid{grid-template-columns:1fr 1fr;gap:24px}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/inter-var-latin.woff2') format('woff2')}
+:root{
+  --brand:#034030;--brand-2:#0B6B4F;--brand-3:#12805C;--brand-soft:#E7F4EE;--brand-mint:#CDEBDD;
+  --cta:#CF4A0C;--cta-hover:#B93F00;--accent:#FF7A1A;
+  --bg:#F4F6F5;--surface:#fff;--surface2:#F8FAF9;
+  --text:#0F1F1A;--text2:#3D4A45;--text3:#5F6B66;--border:#E3E8E6;--border2:#EEF2F0;
+  --shadow:0 1px 2px rgba(16,40,32,.04),0 1px 3px rgba(16,40,32,.06);
+  --shadow2:0 8px 28px rgba(16,40,32,.10);
+  --shadow-lg:0 30px 80px rgba(3,40,30,.28);
 }
-@media(max-width:768px){
-  .hero{padding:120px 20px 60px}
-  .hero h1{font-size:32px}.hero p{font-size:16px}
-  .section{padding:56px 20px}
-  .section-title{font-size:26px}.section-sub{font-size:15px}
-  .features,.pricing,.testimonials{grid-template-columns:1fr}
-  .stats-grid{grid-template-columns:repeat(2,1fr)}
-  .plan.featured{transform:none}
-  .nav-links a:not(.btn){display:none}
-  .lead-wrap{padding:28px}
-  .how{grid-template-columns:1fr}
-  .compare{overflow-x:auto}.compare table{min-width:540px}
-  .footer-grid{grid-template-columns:1fr}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#fff;color:var(--text2);line-height:1.6;font-feature-settings:'cv11','ss01';letter-spacing:-.006em}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+svg{flex-shrink:0}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(18,128,92,.35);border-radius:8px}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:10px;font-size:15px;font-weight:600;border:1px solid transparent;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .08s ease,box-shadow .15s ease;white-space:nowrap;font-family:inherit}
+.btn:active{transform:scale(.98)}
+.btn-cta{background:var(--cta);color:#fff;box-shadow:0 1px 2px rgba(207,74,12,.3),inset 0 1px 0 rgba(255,255,255,.14)}
+.btn-cta:hover{background:var(--cta-hover)}
+.btn-ghost{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.28)}
+.btn-ghost:hover{background:rgba(255,255,255,.16)}
+.btn-line{background:#fff;color:var(--text);border-color:var(--border)}
+.btn-line:hover{background:var(--surface2);border-color:#C9D1CD}
+.btn-sm{height:38px;padding:0 16px;font-size:14px}
+
+/* navegação */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .2s ease,box-shadow .2s ease,border-color .2s ease;border-bottom:1px solid transparent}
+nav .wrap{height:68px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.logo{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:750;letter-spacing:-.035em;color:#fff}
+.logo svg{width:32px;height:32px}
+.nav-links{display:flex;align-items:center;gap:28px}
+.nav-links a:not(.btn){font-size:14.5px;font-weight:500;color:rgba(255,255,255,.82);transition:color .15s}
+.nav-links a:not(.btn):hover{color:#fff}
+nav.solida{background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(12px);border-bottom-color:var(--border)}
+nav.solida .logo{color:var(--brand)}
+nav.solida .nav-links a:not(.btn){color:var(--text2)}
+nav.solida .nav-links a:not(.btn):hover{color:var(--text)}
+nav.solida .btn-ghost{background:#fff;color:var(--text);border-color:var(--border)}
+.menu-mob{display:none;background:none;border:none;color:#fff;cursor:pointer;padding:6px}
+nav.solida .menu-mob{color:var(--text)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(110% 90% at 15% 0%,#0B6B4F 0%,#034030 52%,#022B20 100%);color:#fff;padding:150px 0 0}
+.hero::after{content:'';position:absolute;right:-180px;top:-140px;width:560px;height:560px;border-radius:50%;border:80px solid rgba(255,255,255,.035)}
+.hero .wrap{position:relative;z-index:1;text-align:center}
+.selo{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:13.5px;font-weight:500;color:rgba(255,255,255,.9);margin-bottom:26px}
+.selo i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(255,122,26,.2)}
+.hero h1{font-size:clamp(36px,5.4vw,62px);line-height:1.04;font-weight:750;letter-spacing:-.045em;max-width:880px;margin:0 auto}
+.hero h1 span{color:#86E0B4}
+.hero p.lead{font-size:clamp(16px,1.6vw,19px);color:rgba(255,255,255,.8);max-width:640px;margin:22px auto 0;line-height:1.55}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.hero-nota{font-size:13px;color:rgba(255,255,255,.6);margin-top:14px}
+.hero-shot{position:relative;margin:64px auto 0;max-width:1120px;padding:0 0 0}
+.janela{background:#fff;border-radius:14px 14px 0 0;box-shadow:var(--shadow-lg);overflow:hidden;border:1px solid rgba(255,255,255,.25);border-bottom:none}
+.janela-bar{height:36px;display:flex;align-items:center;gap:7px;padding:0 14px;background:#F1F4F3;border-bottom:1px solid var(--border)}
+.janela-bar i{width:10px;height:10px;border-radius:50%;background:#D7DDDA}
+.janela-bar span{margin-left:12px;flex:1;max-width:360px;height:22px;border-radius:6px;background:#fff;border:1px solid var(--border);font-size:11.5px;color:var(--text3);display:flex;align-items:center;padding:0 10px}
+.janela img{width:100%;height:auto;aspect-ratio:16/10;background:var(--bg)}
+
+/* números */
+.numeros{background:#fff;border-bottom:1px solid var(--border2)}
+.numeros .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding-top:40px;padding-bottom:40px}
+.num b{display:block;font-size:34px;font-weight:750;letter-spacing:-.04em;color:var(--brand);line-height:1.1}
+.num span{font-size:14px;color:var(--text3)}
+
+/* seções */
+section.sec{padding:104px 0}
+section.alt{background:var(--bg)}
+.olho{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-2)}
+.olho::before{content:'';width:18px;height:2px;border-radius:2px;background:var(--accent)}
+.sec-h{max-width:720px;margin-bottom:52px}
+.sec-h.centro{margin-left:auto;margin-right:auto;text-align:center}
+.sec-h h2{font-size:clamp(30px,3.6vw,42px);line-height:1.12;font-weight:750;letter-spacing:-.04em;color:var(--text);margin-top:12px}
+.sec-h p{font-size:17px;color:var(--text3);margin-top:14px}
+
+/* funcionalidades */
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.feat{background:#fff;border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:var(--shadow);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+.feat:hover{transform:translateY(-3px);box-shadow:var(--shadow2);border-color:var(--brand-mint)}
+.ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--brand-soft);color:var(--brand-2);margin-bottom:18px}
+.ic svg{width:22px;height:22px}
+.ic.l{background:#FFF1E6;color:var(--cta)}.ic.a{background:#E0EAFF;color:#2563EB}.ic.r{background:#EDE7FE;color:#7C3AED}
+.feat h3{font-size:16.5px;font-weight:650;letter-spacing:-.02em;color:var(--text);margin-bottom:6px}
+.feat p{font-size:14.5px;color:var(--text3);line-height:1.55}
+
+/* tour interativo */
+.tour{display:grid;grid-template-columns:340px 1fr;gap:40px;align-items:start}
+.tour-abas{display:grid;gap:8px;position:sticky;top:100px}
+.aba{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;padding:16px;border-radius:14px;border:1px solid transparent;background:none;cursor:pointer;font-family:inherit;transition:background .15s ease,border-color .15s ease}
+.aba:hover{background:#fff}
+.aba.on{background:#fff;border-color:var(--border);box-shadow:var(--shadow2)}
+.aba .ic{margin:0;width:40px;height:40px}
+.aba b{display:block;font-size:15.5px;font-weight:650;color:var(--text);letter-spacing:-.015em}
+.aba div span{display:block;font-size:13.5px;color:var(--text3);margin-top:3px;line-height:1.45}
+.aba:not(.on) div span{display:none}
+.tour-tela .janela{border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow2)}
+.tour-tela img{transition:opacity .2s ease}
+.tour-lista{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tour-lista li{list-style:none;display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--text2);background:#fff;border:1px solid var(--border);border-radius:999px;padding:6px 12px}
+.tour-lista li::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--brand-3)}
+
+/* como funciona */
+.passos{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:p}
+.passo{position:relative;padding:26px 24px;border-radius:16px;background:#fff;border:1px solid var(--border);box-shadow:var(--shadow)}
+.passo::before{counter-increment:p;content:counter(p);position:absolute;top:22px;right:22px;font-size:40px;font-weight:800;letter-spacing:-.05em;color:var(--brand-soft);line-height:1}
+.passo h3{font-size:16.5px;font-weight:650;color:var(--text);margin-bottom:6px;letter-spacing:-.02em}
+.passo p{font-size:14.5px;color:var(--text3)}
+
+/* diferenciais + números */
+.dif{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.dif-lista{display:grid;gap:12px}
+.dif-lista li{list-style:none;display:flex;align-items:center;gap:14px;font-size:15.5px;color:var(--text);font-weight:500;padding:14px 16px;border-radius:12px;background:#fff;border:1px solid var(--border)}
+.dif-lista li svg{width:22px;height:22px;color:var(--brand-3)}
+.painel-num{background:radial-gradient(120% 100% at 0% 0%,#0B6B4F 0%,#034030 60%,#022B20 100%);border-radius:22px;padding:36px;color:#fff;box-shadow:var(--shadow-lg)}
+.painel-num small{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:650;color:rgba(255,255,255,.6)}
+.painel-num .g{display:grid;grid-template-columns:1fr 1fr;gap:26px 20px;margin-top:22px}
+.painel-num b{display:block;font-size:34px;font-weight:750;letter-spacing:-.04em;line-height:1.1}
+.painel-num span{font-size:14px;color:rgba(255,255,255,.72)}
+
+/* comparativo */
+.comp{background:#fff;border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);max-width:900px;margin:0 auto}
+.comp table{width:100%;border-collapse:collapse;font-size:15px}
+.comp th{background:var(--surface2);font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);font-weight:650;padding:14px 22px;text-align:left;border-bottom:1px solid var(--border)}
+.comp th.k{color:var(--brand-2)}
+.comp td{padding:14px 22px;border-bottom:1px solid var(--border2);color:var(--text)}
+.comp tr:last-child td{border-bottom:none}
+.comp td:nth-child(2){background:#F6FBF8;font-weight:600;color:var(--brand-2)}
+.comp td:nth-child(3){color:var(--text3)}
+.comp th:nth-child(2),.comp td:nth-child(2),.comp th:nth-child(3),.comp td:nth-child(3){text-align:center;width:180px}
+.sim{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--brand-soft);align-items:center;justify-content:center;color:var(--brand-2)}
+.sim svg{width:14px;height:14px}
+
+/* planos */
+.planos{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.plano{background:#fff;border:1px solid var(--border);border-radius:20px;padding:30px;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.plano.dest{border:2px solid var(--brand-2);box-shadow:var(--shadow2);position:relative}
+.plano.dest::before{content:'Recomendado';position:absolute;top:-13px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--brand-2);color:#fff;font-size:12px;font-weight:600;padding:4px 12px;border-radius:999px}
+.plano h3{font-size:20px;font-weight:700;letter-spacing:-.03em;color:var(--text)}
+.plano .p-sub{font-size:14.5px;color:var(--text3);margin-top:4px}
+.plano .p-cons{font-size:15px;font-weight:600;color:var(--brand-2);margin:20px 0 4px;display:flex;align-items:center;gap:8px}
+.plano ul{list-style:none;display:grid;gap:10px;margin:18px 0 26px;flex:1}
+.plano li{display:flex;gap:10px;font-size:14.5px;color:var(--text2)}
+.plano li svg{width:18px;height:18px;color:var(--brand-3);margin-top:2px}
+.plano .btn{width:100%}
+
+/* faq */
+.faq{max-width:820px;margin:0 auto;display:grid;gap:10px}
+.faq details{background:#fff;border:1px solid var(--border);border-radius:14px;padding:0 22px;transition:box-shadow .15s ease}
+.faq details[open]{box-shadow:var(--shadow2)}
+.faq summary{list-style:none;cursor:pointer;padding:18px 0;font-size:16px;font-weight:600;color:var(--text);display:flex;justify-content:space-between;align-items:center;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'';width:10px;height:10px;border-right:2px solid var(--text3);border-bottom:2px solid var(--text3);transform:rotate(45deg);transition:transform .15s ease;margin-top:-4px}
+.faq details[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.faq details p{padding:0 0 20px;font-size:15px;color:var(--text3);line-height:1.65}
+
+/* contato */
+.lead-wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.lead-copy h2{font-size:clamp(28px,3vw,36px);font-weight:750;letter-spacing:-.04em;color:var(--text);line-height:1.15}
+.lead-copy p{font-size:16.5px;color:var(--text3);margin-top:14px}
+.lead-copy ul{list-style:none;display:grid;gap:12px;margin-top:24px}
+.lead-copy li{display:flex;gap:12px;align-items:center;font-size:15.5px;color:var(--text);font-weight:500}
+.lead-copy li svg{width:22px;height:22px;color:var(--brand-3)}
+.lead-form{background:#fff;border:1px solid var(--border);border-radius:20px;padding:30px;box-shadow:var(--shadow2);display:grid;gap:16px}
+.lead-form .duas{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lead-form label{display:block;font-size:13.5px;font-weight:600;color:var(--text2);margin-bottom:6px}
+.lead-form input,.lead-form textarea{width:100%;border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:15px;font-family:inherit;color:var(--text);outline:none;transition:border-color .15s ease,box-shadow .15s ease;background:#fff}
+.lead-form input:focus,.lead-form textarea:focus{border-color:var(--brand-3);box-shadow:0 0 0 3px rgba(18,128,92,.15)}
+.lead-form textarea{min-height:96px;resize:vertical}
+.lead-form button{height:50px;font-size:16px}
+.lead-msg{font-size:14px;min-height:0}
+.lead-msg.ok{color:#166534;background:#DCFCE7;border-radius:10px;padding:10px 14px}
+.lead-msg.err{color:#B91C1C;background:#FEE2E2;border-radius:10px;padding:10px 14px}
+.lead-seg{font-size:12.5px;color:var(--text3);text-align:center}
+
+/* cta final */
+.cta{background:radial-gradient(110% 120% at 100% 0%,#0B6B4F 0%,#034030 55%,#022B20 100%);color:#fff;text-align:center;padding:96px 0;position:relative;overflow:hidden}
+.cta h2{font-size:clamp(30px,3.8vw,44px);font-weight:750;letter-spacing:-.04em;line-height:1.1}
+.cta p{font-size:17px;color:rgba(255,255,255,.78);margin:16px auto 32px;max-width:560px}
+
+/* rodapé */
+footer{background:#022B20;color:rgba(255,255,255,.66);padding:64px 0 28px}
+.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
+.ft p{font-size:14.5px;margin-top:14px;max-width:320px;line-height:1.6}
+.ft h4{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#fff;font-weight:650;margin-bottom:14px}
+.ft ul{list-style:none;display:grid;gap:10px;font-size:14.5px}
+.ft a:hover{color:#fff}
+.ft-b{border-top:1px solid rgba(255,255,255,.1);margin-top:44px;padding-top:22px;font-size:13px}
+
+/* revelar ao rolar */
+.rev{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+.rev.vis{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rev{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+@media (max-width:1000px){
+  .feats{grid-template-columns:repeat(2,1fr)}.passos{grid-template-columns:repeat(2,1fr)}
+  .tour{grid-template-columns:1fr}.tour-abas{position:static;grid-template-columns:repeat(2,1fr)}.aba div span{display:block!important}
+  .dif,.lead-wrap{grid-template-columns:1fr}.planos{grid-template-columns:1fr;max-width:480px;margin:0 auto}
+  .numeros .wrap{grid-template-columns:repeat(2,1fr)}.ft{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  .nav-links{display:none;position:absolute;top:68px;left:0;right:0;background:#fff;flex-direction:column;align-items:stretch;padding:16px 20px 20px;gap:4px;border-bottom:1px solid var(--border);box-shadow:var(--shadow2)}
+  .nav-links.aberto{display:flex}
+  .nav-links a:not(.btn){color:var(--text2)!important;padding:10px 4px}
+  .nav-links .btn-ghost{background:#fff;color:var(--text);border-color:var(--border)}
+  .menu-mob{display:block}
+  section.sec{padding:72px 0}.hero{padding-top:120px}
+  .feats,.passos,.tour-abas{grid-template-columns:1fr}
+  .comp th:nth-child(3),.comp td:nth-child(3){display:none}
+  .lead-form .duas{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
 
-<nav>
-  <div class="logo">Klinov</div>
-  <div class="nav-links">
-    <a href="#funcionalidades">Funcionalidades</a>
-    <a href="#como-funciona">Como funciona</a>
-    <a href="#planos">Planos</a>
-    <a href="#contato">Contato</a>
-    <a href="/app" class="btn btn-primary">Acessar Sistema</a>
+<!-- ícones -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></symbol>
+  <symbol id="i-dente" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5c-2.5 0-4 2-4 4.5 0 3 1.5 4 2 7s1 6 2.5 6 1.7-4 2.5-6c.4-1 1.6-1 2 0 .8 2 1 6 2.5 6s2-3 2.5-6 2-4 2-7c0-2.5-1.5-4.5-4-4.5-2 0-3 1-5 1s-3-1-5-1z"/></symbol>
+  <symbol id="i-din" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M16 15h2.5"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5H7A2.5 2.5 0 0 0 4.5 6v12A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5V8.5z"/><path d="M14.5 3.5v5h5M8.5 13h7M8.5 16.5h5"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.7 7.1L4 20.5l1.4-4.2A8 8 0 1 1 20 12z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-graf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><rect x="5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="16" y="13.5" width="3" height="4" rx="1"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-predio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5V6.5L12 3l8 3.5v14"/><path d="M2.5 20.5h19M9 20.5v-4h6v4M8 9h.01M12 9h.01M16 9h.01M8 12.5h.01M12 12.5h.01M16 12.5h.01"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-3.6 4-5.5 8-5.5s7.2 1.9 8 5.5"/></symbol>
+  <symbol id="i-sino" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-funil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h18l-7 8.5v6l-4 1.5v-7.5z"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-okc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0B6B4F"/><path d="M10 9 L10 23 M10 16 L16 9 M10 16 L17 23" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="22" cy="10" r="2.2" fill="#FF7A1A"/></symbol>
+</svg>
+
+<nav id="nav">
+  <div class="wrap">
+    <a href="#" class="logo" aria-label="Klinov"><svg><use href="#i-logo"/></svg>Klinov</a>
+    <div class="nav-links" id="navLinks">
+      <a href="#funcionalidades">Funcionalidades</a>
+      <a href="#por-dentro">Por dentro</a>
+      <a href="#planos">Planos</a>
+      <a href="#faq">Dúvidas</a>
+      <a href="/app" class="btn btn-ghost btn-sm">Entrar</a>
+      <a href="#contato" class="btn btn-cta btn-sm">Agendar demonstração</a>
+    </div>
+    <button class="menu-mob" id="menuMob" aria-label="Abrir menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </nav>
 
 <!-- HERO -->
-<section class="hero">
-  <h1>Gestão <span>inteligente</span> para<br>clínicas odontológicas</h1>
-  <p>Agenda, prontuário, financeiro, orçamentos, comissões, WhatsApp e assistente de voz em uma única plataforma.</p>
-  <div class="hero-btns">
-    <a href="#contato" class="btn btn-white" style="padding:14px 32px;font-size:16px">Solicitar Demonstração</a>
-    <a href="/app" class="btn" style="padding:14px 32px;font-size:16px;border:2px solid rgba(255,255,255,.4);color:#fff">Começar 14 dias grátis</a>
+<header class="hero">
+  <div class="wrap">
+    <div class="selo"><i></i>Feito para a rotina de clínicas odontológicas</div>
+    <h1>A gestão da sua clínica, <span>organizada em um só lugar</span></h1>
+    <p class="lead">Agenda, prontuário, financeiro, orçamentos, comissões, WhatsApp e assistente de voz em uma única plataforma. E todo dia o Klinov mostra quem a equipe precisa contatar.</p>
+    <div class="hero-btns">
+      <a href="#contato" class="btn btn-cta">Agendar demonstração<svg width="18" height="18"><use href="#i-seta"/></svg></a>
+      <a href="/app" class="btn btn-ghost">Começar 14 dias grátis</a>
+    </div>
+    <div class="hero-nota">Sem cartão de crédito · Sem fidelidade · Funciona no navegador</div>
+    <div class="hero-shot rev">
+      <div class="janela">
+        <div class="janela-bar"><i></i><i></i><i></i><span>klinov.com.br/app</span></div>
+        <img src="/img/site/inicio.webp" width="1600" height="1000" alt="Tela Início do Klinov: consultas de hoje, recebido no mês, agenda do dia e sugestões de contato">
+      </div>
+    </div>
   </div>
-</section>
+</header>
 
-<!-- STATS -->
-<section class="stats">
-  <div class="stats-grid">
-    <div><div class="stat-num">100+</div><div class="stat-label">Funcionalidades</div></div>
-    <div><div class="stat-num">24/7</div><div class="stat-label">Disponibilidade</div></div>
-    <div><div class="stat-num">5s</div><div class="stat-label">Sync Pagamentos</div></div>
-    <div><div class="stat-num">∞</div><div class="stat-label">Pacientes</div></div>
+<!-- NÚMEROS -->
+<div class="numeros">
+  <div class="wrap">
+    <div class="num rev"><b>100+</b><span>funcionalidades</span></div>
+    <div class="num rev"><b>24/7</b><span>disponibilidade</span></div>
+    <div class="num rev"><b>5s</b><span>para sincronizar pagamentos</span></div>
+    <div class="num rev"><b>∞</b><span>pacientes</span></div>
   </div>
-</section>
+</div>
 
 <!-- FUNCIONALIDADES -->
-<section class="section" id="funcionalidades">
-  <span class="section-eyebrow">Funcionalidades</span>
-  <div class="section-title">Tudo que sua clínica precisa</div>
-  <div class="section-sub">Do agendamento ao financeiro, do prontuário ao marketing — sem precisar de múltiplos sistemas.</div>
-  <div class="features">
-    <div class="feature">
-      <div class="feature-icon" style="background:#E8F5E9;color:#1B5E3B">📅</div>
-      <h3>Agenda Inteligente</h3>
-      <p>Visão por dia, semana e mês. Múltiplos profissionais com cores. Confirmação automática via WhatsApp.</p>
+<section class="sec" id="funcionalidades">
+  <div class="wrap">
+    <div class="sec-h centro rev">
+      <span class="olho">Funcionalidades</span>
+      <h2>Tudo que a clínica usa no dia a dia</h2>
+      <p>Do agendamento ao financeiro, do prontuário ao marketing, sem precisar de vários sistemas.</p>
     </div>
-    <div class="feature">
-      <div class="feature-icon" style="background:#E3F2FD;color:#1565C0">🦷</div>
-      <h3>Prontuário Digital</h3>
-      <p>Odontograma, anamnese, ficha clínica, fotos, exames, documentos e receituário em um só lugar.</p>
+    <div class="feats">
+      <div class="feat rev"><div class="ic"><svg><use href="#i-cal"/></svg></div><h3>Agenda</h3><p>Visão por dia, semana e mês. Vários profissionais com cores. Confirmação automática pelo WhatsApp.</p></div>
+      <div class="feat rev"><div class="ic a"><svg><use href="#i-dente"/></svg></div><h3>Prontuário digital</h3><p>Odontograma, anamnese, ficha clínica, fotos, exames, documentos e receituário em um só lugar.</p></div>
+      <div class="feat rev"><div class="ic l"><svg><use href="#i-din"/></svg></div><h3>Financeiro completo</h3><p>DRE, fluxo de caixa, contas a pagar e receber, boletos, PIX, cartões, conciliação bancária e comissões.</p></div>
+      <div class="feat rev"><div class="ic r"><svg><use href="#i-doc"/></svg></div><h3>Orçamentos e parcelas</h3><p>Crie orçamentos, aprove com desconto, gere parcelas automáticas e acompanhe cada pagamento.</p></div>
+      <div class="feat rev"><div class="ic"><svg><use href="#i-wa"/></svg></div><h3>WhatsApp automático</h3><p>Confirmação de consultas com botões Sim/Não. Cobrança, aniversários e lembretes automáticos.</p></div>
+      <div class="feat rev"><div class="ic a"><svg><use href="#i-mic"/></svg></div><h3>Assistente de voz</h3><p>Consulte a agenda pela Alexa ou pelo navegador: "Alexa, quantos pacientes tenho hoje?"</p></div>
+      <div class="feat rev"><div class="ic l"><svg><use href="#i-graf"/></svg></div><h3>Relatórios e metas</h3><p>Produção, agendamentos, faltas, orçamentos, comissões e financeiro com gráficos e filtros.</p></div>
+      <div class="feat rev"><div class="ic r"><svg><use href="#i-escudo"/></svg></div><h3>Permissões e multi-clínica</h3><p>Mais de 100 permissões por perfil e dados isolados por clínica, prontos para redes e franquias.</p></div>
     </div>
-    <div class="feature">
-      <div class="feature-icon" style="background:#FFF3E0;color:#E65100">💰</div>
-      <h3>Financeiro Completo</h3>
-      <p>DRE, fluxo de caixa, contas a pagar/receber, boletos, PIX, cartões, conciliação bancária e comissões.</p>
+  </div>
+</section>
+
+<!-- POR DENTRO (tour interativo) -->
+<section class="sec alt" id="por-dentro">
+  <div class="wrap">
+    <div class="sec-h rev">
+      <span class="olho">Por dentro do Klinov</span>
+      <h2>Uma interface pensada para a clínica real</h2>
+      <p>Escolha uma tela e veja como ela funciona. Sua equipe começa a usar no primeiro dia.</p>
     </div>
-    <div class="feature">
-      <div class="feature-icon" style="background:#FCE4EC;color:#C62828">📋</div>
-      <h3>Orçamentos e Parcelas</h3>
-      <p>Crie orçamentos, aprove com desconto, gere parcelas automáticas e acompanhe com círculos visuais.</p>
-    </div>
-    <div class="feature">
-      <div class="feature-icon" style="background:#E8F5E9;color:#2E7D52">💬</div>
-      <h3>WhatsApp Automático</h3>
-      <p>Confirmação de consultas com botões Sim/Não. Cobrança, aniversários e lembretes automáticos.</p>
-    </div>
-    <div class="feature">
-      <div class="feature-icon" style="background:#EDE7F6;color:#4527A0">🎙️</div>
-      <h3>Assistente de Voz</h3>
-      <p>Consulte sua agenda pela Alexa ou pelo navegador. "Alexa, quantos pacientes tenho hoje?"</p>
-    </div>
-    <div class="feature">
-      <div class="feature-icon" style="background:#FFF8E1;color:#F57F17">📊</div>
-      <h3>Relatórios e Metas</h3>
-      <p>Produção, agendamentos, faltas, orçamentos, comissões e financeiro com gráficos e filtros.</p>
-    </div>
-    <div class="feature">
-      <div class="feature-icon" style="background:#E0F7FA;color:#00695C">🔒</div>
-      <h3>Permissões Granulares</h3>
-      <p>100+ permissões por perfil. Admin, dentista, recepcionista, ASB e administrativo com controle total.</p>
-    </div>
-    <div class="feature">
-      <div class="feature-icon" style="background:#EFEBE9;color:#4E342E">🏥</div>
-      <h3>Multi-Clínica</h3>
-      <p>Cada clínica com seus dados isolados. Perfeito para redes e franquias odontológicas.</p>
+    <div class="tour rev">
+      <div class="tour-abas" role="tablist" aria-label="Telas do Klinov">
+        <button class="aba on" role="tab" aria-selected="true" data-img="inicio" data-alt="Tela Início com o resumo do dia" data-itens="Consultas de hoje e confirmações|Recebido no mês|Sugestões de contato do dia|Consultas por mês"><span class="ic"><svg><use href="#i-home"/></svg></span><div><b>Resumo do dia</b><span>Ao entrar, a equipe vê a agenda de hoje, os números do mês e quem precisa de contato.</span></div></button>
+        <button class="aba" role="tab" aria-selected="false" data-img="agenda" data-alt="Agenda com vários profissionais" data-itens="Bloqueios de horário e folgas|Encaixe rápido em horários livres|Faltas e cancelamentos na hora|Cada dentista com sua cor"><span class="ic"><svg><use href="#i-cal"/></svg></span><div><b>Agenda</b><span>Visão por dia, semana ou mês, com cada dentista na sua cor e confirmação automática pelo WhatsApp.</span></div></button>
+        <button class="aba" role="tab" aria-selected="false" data-img="prontuario" data-alt="Ficha do paciente" data-itens="Odontograma com marcação por procedimento|Upload de fotos e documentos|Receituário com autocomplete|Atestados e pedidos de exame prontos"><span class="ic"><svg><use href="#i-user"/></svg></span><div><b>Ficha do paciente</b><span>Odontograma, evolução, anamnese, fotos, documentos e orçamentos no mesmo lugar.</span></div></button>
+        <button class="aba" role="tab" aria-selected="false" data-img="confirmacoes" data-alt="Confirmações de consulta do dia" data-itens="Taxa de confirmação do dia|Filtro de quem falta confirmar|Mensagem de WhatsApp pronta|Faltas e desmarcações em destaque"><span class="ic"><svg><use href="#i-wa"/></svg></span><div><b>Confirmações</b><span>Quem ainda não confirmou aparece primeiro, com a mensagem de WhatsApp pronta para enviar.</span></div></button>
+        <button class="aba" role="tab" aria-selected="false" data-img="crc" data-alt="CRC com as filas de contato" data-itens="Aniversariantes|Orçamentos em aberto|Faltas sem remarcação|Parcelas vencidas"><span class="ic"><svg><use href="#i-sino"/></svg></span><div><b>Relacionamento (CRC)</b><span>Filas de quem contatar: orçamentos em aberto, faltas, aniversariantes e parcelas vencidas.</span></div></button>
+        <button class="aba" role="tab" aria-selected="false" data-img="crm" data-alt="Funil de vendas do CRM" data-itens="Leads por origem e campanha|Valor em negociação|Etapas do primeiro contato ao fechamento|Contato direto pelo WhatsApp"><span class="ic"><svg><use href="#i-funil"/></svg></span><div><b>Funil de vendas</b><span>Do primeiro contato ao tratamento fechado, com o valor em negociação em cada etapa.</span></div></button>
+        <button class="aba" role="tab" aria-selected="false" data-img="fin_geral" data-alt="Resumo do financeiro" data-itens="DRE gerencial mensal|Fluxo de caixa com projeção|Conciliação bancária (OFX)|Comissões por dentista e tabela"><span class="ic"><svg><use href="#i-din"/></svg></span><div><b>Financeiro</b><span>Entradas, saídas, saldo e o que falta receber, com alerta de parcelas atrasadas.</span></div></button>
+        <button class="aba" role="tab" aria-selected="false" data-img="dashboard" data-alt="Dashboard com indicadores" data-itens="Fluxo de caixa por mês|Inadimplência|Oportunidades de venda|Parcelamento médio"><span class="ic"><svg><use href="#i-graf"/></svg></span><div><b>Indicadores</b><span>Gráficos de financeiro, vendas e agenda para decidir com números.</span></div></button>
+      </div>
+      <div class="tour-tela">
+        <div class="janela">
+          <div class="janela-bar"><i></i><i></i><i></i><span>klinov.com.br/app</span></div>
+          <img id="tourImg" src="/img/site/inicio.webp" width="1600" height="1000" alt="Tela Início com o resumo do dia" loading="lazy">
+        </div>
+        <ul class="tour-lista" id="tourLista"></ul>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- COMO FUNCIONA -->
-<section class="section section-alt" id="como-funciona" style="background:#fff">
-  <span class="section-eyebrow">Implantação</span>
-  <div class="section-title">Do cadastro ao uso em dias, não meses</div>
-  <div class="section-sub">Sem instalação, sem infraestrutura, sem treinamento longo. Comece a operar rapidamente.</div>
-  <div class="how">
-    <div class="how-step">
-      <div class="how-icon">📝</div>
-      <h3>1. Cadastro</h3>
-      <p>Crie sua conta em 2 minutos. Sem cartão de crédito no trial.</p>
+<section class="sec" id="como-funciona">
+  <div class="wrap">
+    <div class="sec-h centro rev">
+      <span class="olho">Implantação</span>
+      <h2>Do cadastro ao uso em dias, não meses</h2>
+      <p>Sem instalação, sem infraestrutura e sem treinamento longo.</p>
     </div>
-    <div class="how-step">
-      <div class="how-icon">📥</div>
-      <h3>2. Importação</h3>
-      <p>Traga seus pacientes, agenda e histórico de sistemas anteriores via CSV ou migração assistida.</p>
-    </div>
-    <div class="how-step">
-      <div class="how-icon">🎓</div>
-      <h3>3. Treinamento</h3>
-      <p>Videos curtos + sessão ao vivo com nosso time. Sua equipe operando com segurança.</p>
-    </div>
-    <div class="how-step">
-      <div class="how-icon">🚀</div>
-      <h3>4. Uso diário</h3>
-      <p>Suporte por WhatsApp e email. Atualizações automáticas sem parar a clínica.</p>
-    </div>
-  </div>
-</section>
-
-<!-- SCREENSHOTS -->
-<section class="section" id="screenshots">
-  <span class="section-eyebrow">Veja em ação</span>
-  <div class="section-title">Uma interface pensada pra clínica real</div>
-  <div class="section-sub">Sem curva de aprendizado. Sua equipe começa a usar no primeiro dia.</div>
-
-  <!-- Shot 1: AGENDA -->
-  <div class="shots">
-    <div class="shot-copy">
-      <h3>Agenda com múltiplos profissionais</h3>
-      <p>Visão por dia, semana ou mês. Cada dentista com sua cor. Drag & drop para remarcar. Confirmação automática de cada consulta via WhatsApp com botões Sim/Não.</p>
-      <ul>
-        <li>Bloqueios de horário e folgas</li>
-        <li>Encaixe rápido em horários livres</li>
-        <li>Faltas e cancelamentos na hora</li>
-        <li>Dashboard com ocupação do dia</li>
-      </ul>
-    </div>
-    <div class="mock">
-      <div class="mock-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="addr">klinov.com.br/app</span></div>
-      <div class="mock-topbar"><span>Agenda — Segunda, 15/Abril</span><span class="mt-r">Dra. Ana · Dr. Paulo · Dra. Júlia</span></div>
-      <div class="ag-grid">
-        <div class="ag-head">Hora</div><div class="ag-head">Seg</div><div class="ag-head">Ter</div><div class="ag-head">Qua</div><div class="ag-head">Qui</div><div class="ag-head">Sex</div>
-        <div class="ag-time">08:00</div><div class="ag-apt">Clareamento</div><div class="ag-apt or">Canal</div><div></div><div class="ag-apt b">Avaliação</div><div class="ag-apt p">Ortodontia</div>
-        <div class="ag-time">09:00</div><div class="ag-apt or">Restauração</div><div class="ag-apt">Profilaxia</div><div class="ag-apt b">Cirurgia</div><div></div><div class="ag-apt">Retorno</div>
-        <div class="ag-time">10:00</div><div></div><div class="ag-apt">Limpeza</div><div class="ag-apt">Profilaxia</div><div class="ag-apt or">Canal</div><div class="ag-apt b">Implante</div>
-        <div class="ag-time">11:00</div><div class="ag-apt b">Extração</div><div></div><div class="ag-apt p">Ortodontia</div><div class="ag-apt">Restauração</div><div></div>
-        <div class="ag-time">14:00</div><div class="ag-apt">Clareamento</div><div class="ag-apt p">Ortodontia</div><div></div><div class="ag-apt">Avaliação</div><div class="ag-apt or">Canal</div>
-        <div class="ag-time">15:00</div><div class="ag-apt or">Restauração</div><div></div><div class="ag-apt">Profilaxia</div><div class="ag-apt b">Cirurgia</div><div class="ag-apt">Retorno</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Shot 2: PRONTUÁRIO -->
-  <div class="shots">
-    <div class="mock">
-      <div class="mock-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="addr">klinov.com.br/app</span></div>
-      <div class="mock-topbar"><span>Prontuário Digital</span><span class="mt-r">Odontograma · Fotos · Evolução</span></div>
-      <div class="pr-head">
-        <div class="pr-avatar">MR</div>
-        <div class="pr-info"><h4>Maria Rodrigues</h4><p>CPF 123.456.789-00 · 34 anos · Paciente desde 2023</p></div>
-      </div>
-      <div class="pr-tabs"><div class="active">Odontograma</div><div>Evolução</div><div>Anamnese</div><div>Fotos</div><div>Documentos</div></div>
-      <div class="odontograma">
-        <div class="tooth">18</div><div class="tooth">17</div><div class="tooth done">16</div><div class="tooth">15</div><div class="tooth alert">14</div><div class="tooth">13</div><div class="tooth">12</div><div class="tooth">11</div>
-        <div class="tooth">21</div><div class="tooth">22</div><div class="tooth done">23</div><div class="tooth">24</div><div class="tooth">25</div><div class="tooth done">26</div><div class="tooth">27</div><div class="tooth">28</div>
-        <div class="tooth">48</div><div class="tooth alert">47</div><div class="tooth">46</div><div class="tooth">45</div><div class="tooth">44</div><div class="tooth done">43</div><div class="tooth">42</div><div class="tooth">41</div>
-        <div class="tooth done">31</div><div class="tooth">32</div><div class="tooth">33</div><div class="tooth">34</div><div class="tooth">35</div><div class="tooth">36</div><div class="tooth alert">37</div><div class="tooth">38</div>
-      </div>
-    </div>
-    <div class="shot-copy">
-      <h3>Prontuário completo por paciente</h3>
-      <p>Odontograma interativo, evolução, anamnese, fotos, exames, documentos e receituário. Tudo no mesmo lugar, com histórico preservado e busca rápida.</p>
-      <ul>
-        <li>Odontograma com marcação por procedimento</li>
-        <li>Upload de fotos e documentos</li>
-        <li>Receituário com autocomplete</li>
-        <li>Atestados e pedidos de exame prontos</li>
-      </ul>
-    </div>
-  </div>
-
-  <!-- Shot 3: FINANCEIRO -->
-  <div class="shots">
-    <div class="shot-copy">
-      <h3>Financeiro e DRE em tempo real</h3>
-      <p>Acompanhe faturamento, recebimentos, custos e margem líquida sem abrir planilha. Comissões calculadas automaticamente por aprovação ou execução do procedimento.</p>
-      <ul>
-        <li>DRE gerencial mensal automático</li>
-        <li>Fluxo de caixa com projeção</li>
-        <li>Conciliação bancária (OFX)</li>
-        <li>Comissões por dentista e tabela</li>
-      </ul>
-    </div>
-    <div class="mock">
-      <div class="mock-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="addr">klinov.com.br/app</span></div>
-      <div class="mock-topbar"><span>Financeiro — Abril/2026</span><span class="mt-r">DRE · Fluxo · Comissões</span></div>
-      <div class="fin-cards">
-        <div class="fin-card"><div class="lbl">Faturado</div><div class="val g">R$ 142.800</div></div>
-        <div class="fin-card"><div class="lbl">Recebido</div><div class="val">R$ 118.400</div></div>
-        <div class="fin-card"><div class="lbl">A receber</div><div class="val o">R$ 24.400</div></div>
-      </div>
-      <div class="fin-chart">
-        <svg viewBox="0 0 300 100" preserveAspectRatio="none">
-          <defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#2E7D52" stop-opacity=".35"/><stop offset="100%" stop-color="#2E7D52" stop-opacity="0"/></linearGradient></defs>
-          <path d="M0 80 L30 70 L60 72 L90 55 L120 48 L150 52 L180 35 L210 28 L240 30 L270 18 L300 12 L300 100 L0 100 Z" fill="url(#g1)"/>
-          <path d="M0 80 L30 70 L60 72 L90 55 L120 48 L150 52 L180 35 L210 28 L240 30 L270 18 L300 12" fill="none" stroke="#2E7D52" stroke-width="1.5"/>
-        </svg>
-      </div>
-      <div class="fin-rows">
-        <div class="fin-row"><span>01/04 · Maria Rodrigues</span><span class="r">+ R$ 2.400</span></div>
-        <div class="fin-row"><span>02/04 · Carlos Santos</span><span class="r">+ R$ 1.180</span></div>
-        <div class="fin-row"><span>03/04 · Ana Lima</span><span class="r">+ R$ 880</span></div>
-      </div>
+    <div class="passos">
+      <div class="passo rev"><div class="ic"><svg><use href="#i-user"/></svg></div><h3>Cadastro</h3><p>Crie sua conta em 2 minutos. Sem cartão de crédito no teste.</p></div>
+      <div class="passo rev"><div class="ic a"><svg><use href="#i-doc"/></svg></div><h3>Importação</h3><p>Traga pacientes, agenda e histórico de sistemas anteriores por CSV ou migração assistida.</p></div>
+      <div class="passo rev"><div class="ic l"><svg><use href="#i-graf"/></svg></div><h3>Treinamento</h3><p>Vídeos curtos e uma sessão ao vivo com nosso time. Sua equipe operando com segurança.</p></div>
+      <div class="passo rev"><div class="ic r"><svg><use href="#i-escudo"/></svg></div><h3>Uso diário</h3><p>Suporte por WhatsApp e e-mail. Atualizações automáticas sem parar a clínica.</p></div>
     </div>
   </div>
 </section>
 
 <!-- DIFERENCIAIS -->
-<section class="section section-alt" id="diferenciais" style="background:#fff">
-  <div class="diff-grid">
-    <div class="diff-text">
-      <span class="section-eyebrow" style="text-align:left">Diferenciais</span>
-      <h2>Por que escolher o Klinov?</h2>
-      <p>Desenvolvido por quem entende odontologia e tecnologia. Cada funcionalidade foi pensada para resolver problemas reais de clínicas como a sua.</p>
-      <ul class="diff-list">
-        <li><span>1</span> Confirmação automática via WhatsApp com botões</li>
-        <li><span>2</span> Assistente de voz Alexa integrado</li>
-        <li><span>3</span> Comissões automáticas por aprovação e execução</li>
-        <li><span>4</span> Integração com Asaas (boleto, PIX, cartão)</li>
-        <li><span>5</span> Receita Saúde com espelho para cópia rápida</li>
-        <li><span>6</span> DRE e fluxo de caixa em tempo real</li>
-        <li><span>7</span> Sistema de permissões com 100+ recursos</li>
-        <li><span>8</span> Suporte via WhatsApp e email</li>
+<section class="sec alt" id="diferenciais">
+  <div class="wrap dif">
+    <div class="rev">
+      <div class="sec-h" style="margin-bottom:28px">
+        <span class="olho">Diferenciais</span>
+        <h2>Por que escolher o Klinov?</h2>
+        <p>Desenvolvido por quem vive a rotina de uma clínica odontológica. Cada função resolve um problema real do dia a dia.</p>
+      </div>
+      <ul class="dif-lista">
+        <li><svg><use href="#i-okc"/></svg>Confirmação automática pelo WhatsApp com botões</li>
+        <li><svg><use href="#i-okc"/></svg>Assistente de voz com Alexa</li>
+        <li><svg><use href="#i-okc"/></svg>Comissões automáticas por aprovação e execução</li>
+        <li><svg><use href="#i-okc"/></svg>Integração com Asaas (boleto, PIX e cartão)</li>
+        <li><svg><use href="#i-okc"/></svg>Receita Saúde com espelho para cópia rápida</li>
+        <li><svg><use href="#i-okc"/></svg>DRE e fluxo de caixa em tempo real</li>
       </ul>
     </div>
-    <div>
-      <div style="background:var(--gradient);border-radius:16px;padding:36px;color:#fff">
-        <div style="font-size:13px;opacity:.7;text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:8px">Klinov em números</div>
-        <div style="font-size:56px;font-weight:800;line-height:1;margin-bottom:4px">4.800+</div>
-        <div style="font-size:14px;opacity:.8;margin-bottom:24px">agendamentos gerenciados</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid rgba(255,255,255,.15);padding-top:20px">
-          <div><div style="font-size:28px;font-weight:700">1.100+</div><div style="font-size:12px;opacity:.7">pacientes ativos</div></div>
-          <div><div style="font-size:28px;font-weight:700">688</div><div style="font-size:12px;opacity:.7">procedimentos cadastrados</div></div>
-          <div><div style="font-size:28px;font-weight:700">99,9%</div><div style="font-size:12px;opacity:.7">disponibilidade</div></div>
-          <div><div style="font-size:28px;font-weight:700">24h</div><div style="font-size:12px;opacity:.7">resposta de suporte</div></div>
-        </div>
+    <div class="painel-num rev">
+      <small>Klinov em números</small>
+      <div class="g">
+        <div><b>4.800+</b><span>agendamentos gerenciados</span></div>
+        <div><b>1.100+</b><span>pacientes ativos</span></div>
+        <div><b>688</b><span>procedimentos cadastrados</span></div>
+        <div><b>99,9%</b><span>disponibilidade</span></div>
+        <div><b>24h</b><span>resposta de suporte</span></div>
+        <div><b>100+</b><span>permissões por perfil</span></div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- COMPARATIVO -->
-<section class="section" id="comparativo">
-  <span class="section-eyebrow">Comparativo</span>
-  <div class="section-title">Klinov vs sistemas tradicionais</div>
-  <div class="section-sub">Veja por que clínicas estão migrando para uma plataforma mais moderna e completa.</div>
-  <div class="compare">
-    <table>
-      <thead>
-        <tr>
-          <th>Recurso</th>
-          <th class="us">Klinov</th>
-          <th class="them">Sistemas tradicionais</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>Confirmação via WhatsApp com botões</td><td class="c yes">✓</td><td class="c no">—</td></tr>
-        <tr><td>Assistente de voz (Alexa)</td><td class="c yes">✓</td><td class="c no">—</td></tr>
-        <tr><td>DRE e fluxo de caixa em tempo real</td><td class="c yes">✓</td><td class="c no">parcial</td></tr>
-        <tr><td>Comissões automáticas por profissional</td><td class="c yes">✓</td><td class="c no">manual</td></tr>
-        <tr><td>Odontograma com histórico visual</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
-        <tr><td>PIX, boleto e cartão integrados (Asaas)</td><td class="c yes">✓</td><td class="c no">—</td></tr>
-        <tr><td>Receita Saúde com espelho pronto</td><td class="c yes">✓</td><td class="c no">—</td></tr>
-        <tr><td>Multi-clínica com isolamento de dados</td><td class="c yes">✓</td><td class="c no">limitado</td></tr>
-        <tr><td>Atualizações automáticas na nuvem</td><td class="c yes">✓</td><td class="c no">instalação local</td></tr>
-        <tr><td>Suporte via WhatsApp</td><td class="c yes">✓</td><td class="c no">só email</td></tr>
-      </tbody>
-    </table>
+<section class="sec" id="comparativo">
+  <div class="wrap">
+    <div class="sec-h centro rev">
+      <span class="olho">Comparativo</span>
+      <h2>Klinov e os sistemas tradicionais</h2>
+      <p>O que muda quando a gestão da clínica vai para uma plataforma atual.</p>
+    </div>
+    <div class="comp rev">
+      <table>
+        <thead><tr><th>Recurso</th><th class="k">Klinov</th><th>Sistemas tradicionais</th></tr></thead>
+        <tbody>
+          <tr><td>Confirmação pelo WhatsApp com botões</td><td><span class="sim"><svg><use href="#i-ok"/></svg></span></td><td>—</td></tr>
+          <tr><td>Assistente de voz (Alexa)</td><td><span class="sim"><svg><use href="#i-ok"/></svg></span></td><td>—</td></tr>
+          <tr><td>DRE e fluxo de caixa em tempo real</td><td><span class="sim"><svg><use href="#i-ok"/></svg></span></td><td>parcial</td></tr>
+          <tr><td>Comissões automáticas por profissional</td><td><span class="sim"><svg><use href="#i-ok"/></svg></span></td><td>manual</td></tr>
+          <tr><td>Odontograma com histórico visual</td><td><span class="sim"><svg><use href="#i-ok"/></svg></span></td><td><span class="sim"><svg><use href="#i-ok"/></svg></span></td></tr>
+          <tr><td>PIX, boleto e cartão integrados (Asaas)</td><td><span class="sim"><svg><use href="#i-ok"/></svg></span></td><td>—</td></tr>
+          <tr><td>Receita Saúde com espelho pronto</td><td><span class="sim"><svg><use href="#i-ok"/></svg></span></td><td>—</td></tr>
+          <tr><td>Multi-clínica com isolamento de dados</td><td><span class="sim"><svg><use href="#i-ok"/></svg></span></td><td>limitado</td></tr>
+          <tr><td>Atualizações automáticas na nuvem</td><td><span class="sim"><svg><use href="#i-ok"/></svg></span></td><td>instalação local</td></tr>
+          <tr><td>Suporte pelo WhatsApp</td><td><span class="sim"><svg><use href="#i-ok"/></svg></span></td><td>só e-mail</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </section>
 
 <!-- PLANOS -->
-<section class="section section-alt" id="planos" style="background:#fff">
-  <span class="section-eyebrow">Planos</span>
-  <div class="section-title">Planos para cada fase da sua clínica</div>
-  <div class="section-sub">Comece grátis por 14 dias. Sem cartão de crédito. Cancele quando quiser.</div>
-  <div class="pricing">
-    <div class="plan">
-      <div class="plan-name">Básico</div>
-      <div style="font-size:13px;color:var(--text3)">Para clínicas iniciantes</div>
-      <div class="plan-price">R$ 197<span>/mês</span></div>
-      <ul class="plan-features">
-        <li>Até 3 profissionais</li>
-        <li>Agenda completa</li>
-        <li>Prontuário digital</li>
-        <li>Orçamentos</li>
-        <li>Financeiro básico</li>
-        <li>Suporte por email</li>
-      </ul>
-      <a href="/app" class="btn btn-outline" style="width:100%">Começar Grátis</a>
+<section class="sec alt" id="planos">
+  <div class="wrap">
+    <div class="sec-h centro rev">
+      <span class="olho">Planos</span>
+      <h2>Um plano para cada fase da clínica</h2>
+      <p>Teste grátis por 14 dias, sem cartão de crédito. O valor de cada plano é combinado conforme o tamanho da sua clínica.</p>
     </div>
-    <div class="plan featured">
-      <div class="plan-name">Profissional</div>
-      <div style="font-size:13px;color:var(--text3)">Para clínicas em crescimento</div>
-      <div class="plan-price">R$ 397<span>/mês</span></div>
-      <ul class="plan-features">
-        <li>Profissionais ilimitados</li>
-        <li>Tudo do Básico</li>
-        <li>WhatsApp automático</li>
-        <li>Comissões</li>
-        <li>DRE e relatórios</li>
-        <li>Alexa integrada</li>
-        <li>Suporte prioritário</li>
-      </ul>
-      <a href="/app" class="btn btn-primary" style="width:100%">Começar Grátis</a>
-    </div>
-    <div class="plan">
-      <div class="plan-name">Premium</div>
-      <div style="font-size:13px;color:var(--text3)">Para redes e franquias</div>
-      <div class="plan-price">R$ 697<span>/mês</span></div>
-      <ul class="plan-features">
-        <li>Multi-clínica</li>
-        <li>Tudo do Profissional</li>
-        <li>API personalizada</li>
-        <li>Conciliação bancária</li>
-        <li>Permissões avançadas</li>
-        <li>Onboarding dedicado</li>
-        <li>Suporte via WhatsApp</li>
-      </ul>
-      <a href="/app" class="btn btn-outline" style="width:100%">Começar Grátis</a>
-    </div>
-  </div>
-</section>
-
-<!-- DEPOIMENTOS -->
-<section class="section" id="depoimentos">
-  <span class="section-eyebrow">Depoimentos</span>
-  <div class="section-title">Clínicas que confiam no Klinov</div>
-  <div class="section-sub">Resultados reais de quem já está usando a plataforma no dia a dia.</div>
-  <div class="testimonials">
-    <div class="testi">
-      <div class="testi-stars">★★★★★</div>
-      <p>A confirmação automática por WhatsApp reduziu nossas faltas pela metade. Hoje não consigo imaginar voltar pro sistema antigo.</p>
-      <div class="testi-author">
-        <div class="testi-avatar">CP</div>
-        <div class="testi-author-info"><div class="n">Caroline Preus</div><div class="r">Dentista · Clínica Preus Odontologia</div></div>
+    <div class="planos">
+      <div class="plano rev">
+        <h3>Básico</h3><div class="p-sub">Para clínicas começando</div>
+        <div class="p-cons">Valor sob consulta</div>
+        <ul>
+          <li><svg><use href="#i-ok"/></svg>Até 3 profissionais</li>
+          <li><svg><use href="#i-ok"/></svg>Agenda completa</li>
+          <li><svg><use href="#i-ok"/></svg>Prontuário digital</li>
+          <li><svg><use href="#i-ok"/></svg>Orçamentos</li>
+          <li><svg><use href="#i-ok"/></svg>Financeiro básico</li>
+          <li><svg><use href="#i-ok"/></svg>Suporte por e-mail</li>
+        </ul>
+        <a href="#contato" class="btn btn-line" data-plano="Básico">Fale com a gente</a>
       </div>
-    </div>
-    <div class="testi">
-      <div class="testi-stars">★★★★★</div>
-      <p>O DRE e o fluxo de caixa em tempo real mudaram minha visão sobre a clínica. Finalmente entendo onde estou ganhando e onde estou perdendo dinheiro.</p>
-      <div class="testi-author">
-        <div class="testi-avatar">RP</div>
-        <div class="testi-author-info"><div class="n">Rafael Pestille</div><div class="r">Gestor · Rede Odonto MS</div></div>
+      <div class="plano dest rev">
+        <h3>Profissional</h3><div class="p-sub">Para clínicas em crescimento</div>
+        <div class="p-cons">Valor sob consulta</div>
+        <ul>
+          <li><svg><use href="#i-ok"/></svg>Profissionais ilimitados</li>
+          <li><svg><use href="#i-ok"/></svg>Tudo do Básico</li>
+          <li><svg><use href="#i-ok"/></svg>WhatsApp automático</li>
+          <li><svg><use href="#i-ok"/></svg>Comissões</li>
+          <li><svg><use href="#i-ok"/></svg>DRE e relatórios</li>
+          <li><svg><use href="#i-ok"/></svg>Alexa integrada</li>
+          <li><svg><use href="#i-ok"/></svg>Suporte prioritário</li>
+        </ul>
+        <a href="#contato" class="btn btn-cta" data-plano="Profissional">Fale com a gente</a>
       </div>
-    </div>
-    <div class="testi">
-      <div class="testi-stars">★★★★★</div>
-      <p>Migração dos dados foi tranquila, a equipe aprendeu em uma tarde. As comissões automáticas economizam pelo menos 4 horas do meu mês.</p>
-      <div class="testi-author">
-        <div class="testi-avatar">JM</div>
-        <div class="testi-author-info"><div class="n">Juliana Mendes</div><div class="r">Recepção · Clínica Sorrir</div></div>
+      <div class="plano rev">
+        <h3>Premium</h3><div class="p-sub">Para redes e franquias</div>
+        <div class="p-cons">Valor sob consulta</div>
+        <ul>
+          <li><svg><use href="#i-ok"/></svg>Multi-clínica</li>
+          <li><svg><use href="#i-ok"/></svg>Tudo do Profissional</li>
+          <li><svg><use href="#i-ok"/></svg>API personalizada</li>
+          <li><svg><use href="#i-ok"/></svg>Conciliação bancária</li>
+          <li><svg><use href="#i-ok"/></svg>Permissões avançadas</li>
+          <li><svg><use href="#i-ok"/></svg>Implantação acompanhada</li>
+          <li><svg><use href="#i-ok"/></svg>Suporte pelo WhatsApp</li>
+        </ul>
+        <a href="#contato" class="btn btn-line" data-plano="Premium">Fale com a gente</a>
       </div>
     </div>
   </div>
 </section>
 
 <!-- FAQ -->
-<section class="section section-alt" id="faq" style="background:#fff">
-  <span class="section-eyebrow">Perguntas frequentes</span>
-  <div class="section-title">Dúvidas comuns antes de começar</div>
-  <div class="section-sub">Se sua pergunta não está aqui, fale com a gente pelo formulário abaixo.</div>
-  <div class="faq">
-    <details class="faq-item">
-      <summary>Preciso instalar alguma coisa?</summary>
-      <div class="a">Não. O Klinov roda 100% no navegador (Chrome, Edge, Safari, Firefox). Funciona em computador, notebook, tablet e celular. Sem servidor local, sem infraestrutura, sem backup manual.</div>
-    </details>
-    <details class="faq-item">
-      <summary>Meus dados ficam seguros?</summary>
-      <div class="a">Sim. Dados são criptografados em trânsito (HTTPS) e em repouso. Backups automáticos diários. Senhas armazenadas com bcrypt. Cada clínica tem seus dados isolados — ninguém de outra clínica consegue ver suas informações. Em conformidade com a LGPD.</div>
-    </details>
-    <details class="faq-item">
-      <summary>Posso migrar do Clinicorp, Dental Office ou outro sistema?</summary>
-      <div class="a">Sim. Fazemos a migração assistida dos seus dados (pacientes, agenda, histórico, financeiro). No plano Premium a migração é feita pela nossa equipe. Nos planos Básico e Profissional, você importa via CSV com nosso guia passo a passo.</div>
-    </details>
-    <details class="faq-item">
-      <summary>Tem período de fidelidade ou multa?</summary>
-      <div class="a">Nenhum dos planos tem fidelidade. Pagamento mensal, cancelamento a qualquer momento com um clique. Você leva seus dados com você em formato CSV caso saia.</div>
-    </details>
-    <details class="faq-item">
-      <summary>Quanto tempo até estar usando?</summary>
-      <div class="a">O cadastro leva 2 minutos. A importação de dados de um sistema anterior costuma levar 1 a 3 dias úteis. Sua equipe consegue operar com segurança após 1 sessão de treinamento (cerca de 90 minutos).</div>
-    </details>
-    <details class="faq-item">
-      <summary>Integra com boletos, PIX e cartão?</summary>
-      <div class="a">Sim, via integração nativa com Asaas. PIX com cobrança automática, boleto gerado direto do sistema, cartão com checkout pronto. Os pagamentos caem na conciliação em até 5 segundos.</div>
-    </details>
-    <details class="faq-item">
-      <summary>Funciona para quantos profissionais?</summary>
-      <div class="a">Básico: até 3 profissionais. Profissional e Premium: ilimitado. Cada profissional tem sua agenda, seus pacientes e seu controle de comissão separados.</div>
-    </details>
-    <details class="faq-item">
-      <summary>Tem integração com Receita Saúde?</summary>
-      <div class="a">Sim. O Klinov gera o espelho dos recibos prontos para copiar e colar na declaração da Receita Federal, economizando horas durante o período de imposto de renda.</div>
-    </details>
+<section class="sec" id="faq">
+  <div class="wrap">
+    <div class="sec-h centro rev">
+      <span class="olho">Dúvidas</span>
+      <h2>Perguntas frequentes</h2>
+      <p>Se a sua pergunta não está aqui, fale com a gente pelo formulário abaixo.</p>
+    </div>
+    <div class="faq rev">
+      <details><summary>Preciso instalar alguma coisa?</summary><p>Não. O Klinov roda no navegador (Chrome, Edge, Safari, Firefox) e funciona em computador, notebook, tablet e celular. Sem servidor local, sem infraestrutura e sem backup manual.</p></details>
+      <details><summary>Meus dados ficam seguros?</summary><p>Sim. Os dados são criptografados em trânsito (HTTPS) e em repouso, com backups automáticos diários. Senhas são armazenadas com bcrypt e cada clínica tem seus dados isolados: ninguém de outra clínica consegue ver suas informações. Em conformidade com a LGPD.</p></details>
+      <details><summary>Posso migrar do Clinicorp, Dental Office ou outro sistema?</summary><p>Sim. Fazemos a migração assistida dos seus dados (pacientes, agenda, histórico e financeiro). No plano Premium a migração é feita pela nossa equipe; nos planos Básico e Profissional, você importa por CSV com nosso guia passo a passo.</p></details>
+      <details><summary>Tem período de fidelidade ou multa?</summary><p>Nenhum plano tem fidelidade. Pagamento mensal e cancelamento quando quiser. Se sair, você leva seus dados em CSV.</p></details>
+      <details><summary>Quanto tempo até estar usando?</summary><p>O cadastro leva 2 minutos. A importação de dados de um sistema anterior costuma levar de 1 a 3 dias úteis, e a equipe consegue operar com segurança após uma sessão de treinamento de cerca de 90 minutos.</p></details>
+      <details><summary>Integra com boletos, PIX e cartão?</summary><p>Sim, pela integração com o Asaas: PIX com cobrança automática, boleto gerado direto do sistema e cartão com checkout pronto. Os pagamentos chegam na conciliação em até 5 segundos.</p></details>
+      <details><summary>Funciona para quantos profissionais?</summary><p>Básico: até 3 profissionais. Profissional e Premium: ilimitado. Cada profissional tem sua agenda, seus pacientes e seu controle de comissão.</p></details>
+      <details><summary>Tem integração com a Receita Saúde?</summary><p>Sim. O Klinov gera o espelho dos recibos pronto para copiar e colar na declaração da Receita Federal.</p></details>
+    </div>
   </div>
 </section>
 
-<!-- LEAD FORM -->
-<section class="section" id="contato">
-  <span class="section-eyebrow">Fale com a gente</span>
-  <div class="section-title">Quer uma demonstração ao vivo?</div>
-  <div class="section-sub">Preencha e retornamos em até 24 horas para marcar uma demo personalizada com o seu time.</div>
-
-  <div class="lead-wrap">
-    <div class="lead-copy">
-      <h2>Agende uma demo sob medida</h2>
-      <p>Vamos entender sua clínica, mostrar os recursos mais relevantes pro seu dia a dia e tirar todas as dúvidas antes de você começar o trial.</p>
+<!-- CONTATO -->
+<section class="sec alt" id="contato">
+  <div class="wrap lead-wrap">
+    <div class="lead-copy rev">
+      <span class="olho">Fale com a gente</span>
+      <h2 style="margin-top:12px">Agende uma demonstração sob medida</h2>
+      <p>Vamos entender sua clínica, mostrar os recursos que mais importam no seu dia a dia, passar os valores do plano certo e tirar todas as dúvidas antes de você começar o teste.</p>
       <ul>
-        <li>Demonstração ao vivo de 30 minutos</li>
-        <li>Análise do seu caso específico</li>
-        <li>Planejamento de migração dos dados</li>
-        <li>Sem compromisso nem cobrança</li>
+        <li><svg><use href="#i-okc"/></svg>Demonstração ao vivo de 30 minutos</li>
+        <li><svg><use href="#i-okc"/></svg>Análise do seu caso</li>
+        <li><svg><use href="#i-okc"/></svg>Planejamento da migração dos dados</li>
+        <li><svg><use href="#i-okc"/></svg>Sem compromisso e sem cobrança</li>
       </ul>
     </div>
-    <form class="lead-form" id="leadForm" onsubmit="return enviarLead(event)">
-      <div><label>Nome completo *</label><input type="text" name="nome" required maxlength="120"></div>
-      <div><label>Email *</label><input type="email" name="email" required maxlength="120"></div>
-      <div><label>WhatsApp *</label><input type="tel" name="whatsapp" required maxlength="20" placeholder="(67) 99999-0000"></div>
-      <div><label>Nome da clínica</label><input type="text" name="clinica" maxlength="120"></div>
-      <div><label>Como podemos ajudar?</label><textarea name="mensagem" maxlength="500" placeholder="Quantos profissionais, sistema atual, maior desafio..."></textarea></div>
+    <form class="lead-form rev" id="leadForm" onsubmit="return enviarLead(event)">
+      <div><label for="f-nome">Nome completo *</label><input id="f-nome" type="text" name="nome" required maxlength="120" autocomplete="name"></div>
+      <div class="duas">
+        <div><label for="f-email">E-mail *</label><input id="f-email" type="email" name="email" required maxlength="120" autocomplete="email"></div>
+        <div><label for="f-wa">WhatsApp *</label><input id="f-wa" type="tel" name="whatsapp" required maxlength="20" placeholder="(67) 99999-0000" autocomplete="tel"></div>
+      </div>
+      <div><label for="f-clinica">Nome da clínica</label><input id="f-clinica" type="text" name="clinica" maxlength="120"></div>
+      <div><label for="f-msg">Como podemos ajudar?</label><textarea id="f-msg" name="mensagem" maxlength="500" placeholder="Quantos profissionais, sistema atual, maior desafio..."></textarea></div>
       <div class="lead-msg" id="leadMsg"></div>
-      <button type="submit" id="leadBtn">Solicitar Demonstração</button>
-      <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:4px">Seus dados estão seguros e não são compartilhados com terceiros.</div>
+      <button type="submit" id="leadBtn" class="btn btn-cta">Solicitar demonstração</button>
+      <div class="lead-seg">Seus dados estão seguros e não são compartilhados com terceiros.</div>
     </form>
   </div>
 </section>
 
 <!-- CTA -->
 <section class="cta">
-  <h2>Pronto para transformar sua clínica?</h2>
-  <p>Junte-se a centenas de clínicas que já utilizam o Klinov para crescer.</p>
-  <a href="/app" class="btn btn-white" style="padding:16px 40px;font-size:16px">Começar 14 dias grátis</a>
-</section>
-
-<!-- FOOTER -->
-<footer>
-  <div class="footer-grid">
-    <div class="footer-brand">
-      <div class="logo">Klinov</div>
-      <p>Gestão completa para clínicas odontológicas. Agenda, prontuário, financeiro e comissões em uma só plataforma.</p>
-    </div>
-    <div>
-      <h4>Produto</h4>
-      <ul>
-        <li><a href="#funcionalidades">Funcionalidades</a></li>
-        <li><a href="#como-funciona">Como funciona</a></li>
-        <li><a href="#planos">Planos</a></li>
-        <li><a href="#faq">FAQ</a></li>
-      </ul>
-    </div>
-    <div>
-      <h4>Empresa</h4>
-      <ul>
-        <li><a href="#contato">Contato</a></li>
-        <li><a href="#depoimentos">Depoimentos</a></li>
-        <li><a href="/politica-privacidade.html">Privacidade</a></li>
-        <li><a href="/termos-de-uso.html">Termos de uso</a></li>
-      </ul>
-    </div>
-    <div>
-      <h4>Conta</h4>
-      <ul>
-        <li><a href="/app">Acessar sistema</a></li>
-        <li><a href="mailto:contato@klinov.com.br">contato@klinov.com.br</a></li>
-      </ul>
+  <div class="wrap">
+    <h2>Quer ver o Klinov com os dados da sua clínica?</h2>
+    <p>Comece o teste de 14 dias ou agende uma demonstração com o nosso time.</p>
+    <div class="hero-btns" style="margin-top:0">
+      <a href="#contato" class="btn btn-cta">Agendar demonstração</a>
+      <a href="/app" class="btn btn-ghost">Começar 14 dias grátis</a>
     </div>
   </div>
-  <div class="footer-bottom">© 2026 Klinov. Todos os direitos reservados.</div>
+</section>
+
+<!-- RODAPÉ -->
+<footer>
+  <div class="wrap">
+    <div class="ft">
+      <div>
+        <div class="logo"><svg><use href="#i-logo"/></svg>Klinov</div>
+        <p>Gestão para clínicas odontológicas. Agenda, prontuário, financeiro e comissões em uma só plataforma.</p>
+      </div>
+      <div><h4>Produto</h4><ul><li><a href="#funcionalidades">Funcionalidades</a></li><li><a href="#por-dentro">Por dentro</a></li><li><a href="#como-funciona">Como funciona</a></li><li><a href="#planos">Planos</a></li><li><a href="#faq">Dúvidas</a></li></ul></div>
+      <div><h4>Empresa</h4><ul><li><a href="#contato">Contato</a></li><li><a href="/politica-privacidade.html">Privacidade</a></li><li><a href="/termos-de-uso.html">Termos de uso</a></li></ul></div>
+      <div><h4>Conta</h4><ul><li><a href="/app">Acessar o sistema</a></li><li><a href="mailto:contato@klinov.com.br">contato@klinov.com.br</a></li></ul></div>
+    </div>
+    <div class="ft-b">© 2026 Klinov. Todos os direitos reservados.</div>
+  </div>
 </footer>
 
 <script>
+// navegação: fica sólida ao rolar; menu no celular
+(function () {
+  var nav = document.getElementById('nav'), links = document.getElementById('navLinks')
+  function rolou() { nav.classList.toggle('solida', window.scrollY > 40) }
+  window.addEventListener('scroll', rolou, { passive: true }); rolou()
+  document.getElementById('menuMob').onclick = function () { links.classList.toggle('aberto'); nav.classList.add('solida') }
+  links.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { links.classList.remove('aberto') }) })
+})()
+
+// tour: troca a tela ao escolher uma aba
+;(function () {
+  var img = document.getElementById('tourImg'), lista = document.getElementById('tourLista')
+  var abas = document.querySelectorAll('.aba')
+  function mostrar(b) {
+    abas.forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b ? 'true' : 'false') })
+    img.style.opacity = '0'
+    setTimeout(function () { img.src = '/img/site/' + b.getAttribute('data-img') + '.webp'; img.alt = b.getAttribute('data-alt'); img.onload = function () { img.style.opacity = '1' } }, 120)
+    lista.innerHTML = b.getAttribute('data-itens').split('|').map(function (t) { var li = document.createElement('li'); li.textContent = t; return li.outerHTML }).join('')
+  }
+  abas.forEach(function (b) { b.addEventListener('click', function () { mostrar(b) }) })
+  mostrar(abas[0])
+  // pré-carrega as outras telas
+  window.addEventListener('load', function () { abas.forEach(function (b) { var i = new Image(); i.src = '/img/site/' + b.getAttribute('data-img') + '.webp' }) })
+})()
+
+// revela os blocos ao rolar
+;(function () {
+  var els = document.querySelectorAll('.rev')
+  if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('vis') }); return }
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target) } }) }, { rootMargin: '0px 0px -8% 0px' })
+  els.forEach(function (e) { io.observe(e) })
+})()
+
+// botão do plano já preenche a mensagem
+document.querySelectorAll('[data-plano]').forEach(function (a) {
+  a.addEventListener('click', function () { var m = document.getElementById('f-msg'); if (m && !m.value) m.value = 'Tenho interesse no plano ' + a.getAttribute('data-plano') + '.' })
+})
+
 async function enviarLead(ev) {
   ev.preventDefault()
   var form = document.getElementById('leadForm')
@@ -760,7 +635,7 @@ async function enviarLead(ev) {
 
   if (!data.nome || !data.email || !data.whatsapp) {
     msg.className = 'lead-msg err'
-    msg.textContent = 'Preencha nome, email e WhatsApp.'
+    msg.textContent = 'Preencha nome, e-mail e WhatsApp.'
     return false
   }
 
@@ -786,10 +661,10 @@ async function enviarLead(ev) {
     }
   } catch (e) {
     msg.className = 'lead-msg err'
-    msg.textContent = 'Erro de conexão. Tente novamente ou envie email para contato@klinov.com.br'
+    msg.textContent = 'Erro de conexão. Tente novamente ou envie e-mail para contato@klinov.com.br'
   }
   btn.disabled = false
-  btn.textContent = 'Solicitar Demonstração'
+  btn.textContent = 'Solicitar demonstração'
   return false
 }
 </script>
