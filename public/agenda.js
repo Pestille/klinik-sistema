@@ -470,7 +470,7 @@
         var larg = 100 / it.lanes, esq = larg * it.lane
         var st = STATUS_MAP[a.status] || STATUS_MAP.agendado
         var passado = AG.prefs.apagarPassados && (a.date < hojeS || (a.date === hojeS && it.f < agoraMin))
-        h += '<div class="ag-ev' + (passado ? ' past' : '') + (desmarcado(a) ? ' desm' : '') + '" data-ev="' + a.id + '" style="top:' + top + 'px;height:' + alt + 'px;left:calc(' + esq + '% + 2px);width:calc(' + larg + '% - 4px);background:' + corEvento(a) + '">' +
+        h += '<div class="ag-ev' + (passado ? ' past' : '') + (desmarcado(a) ? ' desm' : '') + '" data-ev="' + a.id + '" style="top:' + top + 'px;height:' + alt + 'px;left:calc(' + esq + '% + 2px);width:calc(' + larg + '% - 4px);background:' + corEvento(a) + ';--ev:' + corEvento(a) + '">' +
           '<b><span class="st" style="background:' + st.cor + '"></span>' + esc(a.PatientName || 'Paciente') + '</b>' +
           (alt > 30 ? '<span>' + a.fromTime + (a.toTime ? '–' + a.toTime : '') + ((AG.view === 'semana' || c.cad != null) && a.ProfessionalName ? ' · ' + esc(a.ProfessionalName.split(' ')[0]) : '') + (c.cad == null && nomeCadeira(a.cadeira_id) ? ' · ' + esc(nomeCadeira(a.cadeira_id)) : '') + '</span>' : '') +
           ((alt > 46 || (AG.prefs.detalhada && AG.view === 'semana' && alt > 30)) && a.CategoryDescription ? '<br><span style="opacity:.85">' + esc(a.CategoryDescription) + '</span>' : '') + '</div>'

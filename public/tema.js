@@ -47,7 +47,7 @@
   function marcarAtivo(id) {
     document.querySelectorAll('#sidebar .sidebar-item').forEach(function (it) {
       var p = it.getAttribute('data-page') || ((/nav\('([^']+)'\)/.exec(it.getAttribute('onclick') || '') || [])[1])
-      it.classList.toggle('active', p === id)
+      it.classList.toggle('active', p === id); it.classList.toggle('ativo', p === id)
     })
   }
   if (typeof window.nav === 'function') {
@@ -56,6 +56,7 @@
       var r = navOrig.apply(this, arguments)
       marcarAtivo(id)
       if (id === 'home') renderInicio()
+      if (id === 'financeiro') finResumo()
       return r
     }
   }
@@ -63,6 +64,26 @@
   if (typeof window.abrirProntuario === 'function') {
     var prOrig = window.abrirProntuario
     window.abrirProntuario = function () { var r = prOrig.apply(this, arguments); marcarAtivo('pacientes'); return r }
+  }
+
+  if (typeof window.finTab === 'function') {
+    var ftOrig = window.finTab
+    window.finTab = function (id) { var r = ftOrig.apply(this, arguments); if (id === 'geral') finResumo(); return r }
+  }
+  // ── Financeiro › Geral: resumo do mês ───────────────────────
+  async function finResumo() {
+    var box = el('fin-geral-resumo'); if (!box) return
+    var h = new Date(Date.now() - 4 * 3600e3).toISOString().slice(0, 10)
+    var d = null
+    try { d = await apiData('fin-fluxo', { mes: +h.slice(5, 7), ano: +h.slice(0, 4) }) } catch (e) {}
+    if (!d || !d.totais) { box.innerHTML = ''; return }
+    var T = d.totais, f = function (v) { return 'R$ ' + (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }
+    var mes = new Date(h + 'T12:00:00').toLocaleDateString('pt-BR', { month: 'long' })
+    var k = function (c, t, v, sub, alvo) { return '<div class="fg-k ' + c + '"' + (alvo ? ' onclick="finNavTo(\'' + alvo + '\')"' : '') + '><span>' + t + '</span><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' }
+    var html = '<div class="fg-ks">' + k('ent', 'Entradas em ' + mes, f(T.entradas), 'Recebido no caixa', 'fluxocaixa') + k('sai', 'Saídas em ' + mes, f(T.saidas), 'Pago no mês', 'fluxocaixa') +
+      k('sal', 'Saldo do mês', f(T.saldo), 'Previsto até o fim: ' + f(T.saldo_previsto), 'fluxocaixa') + k('rec', 'A receber no mês', f(T.a_receber), 'A pagar: ' + f(T.a_pagar), 'contasreceber') + '</div>'
+    if (T.atrasado_receber > 0) html += '<div class="fg-alerta">' + IC.alerta + '<div><b>' + f(T.atrasado_receber) + ' em parcelas atrasadas de meses anteriores.</b> Uma mensagem de lembrete hoje ajuda a recuperar esse valor.</div><button class="ini-link" onclick="finNavTo(\'contasreceber\')">Ver contas a receber</button></div>'
+    box.innerHTML = html
   }
 
   // ── Ícones ──────────────────────────────────────────────────
@@ -94,6 +115,9 @@
     tratamento_sem_agendamento: { ic: IC.trat, cor: ['#EDE7FE', '#6D28D9'], t: 'tratamentos sem próxima consulta', d: 'Procedimentos aprovados que ainda não estão na agenda.' },
     alerta_retorno: { ic: IC.ret, cor: ['#E0F2F1', '#0F766E'], t: 'retornos para agendar', d: 'Revisões e manutenções previstas para estes dias.' }
   }
+  SUG.followup = { ic: ic('<path d="M20 12a8 8 0 0 1-11.7 7.1L4 20.5l1.4-4.2A8 8 0 1 1 20 12z"/><path d="M8.5 11h7M8.5 14h4"/>'), cor: ['#E0F2F1', '#0F766E'] }
+  SUG.inativos = { ic: ic('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.3 3.2-5 6.5-5s5.9 1.7 6.5 5"/><path d="M16.5 8.5h5"/>'), cor: ['#F1F5F4', '#475569'] }
+  window.KLINOV_SUG = SUG
   var MODS = [['agenda', 'Agenda', IC.cal], ['pacientes', 'Pacientes', IC.user], ['financeiro', 'Financeiro', IC.din], ['crc', 'CRC', IC.sino], ['relatorios', 'Relatórios', IC.graf], ['dashboard', 'Dashboard', IC.graf]]
   var CORES = ['#0B6B4F', '#2563EB', '#CF4A0C', '#7C3AED', '#DB2777', '#0E7490', '#B45309', '#475569']
   var STROT = { agendado: 'A confirmar', confirmado: 'Confirmado', em_espera: 'Na recepção', em_atendimento: 'Em atendimento', atendido: 'Atendido', atrasado: 'Atrasado', faltou: 'Faltou', desmarcado: 'Desmarcado', cancelado: 'Cancelado' }

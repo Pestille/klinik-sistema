@@ -54,20 +54,21 @@
   async function abrirHome() {
     CR.fila = null
     var pg = pagina(); if (!pg) return
+    function icone(id) { var s = window.KLINOV_SUG && window.KLINOV_SUG[id]; return s ? '<span class="crc-ic" style="background:' + s.cor[0] + ';color:' + s.cor[1] + '">' + s.ic + '</span>' : '' }
     pg.innerHTML = '<div class="gpage-header"><div><div class="gpage-title">CRC</div><div class="gpage-sub">Central de relacionamento: quem precisa de contato hoje</div></div></div>' +
       '<div class="gpage-body"><div class="crc-home" id="crc-home"><div class="crc-sk"></div><div class="crc-sk"></div><div class="crc-sk"></div></div></div>'
     var d
     try { d = await apiData('crc-filas', {}) } catch (e) { el('crc-home').innerHTML = '<div class="ag-err">' + esc(e.message) + '</div>'; return }
     if (!d.success) { el('crc-home').innerHTML = '<div class="ag-err">' + esc(d.error || 'Erro') + '</div>'; return }
     el('crc-home').innerHTML = d.filas.map(function (f) {
-      return '<div class="pc-box crc-card' + (f.ativo ? '' : ' off') + '" data-fila="' + f.id + '">' +
+      return '<div class="pc-box crc-card' + (f.ativo ? '' : ' off') + (f.ativo && !f.total ? ' zero' : '') + '" data-fila="' + f.id + '">' + icone(f.id) +
         '<div class="crc-card-t">' + esc(f.nome) + '</div><div class="ag-hint" style="margin:4px 0 12px">' + esc(f.descricao) + '</div>' +
-        (f.ativo ? (f.total == null ? '<div class="crc-card-n">Não foi possível calcular agora</div>' : '<div class="crc-card-n"><span>' + f.total + '</span> paciente(s) para contatar</div>') + (f.atrasados ? '<span class="pc-badge err">' + f.atrasados + ' atividade(s) em atraso</span>' : '')
+        (f.ativo ? (f.total == null ? '<div class="crc-card-n">Não foi possível calcular agora</div>' : '<div class="crc-card-n"><span>' + f.total + '</span>' + (f.total === 1 ? 'paciente para contatar' : 'pacientes para contatar') + '<em class="crc-go">' + (f.total ? 'Abrir fila ›' : 'Tudo em dia') + '</em></div>') + (f.atrasados ? '<span class="pc-badge err">' + f.atrasados + ' atividade(s) em atraso</span>' : '')
           : '<div class="ag-hint">Fila desativada</div>' + (isAdmin() ? '<button class="btn btn-sm" data-ativar="' + f.id + '" style="margin-top:8px">Ativar</button>' : '')) +
         '</div>'
     }).join('') +
-      '<div class="pc-box crc-card" data-followup="1"><div class="crc-card-t">Follow-up automático de orçamentos</div><div class="ag-hint" style="margin:4px 0 12px">Régua de WhatsApp com assistente virtual para quem recebeu orçamento e ainda não fechou.</div><div class="crc-card-n">Abrir painel</div></div>' +
-      '<div class="pc-box crc-card" data-inativos="1"><div class="crc-card-t">Pacientes inativos</div><div class="ag-hint" style="margin:4px 0 12px">Sem consulta há mais de 6 meses: reativação por WhatsApp.</div><div class="crc-card-n">Abrir lista</div></div>'
+      '<div class="pc-box crc-card" data-followup="1">' + icone('followup') + '<div class="crc-card-t">Follow-up automático de orçamentos</div><div class="ag-hint" style="margin:4px 0 12px">Régua de WhatsApp com assistente virtual para quem recebeu orçamento e ainda não fechou.</div><div class="crc-card-n"><em class="crc-go">Abrir painel ›</em></div></div>' +
+      '<div class="pc-box crc-card" data-inativos="1">' + icone('inativos') + '<div class="crc-card-t">Pacientes inativos</div><div class="ag-hint" style="margin:4px 0 12px">Sem consulta há mais de 6 meses: reativação por WhatsApp.</div><div class="crc-card-n"><em class="crc-go">Abrir lista ›</em></div></div>'
     el('crc-home').querySelectorAll('[data-fila]').forEach(function (c) {
       c.onclick = function (e) { if (e.target.closest('[data-ativar]') || c.classList.contains('off')) return; abrirFila(c.getAttribute('data-fila')) }
     })

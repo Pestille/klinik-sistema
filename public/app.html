@@ -975,59 +975,31 @@ body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);heig
       <div style="flex:1;overflow-y:auto;background:var(--bg)">
 
         <!-- GERAL -->
-        <div class="fin-sub active" id="fin-geral" style="padding:30px 24px">
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px">
-            <div class="card" style="cursor:pointer;padding:20px" onclick="finNavTo('contacorrente')">
-              <div style="width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-bottom:14px">1</div>
-              <div style="font-size:15px;font-weight:500;color:var(--text)">Conta Corrente</div>
+        <div class="fin-sub active" id="fin-geral">
+          <div class="fg-wrap">
+            <div class="fg-topo"><div><div class="gpage-title">Financeiro</div><div class="gpage-sub">Resumo do mês e acesso a cada controle financeiro da clínica.</div></div></div>
+            <div id="fin-geral-resumo" class="fg-resumo"></div>
+            <div class="fg-grupo">Dia a dia</div>
+            <div class="fg-grade">
+              <div class="fg-card" onclick="finNavTo('contacorrente')"><span class="fg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18M5 10V20M19 10V20M9 10v10M15 10v10M3 20h18"/><path d="M12 3 3 8h18z"/></svg></span><div><div class="fg-t">Conta Corrente</div><div class="fg-d">Lançamentos de entrada e saída de cada conta.</div></div></div>
+              <div class="fg-card" onclick="finNavTo('fluxocaixa')"><span class="fg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M6 16l4-5 3.5 3L19 7"/><path d="M15 7h4v4"/></svg></span><div><div class="fg-t">Fluxo de Caixa</div><div class="fg-d">O que entrou, saiu e ainda vai entrar no mês.</div></div></div>
+              <div class="fg-card" onclick="finNavTo('extrato')"><span class="fg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 3.5H7A2.5 2.5 0 0 0 4.5 6v12A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5V8.5z"/><path d="M14.5 3.5v5h5M8.5 13h7M8.5 16.5h5"/></svg></span><div><div class="fg-t">Extrato</div><div class="fg-d">Movimento completo com filtros e exportação.</div></div></div>
             </div>
-            <div class="card" style="cursor:pointer;padding:20px" onclick="finNavTo('fluxocaixa')">
-              <div style="width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-bottom:14px">2</div>
-              <div style="font-size:15px;font-weight:500;color:var(--text)">Fluxo de Caixa</div>
+            <div class="fg-grupo">Cobranças</div>
+            <div class="fg-grade">
+              <div class="fg-card" onclick="finNavTo('contasreceber')"><span class="fg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5"/><path d="M4 4h16"/></svg></span><div><div class="fg-t">Contas a Receber</div><div class="fg-d">Parcelas de tratamento a vencer e em atraso.</div></div></div>
+              <div class="fg-card" onclick="finNavTo('boletos')"><span class="fg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v14M7 5v14M10 5v14M12.5 5v14M15 5v14M18 5v14M20 5v14"/></svg></span><div><div class="fg-t">Controle de Boletos</div><div class="fg-d">Boletos emitidos, pagos e vencidos.</div></div></div>
+              <div class="fg-card" onclick="finNavTo('cartoes')"><span class="fg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="14" rx="2.5"/><path d="M6 15h4"/><rect x="5.5" y="8.5" width="4" height="3" rx=".8"/></svg></span><div><div class="fg-t">Controle de Cartões</div><div class="fg-d">Vendas no cartão e antecipações.</div></div></div>
+              <div class="fg-card" onclick="finNavTo('cheques')"><span class="fg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v10H3z"/><path d="M6 13c1.5-2 2.5-2 3 0s1.5 0 2-1M14 13h4"/></svg></span><div><div class="fg-t">Controle de Cheques</div><div class="fg-d">Cheques recebidos e datas de depósito.</div></div></div>
+              <div class="fg-card" onclick="finNavTo('recebiveis')"><span class="fg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M16 15h2.5"/></svg></span><div><div class="fg-t">Recebíveis Sistema</div><div class="fg-d">Valores a receber pelos meios de pagamento.</div></div></div>
+              <div class="fg-card" onclick="finNavTo('planos')"><span class="fg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11V9.5a3.5 3.5 0 0 1 3.5-3.5h13.5"/><path d="M7 21.5 3.5 18 7 14.5"/><path d="M20.5 13v1.5a3.5 3.5 0 0 1-3.5 3.5H3.5"/></svg></span><div><div class="fg-t">Controle de Planos</div><div class="fg-d">Mensalidades e adesões dos planos da clínica.</div></div></div>
             </div>
-            <div class="card" style="cursor:pointer;padding:20px" onclick="finNavTo('recebiveis')">
-              <div style="width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-bottom:14px">3</div>
-              <div style="font-size:15px;font-weight:500;color:var(--text)">Recebíveis Sistema</div>
-            </div>
-            <div class="card" style="cursor:pointer;padding:20px" onclick="finNavTo('cheques')">
-              <div style="width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-bottom:14px">4</div>
-              <div style="font-size:15px;font-weight:500;color:var(--text)">Controle de Cheques</div>
-            </div>
-            <div class="card" style="cursor:pointer;padding:20px" onclick="finNavTo('boletos')">
-              <div style="width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-bottom:14px">5</div>
-              <div style="font-size:15px;font-weight:500;color:var(--text)">Controle de Boletos</div>
-            </div>
-            <div class="card" style="cursor:pointer;padding:20px" onclick="finNavTo('cartoes')">
-              <div style="width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-bottom:14px">6</div>
-              <div style="font-size:15px;font-weight:500;color:var(--text)">Controle de Cartões</div>
-            </div>
-            <div class="card" style="cursor:pointer;padding:20px" onclick="finNavTo('planos')">
-              <div style="width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-bottom:14px">7</div>
-              <div style="font-size:15px;font-weight:500;color:var(--text)">Controle de Planos</div>
-            </div>
-            <div class="card" style="cursor:pointer;padding:20px" onclick="finNavTo('contaspagar')">
-              <div style="width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-bottom:14px">8</div>
-              <div style="font-size:15px;font-weight:500;color:var(--text)">Contas a Pagar</div>
-            </div>
-            <div class="card" style="cursor:pointer;padding:20px" onclick="finNavTo('contasreceber')">
-              <div style="width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-bottom:14px">9</div>
-              <div style="font-size:15px;font-weight:500;color:var(--text)">Contas a Receber</div>
-            </div>
-            <div class="card" style="cursor:pointer;padding:20px" onclick="finNavTo('extrato')">
-              <div style="width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-bottom:14px">10</div>
-              <div style="font-size:15px;font-weight:500;color:var(--text)">Extrato</div>
-            </div>
-            <div class="card" style="cursor:pointer;padding:20px" onclick="finNavTo('conciliacoes')">
-              <div style="width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-bottom:14px">11</div>
-              <div style="font-size:15px;font-weight:500;color:var(--text)">Conciliações Bancárias</div>
-            </div>
-            <div class="card" style="cursor:pointer;padding:20px" onclick="finNavTo('receitasaude')">
-              <div style="width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-bottom:14px">12</div>
-              <div style="font-size:15px;font-weight:500;color:var(--text)">Integração Receita Saúde</div>
-            </div>
-            <div class="card" style="cursor:pointer;padding:20px" onclick="finNavTo('dre')">
-              <div style="width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-bottom:14px">13</div>
-              <div style="font-size:15px;font-weight:500;color:var(--text)">DRE</div>
+            <div class="fg-grupo">Despesas e análise</div>
+            <div class="fg-grade">
+              <div class="fg-card" onclick="finNavTo('contaspagar')"><span class="fg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 20h16"/></svg></span><div><div class="fg-t">Contas a Pagar</div><div class="fg-d">Fornecedores, aluguel e contas recorrentes.</div></div></div>
+              <div class="fg-card" onclick="finNavTo('dre')"><span class="fg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="3" height="8" rx="1"/><rect x="10.5" y="6" width="3" height="13" rx="1"/><rect x="16" y="13" width="3" height="6" rx="1"/></svg></span><div><div class="fg-t">DRE</div><div class="fg-d">Resultado do mês: receita, custos e lucro.</div></div></div>
+              <div class="fg-card" onclick="finNavTo('conciliacoes')"><span class="fg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg></span><div><div class="fg-t">Conciliações Bancárias</div><div class="fg-d">Confira o extrato do banco com o sistema.</div></div></div>
+              <div class="fg-card" onclick="finNavTo('receitasaude')"><span class="fg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="M12 9v6M9 12h6"/></svg></span><div><div class="fg-t">Integração Receita Saúde</div><div class="fg-d">Recibos de saúde para o Imposto de Renda.</div></div></div>
             </div>
           </div>
         </div>
@@ -1481,7 +1453,7 @@ body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);heig
         <div><div class="gpage-title">Usuários e Permissões</div><div class="gpage-sub" id="usr-sub">Gerenciar acessos ao sistema</div></div>
         <button class="btn btn-primary" onclick="openModal('novo-usuario')">+ Novo Usuário</button>
       </div>
-      <div class="gpage-body" style="max-width:900px;margin:0 auto;padding:20px 24px">
+      <div class="gpage-body" style="max-width:1180px">
         <div id="usr-list" style="color:var(--text3);text-align:center;padding:40px">Carregando...</div>
         <!-- Permissões por Perfil -->
         <div style="margin-top:32px;border-top:2px solid var(--border);padding-top:24px">
@@ -1583,8 +1555,8 @@ body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);heig
     <!-- CONFIRMAÇÃO E ALERTAS -->
     <div class="page gpage" id="p-confirmacoes">
       <div class="gpage-header"><div><div class="gpage-title">Confirmação e Alertas</div><div class="gpage-sub">Gestão de confirmações de consulta e alertas de retorno</div></div></div>
-      <div class="gpage-body" style="max-width:900px;margin:0 auto;padding:20px 24px">
-        <div id="confirm-content" style="color:var(--text3);text-align:center;padding:40px">Carregando...</div>
+      <div class="gpage-body">
+        <div id="confirm-content">Carregando...</div>
       </div>
     </div>
 
@@ -2155,7 +2127,7 @@ function nav(id) {
   if (id==='usuarios') { loadUsuarios(); loadPermissoesPerfil() }
   if (id==='metas') loadMetas()
   if (id==='crc' && window.loadCrc) loadCrc()
-  if (id==='confirmacoes') loadConfirmacoes()
+  if (id==='confirmacoes') { window._cfDados=null; loadConfirmacoes() }
   if (id==='estoque' && window.loadEstoque) loadEstoque()
   if (id==='protético' && window.loadProtetico) loadProtetico()
   if (id==='indicacao' && window.loadIndicacao) loadIndicacao()
@@ -4255,14 +4227,14 @@ function verProfissional(idx){
       '<div style="flex:1">'+
         '<div style="font-size:22px;font-weight:600;color:#212121">'+escHtml(nome)+'</div>'+
         '<div style="margin-top:6px;display:flex;flex-direction:column;gap:3px;font-size:13px;color:#616161">'+
-          '<div style="display:flex;align-items:center;gap:6px">☎ <input id="prof-h-tel" value="'+escHtml(tel||'')+'" placeholder="Não informado" style="border:none;border-bottom:1px solid transparent;font-size:13px;color:#616161;padding:2px 0;outline:none;font-family:Roboto,sans-serif;background:transparent;width:200px" onfocus="this.style.borderBottomColor=\'#E65100\'" onblur="this.style.borderBottomColor=\'transparent\'"></div>'+
-          '<div style="display:flex;align-items:center;gap:6px">📱 <input id="prof-h-cel" value="'+escHtml(tel||'')+'" placeholder="Não informado" style="border:none;border-bottom:1px solid transparent;font-size:13px;color:#616161;padding:2px 0;outline:none;font-family:Roboto,sans-serif;background:transparent;width:200px" onfocus="this.style.borderBottomColor=\'#E65100\'" onblur="this.style.borderBottomColor=\'transparent\'"></div>'+
-          '<div style="display:flex;align-items:center;gap:6px">✉ <input id="prof-h-email" value="'+escHtml(email||'')+'" placeholder="Não informado" style="border:none;border-bottom:1px solid transparent;font-size:13px;color:#616161;padding:2px 0;outline:none;font-family:Roboto,sans-serif;background:transparent;width:260px" onfocus="this.style.borderBottomColor=\'#E65100\'" onblur="this.style.borderBottomColor=\'transparent\'"></div>'+
+          '<div style="display:flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gray5);flex-shrink:0" aria-hidden="true"><path d="M5 4h3.5l1.5 4.5-2 1.5a11 11 0 0 0 6 6l1.5-2 4.5 1.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/></svg> <input id="prof-h-tel" value="'+escHtml(tel||'')+'" placeholder="Não informado" style="border:none;border-bottom:1px solid transparent;font-size:13px;color:#616161;padding:2px 0;outline:none;font-family:Roboto,sans-serif;background:transparent;width:200px" onfocus="this.style.borderBottomColor=\'#E65100\'" onblur="this.style.borderBottomColor=\'transparent\'"></div>'+
+          '<div style="display:flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gray5);flex-shrink:0" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18h2"/></svg> <input id="prof-h-cel" value="'+escHtml(tel||'')+'" placeholder="Não informado" style="border:none;border-bottom:1px solid transparent;font-size:13px;color:#616161;padding:2px 0;outline:none;font-family:Roboto,sans-serif;background:transparent;width:200px" onfocus="this.style.borderBottomColor=\'#E65100\'" onblur="this.style.borderBottomColor=\'transparent\'"></div>'+
+          '<div style="display:flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gray5);flex-shrink:0" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg> <input id="prof-h-email" value="'+escHtml(email||'')+'" placeholder="Não informado" style="border:none;border-bottom:1px solid transparent;font-size:13px;color:#616161;padding:2px 0;outline:none;font-family:Roboto,sans-serif;background:transparent;width:260px" onfocus="this.style.borderBottomColor=\'#E65100\'" onblur="this.style.borderBottomColor=\'transparent\'"></div>'+
         '</div>'+
       '</div>'+
       '<div style="display:flex;align-items:center;gap:8px">'+
-        '<button class="pdt-icon-btn" title="'+(p.ativo===0?'Reativar':'Inativar')+'" onclick="profAlternarAtivo()">'+(p.ativo===0?'✅':'🚫')+'</button>'+
-        '<button class="pdt-icon-btn" title="Excluir" onclick="profExcluir()">🗑</button>'+
+        '<button class="pdt-icon-btn" title="'+(p.ativo===0?'Reativar':'Inativar')+'" onclick="profAlternarAtivo()">'+(p.ativo===0?'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>':'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/></svg>')+'</button>'+
+        '<button class="pdt-icon-btn" title="Excluir" onclick="profExcluir()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5l1-12.5M9 7V4.5h6V7"/></svg></button>'+
         '<button class="pdt-btn-outline" onclick="nav(\'profissionais\')">← Voltar</button>'+
         '<button class="pdt-btn-outline" onclick="abrirNovoProfissional()">+ Novo Profissional</button>'+
       '</div>'+
@@ -6228,27 +6200,37 @@ function editarMeta(id){
 }
 
 // ── CONFIRMAÇÕES E ALERTAS ──────────────────────────────────────
-async function loadConfirmacoes(){
+async function loadConfirmacoes(filtro){
   var el=document.getElementById('confirm-content');if(!el)return
-  el.innerHTML='<div style="text-align:center;padding:30px;color:var(--text3)">Carregando agendamentos...</div>'
+  if(typeof filtro==='string')window._cfFiltro=filtro
+  var F=window._cfFiltro||'todos'
+  if(!window._cfDados)el.innerHTML='<div class="ini-sk" style="width:40%"></div><div class="ini-sk"></div><div class="ini-sk" style="width:70%"></div>'
   try{
-    var hoje=new Date().toISOString().slice(0,10)
-    var d=await apiData('agendamentos',{data:hoje})
-    var ag=d.agendamentos||[]
-    if(!ag.length){el.innerHTML='<div style="text-align:center;padding:40px;color:var(--text3)">Nenhum agendamento para hoje</div>';return}
-    var html='<div style="margin-bottom:12px;font-size:13px;color:var(--text3)">'+ag.length+' agendamento'+(ag.length!==1?'s':'')+' para hoje ('+fmtDt(hoje)+')</div>'
-    html+='<table class="tbl"><thead><tr><th>Horário</th><th>Paciente</th><th>Profissional</th><th>Procedimento</th><th>Status</th><th>Contato</th></tr></thead><tbody>'
-    html+=ag.map(function(a){
-      var hora=(a.data_hora||'').slice(11,16)||'—'
-      var status=a.status||'agendado'
-      var corStatus=status==='confirmado'?'green':status==='cancelado'?'red':'orange'
-      var tel=a.paciente_telefone||''
-      var wa=tel?'https://wa.me/55'+tel.replace(/\D/g,''):''
-      return '<tr><td style="font-weight:500">'+hora+'</td><td class="pname">'+escHtml(a.paciente_nome||'—')+'</td><td style="color:var(--text3)">'+escHtml(a.profissional_nome||'—')+'</td><td style="color:var(--text3)">'+escHtml(a.procedimento||a.tipo||'—')+'</td><td><span class="badge badge-'+corStatus+'">'+escHtml(status.toUpperCase())+'</span></td><td>'+(wa?'<a href="'+escHtml(wa)+'" target="_blank" class="wa-btn" style="font-size:11px">WhatsApp</a>':'—')+'</td></tr>'
-    }).join('')
-    html+='</tbody></table>'
+    var hoje=new Date(Date.now()-4*3600e3).toISOString().slice(0,10)
+    if(typeof filtro!=='string'||!window._cfDados){var d=await apiData('agendamentos',{data:hoje});window._cfDados=(d.agendamentos||[]).slice().sort(function(x,y){return String(x.data_hora).localeCompare(String(y.data_hora))})}
+    var ag=window._cfDados
+    if(!ag.length){el.innerHTML='<div class="ini-box"><div class="ini-vazio"><b>Nenhuma consulta hoje</b>Quando houver agendamentos para hoje, eles aparecem aqui para confirmar.</div></div>';return}
+    var ROT={agendado:'A confirmar',confirmado:'Confirmado',em_espera:'Na recepção',em_atendimento:'Em atendimento',atendido:'Atendido',atrasado:'Atrasado',faltou:'Faltou',desmarcado:'Desmarcado',cancelado:'Cancelado'}
+    var conta={todos:ag.length,agendado:0,confirmado:0,faltou:0}
+    ag.forEach(function(a){var st=a.status||'agendado';if(st==='agendado')conta.agendado++;else if(st==='faltou'||st==='desmarcado'||st==='cancelado')conta.faltou++;else conta.confirmado++})
+    var pct=Math.round(conta.confirmado/ag.length*100)
+    var lista=ag.filter(function(a){var st=a.status||'agendado';return F==='todos'||(F==='agendado'&&st==='agendado')||(F==='confirmado'&&['confirmado','em_espera','em_atendimento','atendido','atrasado'].indexOf(st)>=0)||(F==='faltou'&&['faltou','desmarcado','cancelado'].indexOf(st)>=0)})
+    var chip=function(k,t,n){return '<button class="ini-fil'+(F===k?' on':'')+'" onclick="loadConfirmacoes(\''+k+'\')">'+t+'<b>'+n+'</b></button>'}
+    var html='<div class="cf2-resumo"><div class="cf2-k"><span>Consultas hoje</span><b>'+ag.length+'</b></div><div class="cf2-k ok"><span>Confirmadas</span><b>'+conta.confirmado+'</b></div><div class="cf2-k pend"><span>A confirmar</span><b>'+conta.agendado+'</b></div><div class="cf2-k"><span>Taxa de confirmação</span><b>'+pct+'%</b><div class="ini-barra"><i style="width:'+pct+'%"></i></div></div></div>'
+    html+='<div class="ini-box"><div class="ini-box-h"><div><div class="ini-box-t">Consultas de hoje · '+fmtDt(hoje)+'</div><div class="ini-box-s">'+(conta.agendado?'Envie a confirmação pelo WhatsApp para quem ainda não confirmou.':'Todas as consultas de hoje já estão confirmadas.')+'</div></div></div>'
+    html+='<div class="ini-filtros" style="padding-bottom:12px">'+chip('todos','Todas',conta.todos)+chip('agendado','A confirmar',conta.agendado)+chip('confirmado','Confirmadas',conta.confirmado)+chip('faltou','Faltas e desmarcações',conta.faltou)+'</div>'
+    html+='<table class="tbl cf2-tbl"><thead><tr><th>Horário</th><th>Paciente</th><th>Profissional</th><th>Procedimento</th><th>Status</th><th style="text-align:right">Contato</th></tr></thead><tbody>'
+    html+=lista.map(function(a){
+      var hora=(a.data_hora||'').slice(11,16)||'—',st=a.status||'agendado'
+      var tel=String(a.paciente_telefone||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'')
+      var nome=String(a.paciente_nome||'').trim().split(/\s+/)[0]||''
+      var msg=st==='agendado'?'Olá, '+nome+'! Aqui é da '+((window.ST&&ST.clinica&&ST.clinica.nome)||'clínica')+'. Podemos confirmar sua consulta de hoje às '+hora+'?':'Olá, '+nome+'!'
+      var wa=tel?'https://wa.me/55'+tel+'?text='+encodeURIComponent(msg):''
+      return '<tr><td class="cf2-h">'+hora+'</td><td class="pname" style="font-weight:600;color:var(--text)">'+escHtml(a.paciente_nome||'—')+'</td><td>'+escHtml(a.profissional_nome||'—')+'</td><td>'+escHtml(a.procedimento||a.tipo||'—')+'</td><td><span class="ini-st '+escHtml(st)+'">'+escHtml(ROT[st]||st)+'</span></td><td style="text-align:right">'+(wa?'<a href="'+escHtml(wa)+'" target="_blank" rel="noopener" class="cf2-wa'+(st==='agendado'?' cta':'')+'">'+(st==='agendado'?'Confirmar pelo WhatsApp':'WhatsApp')+'</a>':'—')+'</td></tr>'
+    }).join('')||'<tr><td colspan="6"><div class="ini-vazio">Nenhuma consulta neste filtro.</div></td></tr>'
+    html+='</tbody></table></div>'
     el.innerHTML=html
-  }catch(e){el.innerHTML='<div style="color:var(--red);text-align:center;padding:30px">'+e.message+'</div>'}
+  }catch(e){el.innerHTML='<div style="color:var(--red);text-align:center;padding:30px">'+escHtml(e.message)+'</div>'}
 }
 
 // ── DASHBOARD ANALÍTICO ─────────────────────────────────────────

@@ -137,6 +137,23 @@ async function main() {
   for (var i = 0; i < 6; i++) await ins('alertas_retorno', { clinica_id: cid, paciente_id: pick(pacs).id, profissional_id: pick(profs).id, data_retorno: dia(int(-3, 10)), motivo: pick(['Revisão semestral', 'Retorno pós-cirúrgico', 'Manutenção do aparelho']), status: 'pendente', criado_por_nome: 'Recepção' })
   for (var i = 0; i < 4; i++) await ins('lista_espera', { clinica_id: cid, paciente_id: pick(pacs).id, profissional_id: pick(profs).id, preferencia: pick(['Manhã', 'Tarde', 'Qualquer horário']), status: 'aguardando', criado_por_nome: 'Recepção' })
 
+  // dados da clínica (fictícios)
+  await c.execute({ sql: "UPDATE clinicas SET cnpj='00.000.000/0001-00', razao_social='Clínica Modelo Odontologia Ltda', cidade='Campo Grande', estado='MS', endereco='Av. Exemplo, 1000 — Centro', cep='79000-000' WHERE id=?", args: [cid] })
+
+  // metas do mês (clínica e por profissional)
+  var ini = dia(0).slice(0, 8) + '01', fimMes = new Date(Date.UTC(+ini.slice(0, 4), +ini.slice(5, 7), 0)).toISOString().slice(0, 10)
+  var METAS = [['vendas', 60000], ['recebimentos', 150000], ['agendamentos', 1100], ['novos_pacientes', 40]]
+  for (var i = 0; i < METAS.length; i++) await ins('metas_config', { clinica_id: cid, tipo: METAS[i][0], valor: METAS[i][1], data_inicio: ini, data_fim: fimMes, analise: 'clinica' })
+  for (var p = 0; p < 3; p++) await ins('metas_config', { clinica_id: cid, tipo: 'vendas', valor: 10000 + p * 2000, data_inicio: ini, data_fim: fimMes, analise: 'profissional', referencia_id: profs[p].id, referencia_nome: profs[p].nome })
+
+  // prótese em andamento
+  var SERV = [['Coroa em porcelana', '#21'], ['Prótese parcial removível', 'Arcada superior'], ['Faceta em porcelana', '#11 #21'], ['Coroa sobre implante', '#36'], ['Placa miorrelaxante', 'Arcada inferior'], ['Prótese total', 'Arcada superior']]
+  var ETP = ['pre_envio', 'laboratorio', 'laboratorio', 'retorno', 'agendamento', 'instalado']
+  for (var i = 0; i < SERV.length; i++) { var pc = pick(pacs), pr = profs[i % 3]; await ins('proteticos', { clinica_id: cid, paciente_id: pc.id, paciente_nome: pc.nome, profissional_id: pr.id, profissional_nome: pr.nome, servico: SERV[i][0], dentes: SERV[i][1], cor: 'A2', laboratorio_nome: pick(['Laboratório Arte Dental', 'Prótese Pantanal']), etapa: ETP[i], data_envio: dia(-int(3, 15)), data_prevista: dia(int(1, 12)), valor: pick([380, 520, 750, 1100]) }) }
+
+  // indicações: alguns pacientes indicados por outros
+  for (var i = 0; i < 10; i++) { var a = pacs[10 + i], b2 = pacs[60 + i]; await c.execute({ sql: 'UPDATE pacientes SET indicado_por_id=?, indicado_por_nome=? WHERE id=?', args: [b2.id, b2.nome, a.id] }) }
+
   console.log('Demo pronta: ' + profs.length + ' profissionais, ' + pacs.length + ' pacientes, ' + totalAg + ' agendamentos, ' + nOrc + ' orçamentos.')
 }
 main().catch(function (e) { console.error(e); process.exit(1) })
