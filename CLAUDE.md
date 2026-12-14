@@ -86,6 +86,7 @@ A pele do sistema está em `public/tema.css` (carregado por último) e o comport
 
 - Menu lateral verde fixo a partir de 1200px (ícone + nome, grupos Atendimento, Gestão, Clínica, Sistema); o botão ☰ deixa o menu compacto. Abaixo de 1200px vira gaveta. Item novo no menu: `<div class="sidebar-item" data-page="x" onclick="nav('x');toggleSidebar()">` com `<svg class="sb-ico">` + `<span>`.
 - Barra superior branca. A cor escolhida pela clínica em Configurações › Tema vai para o menu lateral.
+- Tela Pacientes = só o campo de busca (decisão do Rafael, 14/12/2026): nada de lista de pacientes ao abrir; os resultados aparecem quando a pessoa digita e Enter abre a ficha do primeiro.
 - Tela Início = resumo do dia (agenda de hoje, números do mês, sugestões do CRC, consultas por mês). Só lê rotas existentes.
 
 ### Regras

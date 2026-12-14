@@ -47,51 +47,51 @@
   // ════════════════════════════════════════════════════════════════
   // LISTA DE PACIENTES
   // ════════════════════════════════════════════════════════════════
-  var LST = { q: '', status: 'ativo', como: '', pagina: 1 }
+  // Só o campo de busca: a lista aparece quando a pessoa digita (decisão do Rafael, 14/12/2026)
+  var LST = { q: '', seq: 0 }
 
   function loadPacientesLista() {
     var pg = el('p-pacientes'); if (!pg) return
     if (!el('pc-lista')) {
-      pg.innerHTML = '<div class="pc-wrap"><div class="pc-head"><div><h1 class="pc-h1">Pacientes</h1><div class="pc-sub">Busque, cadastre e acompanhe os pacientes da clínica.</div></div>' +
+      pg.innerHTML = '<div class="pc-wrap pc-busca-wrap"><div class="pc-head"><div><h1 class="pc-h1">Pacientes</h1><div class="pc-sub">Digite o nome, CPF ou telefone para abrir a ficha do paciente.</div></div>' +
         '<button class="ag-btn-novo" onclick="abrirCadastroPaciente()">+ Novo paciente</button></div>' +
-        '<div class="pc-card"><div class="pc-filtros">' +
-          '<div style="flex:1;min-width:240px"><div class="ag-f" style="margin:0"><label>Buscar</label><input class="ag-in" id="pc-q" placeholder="Nome, CPF ou telefone (use % para sobrenome)" style="width:100%"></div></div>' +
-          '<div class="ag-f" style="margin:0"><label>Situação</label><select class="ag-in" id="pc-st"><option value="ativo">Ativos</option><option value="inativo">Inativos</option><option value="todos">Todos</option></select></div>' +
-          '<div class="ag-f" style="margin:0"><label>Como conheceu</label><select class="ag-in" id="pc-como"><option value="">Todos</option>' + COMO_CONHECEU.map(function (c) { return '<option>' + c + '</option>' }).join('') + '</select></div>' +
-        '</div><div id="pc-lista"></div></div></div>'
+        '<div class="pc-busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
+        '<input id="pc-q" type="search" placeholder="Buscar paciente por nome, CPF ou telefone" autocomplete="off" aria-label="Buscar paciente"></div>' +
+        '<div id="pc-lista"></div></div>'
       var t = null
-      el('pc-q').oninput = function () { clearTimeout(t); var v = this.value; t = setTimeout(function () { LST.q = v.trim(); LST.pagina = 1; buscar() }, 300) }
-      el('pc-st').onchange = function () { LST.status = this.value; LST.pagina = 1; buscar() }
-      el('pc-como').onchange = function () { LST.como = this.value; LST.pagina = 1; buscar() }
+      el('pc-q').oninput = function () { clearTimeout(t); var v = this.value; t = setTimeout(function () { LST.q = v.trim(); buscar() }, 250) }
+      el('pc-q').onkeydown = function (e) {
+        if (e.key === 'Enter') { var tr = el('pc-lista').querySelector('[data-id]'); if (tr) tr.click() }
+      }
     }
+    el('pc-q').value = LST.q
     buscar()
+    setTimeout(function () { var q = el('pc-q'); if (q) q.focus() }, 50)
   }
 
   async function buscar() {
     var box = el('pc-lista'); if (!box) return
-    box.innerHTML = '<div style="padding:24px;color:var(--text3)">Carregando…</div>'
+    var q = LST.q, seq = ++LST.seq
+    if (q.replace(/%/g, '').length < 2) { box.innerHTML = ''; return }
+    box.innerHTML = '<div class="pc-res"><div class="ini-sk" style="width:50%"></div><div class="ini-sk" style="width:70%"></div></div>'
     try {
-      var d = await apiData('pacientes-lista', { q: LST.q, status: LST.status, como_conheceu: LST.como, pagina: LST.pagina, limit: 25 })
+      var d = await apiData('pacientes-lista', { q: q, status: 'todos', pagina: 1, limit: 10 })
+      if (seq !== LST.seq) return
       var rows = d.data || []
-      if (!rows.length) { box.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text3)">' + (LST.q ? 'Nenhum paciente encontrado para "' + esc(LST.q) + '".' : 'Nenhum paciente cadastrado.') + '</div>'; return }
-      var paginas = Math.max(1, Math.ceil(d.total / d.limite))
-      box.innerHTML = '<div style="overflow-x:auto"><table class="pc-tbl"><thead><tr><th>Nome</th><th>Celular / WhatsApp</th><th class="hide-sm">Nascimento</th><th class="hide-sm">E-mail</th><th class="hide-sm">Como conheceu</th><th>Situação</th></tr></thead><tbody>' +
-        rows.map(function (p) {
-          var tel = p.whatsapp || p.telefone, wa = waLink(tel)
-          return '<tr class="clk" data-id="' + p.id + '" data-nome="' + esc(p.nome) + '"><td class="nome">' + esc(p.nome) + '</td>' +
-            '<td>' + (tel ? esc(tel) + (wa ? '<a class="pc-wa" href="' + wa + '" target="_blank" rel="noopener" data-stop>WhatsApp</a>' : '') : '—') + '</td>' +
-            '<td class="hide-sm">' + (br(p.data_nascimento) || '—') + '</td><td class="hide-sm">' + esc(p.email || '—') + '</td><td class="hide-sm">' + esc(p.como_conheceu || '—') + '</td>' +
-            '<td><span class="pc-badge ' + (p.ativo === 0 ? 'off">Inativo' : 'ok">Ativo') + '</span></td></tr>'
-        }).join('') + '</tbody></table></div>' +
-        '<div class="pc-pag"><span>' + d.total + ' paciente' + (d.total === 1 ? '' : 's') + '</span><span>' +
-          '<button class="btn btn-sm" id="pc-prev"' + (LST.pagina <= 1 ? ' disabled' : '') + '>‹ Anterior</button> Página ' + LST.pagina + ' de ' + paginas +
-          ' <button class="btn btn-sm" id="pc-next"' + (LST.pagina >= paginas ? ' disabled' : '') + '>Próxima ›</button></span></div>'
-      box.querySelectorAll('tr.clk').forEach(function (tr) {
-        tr.onclick = function (e) { if (e.target.closest('[data-stop]')) return; abrirProntuario(this.getAttribute('data-nome'), +this.getAttribute('data-id')) }
+      if (!rows.length) { box.innerHTML = '<div class="pc-res"><div class="pc-res-vazio">Nenhum paciente encontrado para "' + esc(q) + '".<button class="btn btn-sm" onclick="abrirCadastroPaciente()">Cadastrar novo paciente</button></div></div>'; return }
+      box.innerHTML = '<div class="pc-res">' + rows.map(function (p) {
+        var tel = p.whatsapp || p.telefone
+        var ini = String(p.nome || '?').trim().split(/\s+/).map(function (x) { return x.charAt(0) }).slice(0, 2).join('').toUpperCase()
+        return '<div class="pc-res-i" data-id="' + p.id + '" data-nome="' + esc(p.nome) + '" tabindex="0">' +
+          '<span class="pc-res-av">' + esc(ini) + '</span>' +
+          '<div class="pc-res-t"><b>' + esc(p.nome) + '</b><span>' + [tel ? esc(tel) : '', p.data_nascimento ? 'Nasc. ' + br(p.data_nascimento) : ''].filter(Boolean).join(' · ') + '</span></div>' +
+          (p.ativo === 0 ? '<span class="pc-badge off">Inativo</span>' : '') + '<span class="pc-res-go">Abrir ficha ›</span></div>'
+      }).join('') + (d.total > rows.length ? '<div class="pc-res-mais">Mostrando ' + rows.length + ' de ' + d.total + '. Digite mais letras para encontrar mais rápido.</div>' : '') + '</div>'
+      box.querySelectorAll('[data-id]').forEach(function (it) {
+        it.onclick = function () { abrirProntuario(this.getAttribute('data-nome'), +this.getAttribute('data-id')) }
+        it.onkeydown = function (e) { if (e.key === 'Enter') this.click() }
       })
-      el('pc-prev').onclick = function () { LST.pagina--; buscar() }
-      el('pc-next').onclick = function () { LST.pagina++; buscar() }
-    } catch (e) { box.innerHTML = '<div class="ag-err" style="margin:16px">' + esc(e.message) + '</div>' }
+    } catch (e) { if (seq === LST.seq) box.innerHTML = '<div class="ag-err" style="margin:16px 0">' + esc(e.message) + '</div>' }
   }
 
   // ════════════════════════════════════════════════════════════════
