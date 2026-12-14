@@ -68,14 +68,15 @@ async function main() {
   // agendamentos: 6 meses para trás e 3 semanas para frente
   var HORAS = ['08:00', '08:40', '09:20', '10:00', '10:40', '11:20', '13:30', '14:10', '14:50', '15:30', '16:10', '16:50', '17:20']
   var totalAg = 0
-  for (var off = -180; off <= 21; off++) {
+  for (var off = -400; off <= 21; off++) {
     var iso = dia(off), ds = diaSemana(iso)
     if (ds === 0 || ds === 6) continue
     for (var p = 0; p < profs.length; p++) {
-      var ocup = off === 0 ? .85 : off > 0 ? Math.max(.2, .8 - off * .03) : .62
+      if (off < -180 && p > 1) continue // histórico antigo: só 2 profissionais
+      var ocup = off === 0 ? .85 : off > 0 ? Math.max(.2, .8 - off * .03) : off < -180 ? .3 : .62
       for (var h = 0; h < HORAS.length; h++) {
         if (rnd() > ocup) continue
-        var pac = pick(pacs), proc = pick(PROC), cat = pick(cats)
+        var pac = off < -180 ? pacs[int(150, 239)] : (off > -80 && rnd() < .08) ? pacs[int(0, 19)] : pacs[int(20, 199)], proc = pick(PROC), cat = pick(cats)
         var st
         if (off < 0) st = rnd() < .86 ? 'atendido' : rnd() < .5 ? 'faltou' : 'desmarcado'
         else if (off === 0) { var hh = +HORAS[h].slice(0, 2); st = hh < 11 ? 'atendido' : hh < 14 ? (rnd() < .5 ? 'em_atendimento' : 'em_espera') : (rnd() < .7 ? 'confirmado' : 'agendado') }
@@ -90,17 +91,17 @@ async function main() {
 
   // orçamentos + parcelas
   var nOrc = 0
-  for (var i = 0; i < 90; i++) {
-    var pac = pick(pacs), pr = pick(profs), itens = int(1, 4), total = 0, its = []
+  for (var i = 0; i < 300; i++) {
+    var pac = pick(pacs), pr = pick(profs), itens = int(1, 3), total = 0, its = []
     for (var k = 0; k < itens; k++) { var pc = pick(PROC.slice(1)); its.push(pc); total += pc[1] }
-    var st = i < 34 ? 'aberto' : i < 80 ? 'aprovado' : 'reprovado'
-    var dc = dia(-int(1, 120))
-    var oid = await ins('orcamentos', { clinica_id: cid, paciente_id: pac.id, profissional_id: pr.id, profissional_nome: pr.nome, data_criacao: dc + ' 10:00:00', created_at: dc + ' 10:00:00', status: st, valor_total: total, parcelas: st === 'aprovado' ? int(1, 6) : 1, titulo: its[0][0], forma_pagamento: pick(['Pix', 'Cartão de crédito', 'Boleto']), data_aprovacao: st === 'aprovado' ? dia(-int(0, 60)) : null })
+    var off0 = -int(1, 360), dc = dia(off0), sorte = rnd()
+    var st = off0 > -45 ? (sorte < .55 ? 'aberto' : sorte < .9 ? 'aprovado' : 'reprovado') : (sorte < .12 ? 'aberto' : sorte < .72 ? 'aprovado' : 'reprovado')
+    var oid = await ins('orcamentos', { clinica_id: cid, paciente_id: pac.id, profissional_id: pr.id, profissional_nome: pr.nome, data_criacao: dc + ' 10:00:00', created_at: dc + ' 10:00:00', status: st, valor_total: total, parcelas: st === 'aprovado' ? int(1, 6) : 1, titulo: its[0][0], forma_pagamento: pick(['Pix', 'Cartão de crédito', 'Boleto']), data_aprovacao: st === 'aprovado' ? dia(Math.min(0, off0 + int(0, 10))) : null })
     for (var k = 0; k < its.length; k++) await ins('orcamento_itens', { clinica_id: cid, orcamento_id: oid, procedimento_nome: its[k][0], profissional_id: pr.id, profissional_nome: pr.nome, valor_unitario: its[k][1], quantidade: 1, executado: st === 'aprovado' && rnd() < .5 ? 1 : 0, ordem: k })
     if (st === 'aprovado') {
       var np = int(1, 6)
       for (var n = 1; n <= np; n++) {
-        var venc = dia(-60 + n * 30 - int(0, 20)), pago = venc < dia(0) && rnd() < .85
+        var venc = dia(Math.min(60, off0 + n * 30)), pago = venc < dia(0) && rnd() < .85
         await ins('parcelas_orcamento', { clinica_id: cid, orcamento_id: oid, paciente_id: pac.id, numero_parcela: n, total_parcelas: np, valor: Math.round(total / np * 100) / 100, data_vencimento: venc, data_pagamento: pago ? venc : null, status: pago ? 'pago' : 'pendente', forma_pagamento: pago ? pick(['Pix', 'Cartão de crédito', 'Dinheiro']) : null })
       }
     }
@@ -108,15 +109,15 @@ async function main() {
   }
 
   // financeiro (lançamentos do caixa): entradas e saídas dos últimos 6 meses
-  var SAIDAS = [['Aluguel', 'Custo fixo', 6800], ['Folha de pagamento', 'Custo fixo', 21500], ['Laboratório de prótese', 'Custo variável', 3200], ['Materiais odontológicos', 'Custo variável', 4100], ['Marketing digital', 'Marketing', 2400], ['Energia elétrica', 'Custo fixo', 1350], ['Software e sistemas', 'Custo fixo', 690]]
+  var SAIDAS = [['Empréstimo bancário', 'Dívida', 8900], ['Aluguel', 'Custo fixo', 6800], ['Folha de pagamento', 'Custo fixo', 21500], ['Laboratório de prótese', 'Custo variável', 3200], ['Materiais odontológicos', 'Custo variável', 4100], ['Marketing digital', 'Marketing', 2400], ['Energia elétrica', 'Custo fixo', 1350], ['Software e sistemas', 'Custo fixo', 690]]
   var pagouMes = {}
-  for (var off = -180; off <= 0; off++) {
+  for (var off = -400; off <= 0; off++) {
     var iso = dia(off), ds = diaSemana(iso)
     if (ds === 0 || ds === 6) continue
-    var n = int(4, 8)
+    var n = int(3, 5)
     for (var k = 0; k < n; k++) {
       var pac = pick(pacs), pc = pick(PROC.slice(1))
-      await ins('lancamentos', { clinica_id: cid, data: iso, hora: pad(int(8, 17)) + ':' + pad(int(0, 59)), tipo: 'entrada', forma_pagamento: pick(['Pix', 'Cartão de crédito', 'Cartão de débito', 'Dinheiro']), descricao: pc[0], paciente_id: pac.id, paciente_nome: pac.nome, valor: Math.round(pc[1] * (0.6 + rnd() * .8)), classificacao: 'Receita', categoria: 'Tratamentos', status: 'realizado', criado_por_nome: 'Recepção' })
+      await ins('lancamentos', { clinica_id: cid, data: iso, hora: pad(int(8, 17)) + ':' + pad(int(0, 59)), tipo: 'entrada', forma_pagamento: pick(['Pix', 'Cartão de crédito', 'Cartão de débito', 'Dinheiro']), descricao: pc[0], paciente_id: pac.id, paciente_nome: pac.nome, valor: Math.round(Math.min(pc[1], 2500) * (0.5 + rnd() * .6)), classificacao: 'Receita', categoria: 'Tratamentos', status: 'realizado', criado_por_nome: 'Recepção' })
     }
     if (!pagouMes[iso.slice(0, 7)] && +iso.slice(8) >= 5) { pagouMes[iso.slice(0, 7)] = 1; for (var s = 0; s < SAIDAS.length; s++) await ins('lancamentos', { clinica_id: cid, data: iso, hora: '09:00', tipo: 'saida', forma_pagamento: 'Pix', descricao: SAIDAS[s][0], valor: Math.round(SAIDAS[s][2] * (0.9 + rnd() * .2)), classificacao: SAIDAS[s][1], categoria: SAIDAS[s][0], status: 'realizado', criado_por_nome: 'Financeiro' }) }
   }
@@ -144,6 +145,7 @@ async function main() {
   var ini = dia(0).slice(0, 8) + '01', fimMes = new Date(Date.UTC(+ini.slice(0, 4), +ini.slice(5, 7), 0)).toISOString().slice(0, 10)
   var METAS = [['vendas', 60000], ['recebimentos', 150000], ['agendamentos', 1100], ['novos_pacientes', 40]]
   for (var i = 0; i < METAS.length; i++) await ins('metas_config', { clinica_id: cid, tipo: METAS[i][0], valor: METAS[i][1], data_inicio: ini, data_fim: fimMes, analise: 'clinica' })
+  for (var k = 1; k <= 12; k++) { var dm = new Date(Date.UTC(+ini.slice(0, 4), +ini.slice(5, 7) - 1 - k, 1)), mi = dm.toISOString().slice(0, 10), mf = new Date(Date.UTC(dm.getUTCFullYear(), dm.getUTCMonth() + 1, 0)).toISOString().slice(0, 10); await ins('metas_config', { clinica_id: cid, tipo: 'vendas', valor: 60000, data_inicio: mi, data_fim: mf, analise: 'clinica' }) }
   for (var p = 0; p < 3; p++) await ins('metas_config', { clinica_id: cid, tipo: 'vendas', valor: 10000 + p * 2000, data_inicio: ini, data_fim: fimMes, analise: 'profissional', referencia_id: profs[p].id, referencia_nome: profs[p].nome })
 
   // prótese em andamento

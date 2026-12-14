@@ -26,6 +26,7 @@ var rotasOperacao = require('../lib/rotas/operacao')
 var rotasFollowup = require('../lib/rotas/followup')
 var rotasFichas = require('../lib/rotas/fichas')
 var rotasVouchers = require('../lib/rotas/vouchers')
+var rotasPainel = require('../lib/rotas/painel')
 var rotasImportar = require('../lib/rotas/importar')
 var cfgLib = require('../lib/config')
 var { gerarComissao, comissaoRecebimentoSegura, comissaoCheckoutSegura } = require('../lib/comissoes')
@@ -102,7 +103,7 @@ var ROTA_PERMISSAO = {
     'orcamento-duplicar': 'pacientes.orcamentos', 'orcamento-documento': 'pacientes.orcamentos', 'orcamento-email': 'pacientes.orcamentos', 'documento-preparar': 'pacientes.documentos', 'documentos-emitidos': 'pacientes.documentos',
     // Metas, dashboard, relatórios
     'metas': 'metas.acessar', 'metas-visualizar': 'metas.acessar', 'metas-config': { GET: 'metas.acessar', POST: 'metas.editar' },
-    'dashboard-analitico': 'dashboard.acessar', 'analytics': 'dashboard.acessar',
+    'dashboard-analitico': 'dashboard.acessar', 'painel-dono': 'dashboard.acessar', 'analytics': 'dashboard.acessar',
     'relatorios': 'relatorios.acessar', 'relatorio-profissionais': 'relatorios.acessar', 'relatorios-catalogo': 'relatorios.acessar',
     'especialidades': { GET: 'profissionais.acessar', POST: 'configuracoes.editar' },
     'estoque-produtos': { GET: 'estoque.acessar', POST: 'estoque.editar' }, 'estoque-movimentar': 'estoque.acessar', 'estoque-movimentos': 'estoque.acessar', 'protetico': 'protetico.acessar', 'indicacoes': 'indicacao.acessar', 'mensagens-modelos': 'configuracoes.editar', 'profissional-status': 'profissionais.editar', 'excluir-profissional': 'profissionais.editar', 'relatorio': 'relatorios.acessar', 'analitico': 'dashboard.acessar',
@@ -204,6 +205,7 @@ async function handlerInterno(req, res, cap) {
         if (auth && await rotasFollowup.handle(route, ctxRota)) return
         if (auth && await rotasFichas.handle(route, ctxRota)) return
         if (auth && await rotasVouchers.handle(route, ctxRota)) return
+        if (auth && await rotasPainel.handle(route, ctxRota)) return
         if (auth && await rotasImportar.handle(route, ctxRota)) return
         // Anamnese por link e check-in por QR: sem login, só por token
         if (route === 'publico') { await rotasPublico.handlePublico(ctxRota); return }
