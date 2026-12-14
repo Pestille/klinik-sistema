@@ -76,7 +76,7 @@ async function main() {
       var ocup = off === 0 ? .85 : off > 0 ? Math.max(.2, .8 - off * .03) : off < -180 ? .3 : .62
       for (var h = 0; h < HORAS.length; h++) {
         if (rnd() > ocup) continue
-        var pac = off < -180 ? pacs[int(150, 239)] : (off > -80 && rnd() < .08) ? pacs[int(0, 19)] : pacs[int(20, 199)], proc = pick(PROC), cat = pick(cats)
+        var kNovo = int(0, 39), pac = off < -180 ? pacs[int(150, 239)] : (rnd() < .07 && off >= -200 + kNovo * 5) ? pacs[kNovo] : pacs[int(40, 199)], proc = pick(PROC), cat = pick(cats) // pacientes 0–39 chegam um a um nos últimos 200 dias
         var st
         if (off < 0) st = rnd() < .86 ? 'atendido' : rnd() < .5 ? 'faltou' : 'desmarcado'
         else if (off === 0) { var hh = +HORAS[h].slice(0, 2); st = hh < 11 ? 'atendido' : hh < 14 ? (rnd() < .5 ? 'em_atendimento' : 'em_espera') : (rnd() < .7 ? 'confirmado' : 'agendado') }

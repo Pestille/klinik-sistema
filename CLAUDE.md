@@ -87,6 +87,7 @@ A pele do sistema está em `public/tema.css` (carregado por último) e o comport
 - Menu lateral verde fixo a partir de 1200px (ícone + nome, grupos Atendimento, Gestão, Clínica, Sistema); o botão ☰ deixa o menu compacto. Abaixo de 1200px vira gaveta. Item novo no menu: `<div class="sidebar-item" data-page="x" onclick="nav('x');toggleSidebar()">` com `<svg class="sb-ico">` + `<span>`.
 - Barra superior branca. A cor escolhida pela clínica em Configurações › Tema vai para o menu lateral.
 - Tela Pacientes = só o campo de busca (decisão do Rafael, 14/12/2026): nada de lista de pacientes ao abrir; os resultados aparecem quando a pessoa digita e Enter abre a ficha do primeiro.
+- Painel do dono (Gestão › Painel do dono, `public/painel.js` + rota `painel-dono` em `lib/rotas/painel.js`, dez/2026) = os indicadores do dashboard executivo e do painel da Klinik calculados com os dados do próprio Klinov (abas Hoje, Visão geral, Financeiro, Comercial, Jornada do paciente, Agenda e faltas, Dentistas, Pacientes). Regra: todo número vem com o que é e o que fazer; todo alerta tem um botão para a tela certa. A aba Caixa Real só aparece para o usuário que importou o `caixa_real.json` (rota `caixa-real`, nem outro admin vê). Nunca grave dados do Caixa Real neste repositório (é público).
 - Tela Início = resumo do dia (agenda de hoje, números do mês, sugestões do CRC, consultas por mês). Só lê rotas existentes.
 
 ### Regras

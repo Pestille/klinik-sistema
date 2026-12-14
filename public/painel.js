@@ -16,8 +16,8 @@
   function mesLongo(ym) { return new Date(ym + '-15T12:00:00Z').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) }
   function ic(path) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>' }
 
-  var P = { meses: 12, aba: 'geral', d: null, cx: null, graficos: [] }
-  var ABAS = [['geral', 'Visão geral'], ['financeiro', 'Financeiro'], ['comercial', 'Comercial'], ['agenda', 'Agenda e faltas'], ['dentistas', 'Dentistas'], ['pacientes', 'Pacientes'], ['caixa', 'Caixa Real']]
+  var P = { meses: 12, aba: 'hoje', d: null, cx: null, graficos: [] }
+  var ABAS = [['hoje', 'Hoje'], ['geral', 'Visão geral'], ['financeiro', 'Financeiro'], ['comercial', 'Comercial'], ['jornada', 'Jornada do paciente'], ['agenda', 'Agenda e faltas'], ['dentistas', 'Dentistas'], ['pacientes', 'Pacientes'], ['caixa', 'Caixa Real']]
 
   // ── estrutura da página ───────────────────────────────────────────────
   function loadPainelDono() {
@@ -47,7 +47,7 @@
   function desenharAbas() {
     var cx = P.d.caixa_real || {}
     var lista = ABAS.filter(function (a) { return a[0] !== 'caixa' || cx.meu || cx.pode_importar })
-    if (P.aba === 'caixa' && !(cx.meu || cx.pode_importar)) P.aba = 'geral'
+    if (P.aba === 'caixa' && !(cx.meu || cx.pode_importar)) P.aba = 'hoje'
     el('pd-abas').innerHTML = lista.map(function (a) { return '<button role="tab" class="pd-aba' + (P.aba === a[0] ? ' on' : '') + '" data-a="' + a[0] + '">' + a[1] + (a[0] === 'caixa' ? ' <span class="pd-cad">' + ic('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>') + '</span>' : '') + '</button>' }).join('')
     el('pd-abas').querySelectorAll('.pd-aba').forEach(function (b) { b.onclick = function () { P.aba = this.getAttribute('data-a'); desenharAbas(); mostrar() } })
   }
@@ -56,8 +56,8 @@
   function mostrar() {
     limparGraficos()
     var c = el('pd-corpo'), d = P.d
-    var f = { geral: geral, financeiro: financeiro, comercial: comercial, agenda: agenda, dentistas: dentistas, pacientes: pacientes, caixa: caixa }[P.aba] || geral
-    c.innerHTML = '<div class="pd-periodo">' + esc(d.periodo.rotulo) + ': ' + esc(mesLongo(d.periodo.de)) + (d.periodo.de !== d.periodo.ate ? ' a ' + esc(mesLongo(d.periodo.ate)) : '') + '. O mês corrente aparece à parte, em "Meta do mês".</div>' + f(d)
+    var f = { hoje: hoje, jornada: jornadaAba, geral: geral, financeiro: financeiro, comercial: comercial, agenda: agenda, dentistas: dentistas, pacientes: pacientes, caixa: caixa }[P.aba] || geral
+    c.innerHTML = (P.aba === 'hoje' || P.aba === 'jornada' ? '' : '<div class="pd-periodo">' + esc(d.periodo.rotulo) + ': ' + esc(mesLongo(d.periodo.de)) + (d.periodo.de !== d.periodo.ate ? ' a ' + esc(mesLongo(d.periodo.ate)) : '') + '. O mês corrente aparece à parte, em "Meta do mês".</div>') + f(d)
     c.querySelectorAll('[data-ir]').forEach(function (b) { b.onclick = function () { irPara(JSON.parse(this.getAttribute('data-ir'))) } })
     setTimeout(function () { graficos(d) }, 0)
     if (P.aba === 'caixa') ligarCaixa()
@@ -81,6 +81,57 @@
   }
   function botao(txt, alvo, cta) { return '<button class="btn btn-sm' + (cta ? ' pd-cta' : '') + '" data-ir=\'' + esc(JSON.stringify(alvo)) + '\'>' + esc(txt) + '</button>' }
   function tomV(v, bom, ruim, inverso) { if (v == null) return ''; return inverso ? (v <= bom ? 'ok' : v >= ruim ? 'ruim' : 'aten') : (v >= bom ? 'ok' : v <= ruim ? 'ruim' : 'aten') }
+
+
+  // ── Hoje (placar do dia, como o OKR do painel da Klinik) ──────────────
+  function dm(x) { return x.slice(8) + '/' + x.slice(5, 7) }
+  var DSEMF = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
+  function dsem(x) { return DSEMF[new Date(x + 'T12:00:00').getDay()] }
+  function hoje(d) {
+    var pl = d.placar, m = d.mes_atual, ah = pl.agenda_hoje, am = pl.agenda_amanha, g = pl.grandes_abertos
+    var principal
+    if (m.meta && m.falta <= 0) principal = '<div class="pd-card pd-hoje ok"><div class="pd-kpi-r">Meta do mês</div><div class="pd-hoje-v">' + brl(m.vendas) + ' <small>de ' + brl(m.meta) + '</small></div><div class="pd-hoje-t"><b>Meta do mês batida.</b> Tudo o que entrar agora é acima da meta.</div></div>'
+    else if (m.meta && pl.hoje_util) {
+      var alvo = pl.meta_hoje || 0, f = alvo ? Math.min(100, pl.vendas_hoje / alvo * 100) : 0, t = f >= 100 ? 'ok' : f >= 60 ? 'aten' : 'ruim'
+      principal = '<div class="pd-card pd-hoje ' + t + '"><div class="pd-kpi-r">Meta de vendas de hoje · ' + dsem(pl.hoje) + ' ' + dm(pl.hoje) + '</div><div class="pd-hoje-v">' + brl(pl.vendas_hoje) + ' <small>de ' + brl(alvo) + '</small></div>' +
+        '<div class="pd-trilho"><i style="width:' + f.toFixed(1) + '%"></i></div>' +
+        '<div class="pd-hoje-t">' + (pl.vendas_hoje >= alvo ? '<b>Meta de hoje batida.</b> ' : 'Faltam <b>' + brl(alvo - pl.vendas_hoje) + '</b> hoje. ') + 'Para bater o mês: <b>' + brl(m.por_dia) + ' por dia útil</b> nos ' + m.dias_restantes + ' dia(s) útil(eis) que restam.</div>' +
+        '<div class="pd-exp"><b>Como é calculado:</b> o que falta da meta do mês dividido pelos dias úteis que restam, contando hoje. Muda a cada venda aprovada.</div></div>'
+    } else principal = '<div class="pd-card pd-hoje"><div class="pd-kpi-r">Vendas de hoje</div><div class="pd-hoje-v">' + brl(pl.vendas_hoje) + '</div><div class="pd-hoje-t">' + (m.meta ? 'Hoje não é dia útil.' : 'Sem meta de vendas para este mês: cadastre em Metas para ver quanto vender por dia.') + '</div>' + (m.meta ? '' : '<div style="margin-top:10px">' + botao('Cadastrar meta', { alvo: 'metas' }, true) + '</div>') + '</div>'
+    var nsHoje = ah.atendidos + ah.faltas ? Math.round(ah.faltas / (ah.atendidos + ah.faltas) * 100) : null
+    var falta = am.meta ? Math.max(0, am.meta - am.marcados) : 0, semConf = am.marcados - am.confirmados
+    var cards = '<div class="pd-grade3">' +
+      kpi('Agenda de hoje', n(ah.marcados) + ' consultas', n(ah.atendidos) + ' atendidas até agora · ' + n(ah.faltas) + ' falta(s)', nsHoje != null && nsHoje > 15 ? '<b>O que fazer:</b> as faltas de hoje passam de 15%. Ligue para quem ainda vem à tarde.' : '<b>O que é:</b> consultas marcadas para hoje, sem as desmarcadas.', nsHoje != null && nsHoje > 15 ? 'ruim' : 'neutro') +
+      kpi('Agenda de ' + dsem(pl.amanha) + ' ' + dm(pl.amanha), n(am.marcados) + ' consultas', (am.meta ? 'meta ' + am.meta + ' por dia · ' : '') + n(am.confirmados) + ' confirmadas', falta ? '<b>O que fazer:</b> faltam <b>' + falta + ' encaixes</b>. Ofereça os horários livres a quem tem orçamento em aberto.' : semConf ? '<b>O que fazer:</b> confirme hoje as ' + semConf + ' consultas que ainda não responderam.' : '<b>Tudo confirmado.</b>', falta ? 'aten' : semConf ? 'aten' : 'ok') +
+      kpi('Orçamentos acima de R$ 2 mil em aberto', n(g.n), 'dos últimos 60 dias · ' + brlK(g.valor), g.n ? '<b>Foco de vendas:</b> é aqui que está o maior dinheiro na mesa. ' + (m.meta && m.por_dia ? 'Fechar <b>' + Math.max(1, Math.ceil(m.por_dia / Math.max(2000, g.valor / g.n))) + ' por dia</b> cobre a meta diária.' : 'Ligue primeiro para os de maior valor.') : '<b>Nenhum grande orçamento parado.</b>', g.n ? 'aten' : 'ok') +
+      '</div>'
+    var botoes = '<div class="pd-botoes">' + botao('Abrir orçamentos em aberto', { alvo: 'crc', fila: 'orcamentos_abertos' }, true) + botao('Confirmar consultas', { alvo: 'confirmacoes' }) + botao('Ver a agenda', { alvo: 'agenda' }) + '</div>'
+    return principal + cards + botoes + blocoAcoes(d)
+  }
+
+  // ── Jornada do paciente (como a aba Jornada do painel da Klinik) ───────
+  function jornadaAba(d) {
+    var a = d.jornada.atual, b = d.jornada.anterior
+    function var_(x, y, inv, fmt) {
+      if (y == null || x == null) return ''
+      var dif = x - y; if (!dif) return '<span class="pd-var">igual ao mês anterior</span>'
+      var bom = inv ? dif < 0 : dif > 0
+      return '<span class="pd-var ' + (bom ? 'ok' : 'ruim') + '">' + (dif > 0 ? '+' : '−') + fmt(Math.abs(dif)) + ' vs ' + esc(mesRot(b.mes)) + '</span>'
+    }
+    function etapa(titulo, itens, fazer) {
+      return '<div class="pd-card pd-etapa"><div class="pd-etapa-t">' + titulo + '</div>' + itens.map(function (i) { return '<div class="pd-etapa-i"><span>' + i[0] + '</span><b>' + i[1] + '</b>' + (i[2] || '') + '</div>' }).join('') + '<div class="pd-exp"><b>O que fazer:</b> ' + fazer + '</div></div>'
+    }
+    function np(v) { return n(v) } function pp(v) { return (Number(v) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' pontos' }
+    return '<div class="pd-periodo">' + esc(mesLongo(a.mes)) + (a.parcial ? ' até hoje, comparado com os mesmos ' + d.jornada.ate_dia + ' primeiros dias de ' + esc(mesLongo(b.mes)) : ', comparado com ' + esc(mesLongo(b.mes))) + '. Do primeiro contato ao paciente que volta.</div>' +
+      '<div class="pd-jornada">' +
+      etapa('1 · Marketing', [['Leads novos (CRM)', n(a.leads), var_(a.leads, b.leads, false, np)]], 'registre todo contato novo no CRM com a origem, para saber qual canal traz paciente.') +
+      etapa('2 · Primeira consulta', [['Primeiras consultas', n(a.primeiras), var_(a.primeiras, b.primeiras, false, np)], ['De lead para consulta', a.lead_consulta == null ? '—' : p(a.lead_consulta), var_(a.lead_consulta, b.lead_consulta, false, pp)]], 'responda o lead no mesmo dia e já ofereça dois horários de avaliação.') +
+      etapa('3 · Vendas', [['Novos clientes', n(a.novos_clientes), var_(a.novos_clientes, b.novos_clientes, false, np)], ['Primeira consulta que fechou', p(a.conversao), var_(a.conversao, b.conversao, false, pp)], ['Ticket do novo cliente', brl(a.ticket), var_(a.ticket, b.ticket, false, brlK)]], 'ligue em até 48 h para quem passou pela avaliação e não fechou.') +
+      etapa('4 · Pós-venda', [['Vendas para quem já era cliente', brl(a.expansao), var_(a.expansao, b.expansao, false, brlK)], ['Voltaram (atendidos há 7–12 meses)', p(a.retorno), var_(a.retorno, b.retorno, false, pp)]], 'agende o retorno antes de o paciente sair e apresente a próxima fase do tratamento.') +
+      '</div>' +
+      '<div class="pd-exp pd-exp-solta"><b>Como é calculado:</b> primeira consulta = paciente atendido no mês sem atendimento nos 11 meses anteriores. Novo cliente = primeiro orçamento aprovado. Vendas para quem já era cliente = aprovados de quem já tinha aprovado antes. Voltaram = dos atendidos há 7 a 12 meses, quantos foram atendidos de novo nos últimos 6 meses.</div>' +
+      '<div class="pd-botoes">' + botao('Abrir o CRM', { alvo: 'crm' }) + botao('Abrir orçamentos em aberto', { alvo: 'crc', fila: 'orcamentos_abertos' }, true) + '</div>'
+  }
 
   // ── Visão geral ───────────────────────────────────────────────────────
   function blocoMeta(d) {
