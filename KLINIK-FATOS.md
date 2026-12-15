@@ -16,7 +16,7 @@ Se houver diferença entre este resumo e a central, vale a central. Resumo de 30
 - WhatsApp de orçamentos (desde 07/12/2026): áudio do paciente é transcrito (ElevenLabs) e a IA responde ao texto; o áudio não é guardado. Foto, vídeo ou arquivo nunca são analisados pela IA (nada de diagnóstico por foto): resposta educada e aviso à recepção.
 - Atende a partir de 12 anos. Pelo plano Cassems, a partir de 15 anos (Rafael, 09/12/2026).
 - Responsável técnica: "Responsável técnica: Maisa Keffler Candia · CRO/MS 6946 · EPAO-1222". Sempre "Maisa", sem acento.
-- Equipe que pode aparecer: Dra. Maisa, Dra. Adrieli, Dra. Fernanda, Dra. Lívia (ortodontia). Coordenação de tratamento: Geovana (recepção).
+- Equipe que pode aparecer em peça pública: **só a Dra. Maisa Keffler** (fundadora; decisão do Rafael em 14/12/2026). Não nomear as outras dentistas; felicitações e avisos assinam "Dra. Maisa Keffler e toda a equipe Klinik Odontologia" e, no Instagram, levam colaboração @dramaisakeffler. A Dra. Adrieli saiu da equipe (12/12/2026): nunca citar. Coordenação de tratamento: Geovana (recepção).
 
 ## Comunicação (Código de Ética Odontológica)
 - Nunca: promessa de resultado ("sem dor", "indolor", "definitivo", "garantido", "perfeito"), superlativo, antes e depois, paciente identificado sem autorização escrita, diagnóstico individual.
@@ -37,3 +37,10 @@ Se houver diferença entre este resumo e a central, vale a central. Resumo de 30
 ## Como trabalhamos
 - Site (Pestille/klinik-site): mudanças sempre num branch `claude/` e só vão para o main depois do "pode publicar" do Rafael.
 - Decisão nova do Rafael que valha para todos: registrar na central (nova versão, a antiga vira "substituido-...") e neste resumo.
+
+## Autonomia dos agentes (decisão do Rafael, 15/12/2026)
+- Posts da semana: conferidos contra as regras e agendados direto, sem aprovação do Rafael.
+- Ajustes pequenos na Isis e no site achados na revisão diária: corrigir, testar, publicar e contar depois.
+- Anúncios: cada gestor decide sozinho dentro do teto mensal fixo (Google R$ 1.000, Meta R$ 650), sem aumentar orçamento diário; no recesso nada é religado antes de 04/01/2027.
+- Avisos: um único resumo por dia ("Resumo do dia da Klinik", 19h13); a resposta final de todo agente começa com "PARA O RAFAEL:".
+- Continua sendo do Rafael: texto novo para pacientes que ele não pediu, ligar função desligada e gasto novo.
