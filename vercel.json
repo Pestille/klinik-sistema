@@ -8,6 +8,9 @@
     { "source": "/app", "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }] },
     { "source": "/app.html", "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }] },
     { "source": "/index.html", "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }] },
+    { "source": "/celular", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/celular.(html|js)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/celular.webmanifest", "headers": [{ "key": "Content-Type", "value": "application/manifest+json" }] },
     { "source": "/api/(.*)", "headers": [
       { "key": "X-Content-Type-Options", "value": "nosniff" },
       { "key": "X-Frame-Options", "value": "DENY" },
@@ -24,6 +27,7 @@
   },
   "rewrites": [
     { "source": "/app", "destination": "/app.html" },
+    { "source": "/celular", "destination": "/celular.html" },
     { "source": "/anamnese", "destination": "/anamnese.html" },
     { "source": "/checkin", "destination": "/checkin.html" },
     { "source": "/agendar", "destination": "/agendar.html" },
