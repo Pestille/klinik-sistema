@@ -7,6 +7,7 @@
   var DIAS_C = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
   var DIAS_L = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
   var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+  var UNIDADE = { agendamentos: ['agendamento', 'agendamentos'], primeiras: ['primeira consulta', 'primeiras consultas'], faltas: ['falta', 'faltas'], novos_pacientes: ['paciente novo', 'pacientes novos'] }
   var SELO_STATUS = { confirmado: 'verde', atendido: 'verde', realizado: 'verde', em_atendimento: 'azul', em_espera: 'laranja', atrasado: 'vermelho', faltou: 'vermelho', nao_confirmado: 'vermelho', solicitado: 'laranja' }
 
   var S = { dados: null, data: null, aba: 'agenda', carregando: false, aberto: {}, desafio: null, inatMin: 30, instalar: null }
@@ -135,8 +136,9 @@
   function desenharAgenda() {
     var d = S.dados, data = S.data, hoje = d.hoje
     var dt = dObj(data)
-    var titulo = data === hoje ? 'Hoje' : data === addDias(hoje, 1) ? 'Amanhã' : data === addDias(hoje, -1) ? 'Ontem' : DIAS_L[dt.getUTCDay()].replace(/^./, function (c) { return c.toUpperCase() })
-    $('ag-titulo').innerHTML = esc(titulo) + '<small>' + esc(DIAS_L[dt.getUTCDay()] + ', ' + dt.getUTCDate() + ' de ' + MESES[dt.getUTCMonth()]) + '</small>'
+    var rel = data === hoje ? 'Hoje' : data === addDias(hoje, 1) ? 'Amanhã' : data === addDias(hoje, -1) ? 'Ontem' : ''
+    var diaMes = dt.getUTCDate() + ' de ' + MESES[dt.getUTCMonth()], sem = DIAS_L[dt.getUTCDay()]
+    $('ag-titulo').innerHTML = rel ? esc(rel) + '<small>' + esc(sem + ', ' + diaMes) + '</small>' : esc(sem.charAt(0).toUpperCase() + sem.slice(1)) + '<small>' + esc(diaMes) + '</small>'
     mostrar('bt-hoje', data !== hoje)
 
     // semana
@@ -187,23 +189,25 @@
     if (!d.pode_metas) { box.innerHTML = '<div class="vazio"><b>Sem acesso às metas</b>Seu perfil não tem permissão para ver metas.</div>'; return }
     if (!d.metas.length) { box.innerHTML = '<div class="vazio"><b>Nenhuma meta para este período</b>Quando o administrador cadastrar uma meta sua em Metas, ela aparece aqui.</div>'; return }
     box.innerHTML = d.metas.map(function (m) {
-      var f = m.moeda ? moeda : num
+      var f = m.moeda ? moeda : function (v) { return Math.round(Number(v) || 0).toLocaleString('pt-BR') }
+      var un = UNIDADE[m.tipo]
+      function qtd(v) { v = Math.round(Number(v) || 0); return m.moeda || !un ? f(v) : v.toLocaleString('pt-BR') + ' ' + (v === 1 ? un[0] : un[1]) }
       var pctBarra = Math.max(0, Math.min(100, m.percentual || 0)), marca = Math.max(0, Math.min(100, m.valor ? m.esperado / m.valor * 100 : 0))
       var sit = { atingida: ['Meta atingida', 'verde'], ok: [m.inversa ? 'Dentro do limite' : 'No ritmo', 'verde'], atencao: [m.inversa ? 'Perto do limite' : 'Abaixo do ritmo', 'laranja'], estourou: ['Passou do limite', 'vermelho'], nao_iniciada: ['Ainda não começou', ''] }[m.situacao] || [m.situacao, '']
       var falta = Math.max(0, m.valor - m.alcancado)
       var frase
-      if (m.inversa) frase = m.alcancado > m.valor ? 'Passou ' + f(m.alcancado - m.valor) + ' do limite.' : 'Ainda cabem ' + f(falta) + ' até o limite.'
-      else if (m.alcancado >= m.valor) frase = 'Você já passou a meta em ' + f(m.alcancado - m.valor) + '.'
+      if (m.inversa) frase = m.alcancado > m.valor ? 'Passou ' + qtd(m.alcancado - m.valor) + ' do limite.' : falta < 1 ? 'Chegou no limite.' : 'Até o limite, ' + (Math.round(falta) === 1 ? 'cabe mais ' : 'cabem mais ') + qtd(falta) + '.'
+      else if (m.alcancado >= m.valor) frase = 'Você já passou a meta em ' + qtd(m.alcancado - m.valor) + '.'
       else if (m.situacao === 'nao_iniciada') frase = 'O período começa em ' + dataBR(m.data_inicio) + '.'
       else {
         var diasRest = Math.max(1, Math.round((dObj(m.data_fim) - hoje) / 864e5) + 1)
-        frase = 'Faltam ' + f(falta) + ' em ' + diasRest + (diasRest === 1 ? ' dia' : ' dias') + (m.moeda ? ', cerca de ' + moeda(falta / diasRest) + ' por dia.' : '.')
+        frase = (m.moeda || Math.round(falta) !== 1 ? 'Faltam ' : 'Falta ') + qtd(falta) + (m.encerrada ? '.' : ' em ' + diasRest + (diasRest === 1 ? ' dia' : ' dias') + (m.moeda ? ', cerca de ' + moeda(falta / diasRest) + ' por dia.' : '.'))
       }
       return '<div class="meta"><div class="meta-l1"><div class="meta-nome">' + esc(m.tipo_nome) + '<div class="meta-per">' + dataBR(m.data_inicio) + ' a ' + dataBR(m.data_fim) + '</div></div><span class="selo ' + sit[1] + '">' + esc(sit[0]) + '</span></div>' +
         '<div class="meta-pct">' + num(m.percentual) + '%<small>' + f(m.alcancado) + ' de ' + f(m.valor) + '</small></div>' +
         '<div class="barra" role="img" aria-label="' + num(m.percentual) + '% da meta"><i class="' + (m.situacao === 'atencao' ? 'atencao' : m.situacao === 'estourou' ? 'estourou' : '') + '" style="width:' + pctBarra + '%"></i>' + (m.encerrada || m.situacao === 'nao_iniciada' ? '' : '<em style="left:calc(' + marca + '% - 1px)"></em>') + '</div>' +
-        '<div class="barra-leg"><span>' + (m.encerrada || m.situacao === 'nao_iniciada' ? '' : 'O traço mostra onde deveria estar hoje') + '</span><span>' + m.tempo + '% do período</span></div>' +
-        '<div class="meta-nums"><div><span>Esperado até hoje</span><b>' + f(m.esperado) + '</b></div><div><span>No ritmo atual, fecha em</span><b>' + f(m.projecao) + '</b></div></div>' +
+        '<div class="barra-leg"><span>' + (m.encerrada || m.situacao === 'nao_iniciada' ? '' : (m.inversa ? 'O traço é o limite para hoje' : 'O traço mostra onde deveria estar hoje')) + '</span><span>' + m.tempo + '% do período</span></div>' +
+        '<div class="meta-nums"><div><span>' + (m.inversa ? 'Limite até hoje' : 'Esperado até hoje') + '</span><b>' + f(m.esperado) + '</b></div><div><span>No ritmo atual, fecha em</span><b>' + f(m.projecao) + '</b></div></div>' +
         '<div class="meta-frase">' + esc(frase) + '</div></div>'
     }).join('')
   }
@@ -244,6 +248,8 @@
     $('bt-menu').onclick = abrirMenu
     $('menu-fundo').onclick = fecharMenu
     $('m-sair').onclick = function () { sair() }
+    $('m-fechar').onclick = fecharMenu
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('menu').classList.contains('oculto')) fecharMenu() })
     $('m-instalar').onclick = function () {
       if (S.instalar) { S.instalar.prompt(); S.instalar.userChoice.then(function () { S.instalar = null; fecharMenu() }) }
       else mostrar('m-dica-ios', true)
