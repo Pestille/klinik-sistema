@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Klinov</title>
+<meta name="theme-color" content="#034030">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Klinov">
+<link rel="manifest" href="/celular.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/img/app/icone-180.png">
+<style>
+@font-face{font-family:'Inter';src:url('/fonts/inter-var-latin.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{
+  --brand:#034030;--brand-2:#0B6B4F;--brand-3:#12805C;--brand-soft:#E7F4EE;--brand-mint:#CDEBDD;
+  --cta:#CF4A0C;--cta-hover:#B93F00;--cta-soft:#FFF1E6;--accent:#FF7A1A;
+  --bg:#F4F6F5;--surface:#FFFFFF;--surface2:#F8FAF9;
+  --text:#0F1F1A;--text2:#3D4A45;--text3:#5F6B66;
+  --border:#E3E8E6;--border2:#EEF2F0;
+  --blue:#2563EB;--red:#DC2626;--amber:#B45309;--teal:#0F766E;
+  --r-md:8px;--r-lg:12px;--shadow:0 1px 2px rgba(15,31,26,.06),0 1px 3px rgba(15,31,26,.06);
+  --ring:0 0 0 3px rgba(18,128,92,.18);
+  --topo:56px;--rodape:62px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+button,a,input,select,.cartao{transition:background-color .12s ease,border-color .12s ease,box-shadow .12s ease,transform .1s ease}
+.oculto{display:none!important}
+.logo-ico{width:30px;height:30px;flex-shrink:0}
+
+/* ── Entrada ───────────────────────────── */
+#entrada{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:32px 24px calc(32px + env(safe-area-inset-bottom));max-width:420px;margin:0 auto}
+.ent-logo{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.ent-logo span{font-size:20px;font-weight:700;letter-spacing:-.03em;color:var(--brand)}
+.ent-titulo{font-size:24px;font-weight:700;letter-spacing:-.03em}
+.ent-sub{font-size:14px;color:var(--text3);margin:6px 0 24px}
+.campo{margin-bottom:14px}
+.campo label{display:block;font-size:13px;font-weight:550;color:var(--text2);margin-bottom:6px}
+.campo input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);outline:none}
+.campo input:focus{border-color:var(--brand-3);box-shadow:var(--ring)}
+.bt-principal{width:100%;background:var(--cta);color:#fff;font-weight:600;font-size:15px;padding:13px;border-radius:10px;box-shadow:0 1px 2px rgba(207,74,12,.25)}
+.bt-principal:active{transform:scale(.98);background:var(--cta-hover)}
+.bt-principal:disabled{opacity:.6}
+.ent-erro{color:var(--red);font-size:13px;min-height:20px;margin-top:10px;text-align:center}
+.ent-links{text-align:center;margin-top:14px;font-size:13px}
+.ent-links a{color:var(--brand-2);text-decoration:none;font-weight:550}
+#ent-codigo{font-size:22px;letter-spacing:8px;text-align:center}
+
+/* ── App ───────────────────────────────── */
+#app{min-height:100%}
+.topo{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);padding:env(safe-area-inset-top) 12px 0}
+.topo-l{height:var(--topo);display:flex;align-items:center;gap:10px}
+.topo-nome{flex:1;min-width:0}
+.topo-nome b{display:block;font-size:15px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topo-nome small{display:block;font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt-ico{width:40px;height:40px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;color:var(--text2)}
+.bt-ico:active{background:var(--border2)}
+.bt-ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:13px;font-weight:650;display:flex;align-items:center;justify-content:center}
+.escolha{padding:0 0 10px}
+.escolha select{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text)}
+
+.conteudo{padding:14px 12px calc(var(--rodape) + 24px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+
+.rodape{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--border);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.rodape button{flex:1;height:var(--rodape);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:550;color:var(--text3)}
+.rodape button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rodape button.ativo{color:var(--brand-2)}
+
+/* semana */
+.semana-cab{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.semana-cab h1{flex:1;font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.semana-cab h1 small{display:block;font-size:13px;font-weight:500;color:var(--text3);letter-spacing:0;margin-top:2px}
+.bt-hoje{font-size:13px;font-weight:600;color:var(--brand-2);border:1px solid var(--border);border-radius:var(--r-md);padding:7px 12px;background:var(--surface)}
+.bt-hoje:active{background:var(--brand-soft)}
+.semana{display:grid;grid-template-columns:28px repeat(7,1fr) 28px;gap:4px;align-items:stretch;margin-bottom:14px}
+.semana .seta{display:flex;align-items:center;justify-content:center;color:var(--text3);border-radius:var(--r-md)}
+.semana .seta svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.semana .seta:active{background:var(--border2)}
+.dia{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:6px 0 7px;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.dia .ds{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}
+.dia .dn{font-size:17px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dia .dq{font-size:11px;color:var(--text3);font-variant-numeric:tabular-nums;min-height:15px}
+.dia.hoje .dn{color:var(--cta)}
+.dia.sel{background:var(--brand);border-color:var(--brand)}
+.dia.sel .ds,.dia.sel .dq{color:rgba(255,255,255,.8)}
+.dia.sel .dn{color:#fff}
+
+.resumo{font-size:13px;color:var(--text3);margin:0 2px 10px}
+.lista{display:flex;flex-direction:column;gap:8px}
+.cartao{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);display:flex;overflow:hidden;text-align:left;width:100%}
+.cartao:active{transform:scale(.995)}
+.cartao .faixa{width:4px;flex-shrink:0;background:var(--brand-3)}
+.cartao .hora{width:62px;flex-shrink:0;padding:12px 0 12px 12px;font-variant-numeric:tabular-nums}
+.cartao .hora b{display:block;font-size:15px;font-weight:650;letter-spacing:-.01em}
+.cartao .hora small{font-size:12px;color:var(--text3)}
+.cartao .corpo{flex:1;min-width:0;padding:12px 12px 12px 8px}
+.cartao .pac{font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cartao .det{font-size:13px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.cartao .selos{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.cartao .obs{font-size:13px;color:var(--text2);margin-top:8px;padding-top:8px;border-top:1px solid var(--border2);white-space:pre-wrap;word-break:break-word}
+.cartao.inativo{opacity:.55}
+.cartao.inativo .pac{text-decoration:line-through}
+.cartao.bloqueio{background:repeating-linear-gradient(135deg,var(--surface2),var(--surface2) 8px,var(--border2) 8px,var(--border2) 9px);box-shadow:none}
+.cartao.bloqueio .faixa{background:var(--text3)}
+.selo{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--border2);color:var(--text2);white-space:nowrap}
+.selo.verde{background:var(--brand-soft);color:#065F46}
+.selo.azul{background:#E8EFFD;color:#1D4ED8}
+.selo.laranja{background:var(--cta-soft);color:#9A3412}
+.selo.vermelho{background:#FDECEC;color:#B91C1C}
+.selo.ambar{background:#FEF3C7;color:#92400E}
+
+.vazio{text-align:center;color:var(--text3);font-size:14px;padding:36px 16px;background:var(--surface);border:1px dashed var(--border);border-radius:var(--r-lg)}
+.vazio b{display:block;color:var(--text2);font-size:15px;margin-bottom:4px}
+.aviso{font-size:13px;color:var(--text2);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;margin-bottom:12px}
+
+/* metas */
+.metas-cab{font-size:19px;font-weight:700;letter-spacing:-.02em;margin:2px 2px 12px}
+.metas-cab small{display:block;font-size:13px;font-weight:500;color:var(--text3);letter-spacing:0;margin-top:2px}
+.meta{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
+.meta-l1{display:flex;align-items:flex-start;gap:10px}
+.meta-nome{flex:1;min-width:0;font-size:15px;font-weight:650;letter-spacing:-.01em}
+.meta-per{font-size:12.5px;color:var(--text3);margin-top:2px;font-weight:400}
+.meta-pct{font-size:30px;font-weight:700;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:12px 0 2px;line-height:1.1}
+.meta-pct small{font-size:14px;font-weight:500;color:var(--text3);letter-spacing:0;margin-left:6px}
+.barra{position:relative;height:10px;background:var(--border2);border-radius:999px;margin:10px 0 6px;overflow:visible}
+.barra i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--brand-3)}
+.barra i.atencao{background:var(--accent)}
+.barra i.estourou{background:var(--red)}
+.barra em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);border-radius:2px}
+.barra-leg{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text3)}
+.meta-nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border2)}
+.meta-nums div{min-width:0}
+.meta-nums span{display:block;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.meta-nums b{display:block;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px}
+.meta-frase{font-size:13.5px;color:var(--text2);margin-top:12px}
+
+/* carregando */
+.esq{background:linear-gradient(90deg,var(--border2) 25%,var(--surface2) 37%,var(--border2) 63%);background-size:400% 100%;animation:shimmer 1.4s ease infinite;border-radius:var(--r-lg);height:76px;margin-bottom:8px}
+@keyframes shimmer{0%{background-position:100% 50%}100%{background-position:0 50%}}
+
+/* menu */
+#menu-fundo{position:fixed;inset:0;background:rgba(15,31,26,.35);z-index:40;opacity:0;transition:opacity .15s ease}
+#menu-fundo.aberto{opacity:1}
+#menu{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--surface);border-radius:16px 16px 0 0;padding:8px 12px calc(16px + env(safe-area-inset-bottom));transform:translateY(8px);opacity:0;transition:opacity .15s ease,transform .15s ease}
+#menu.aberto{transform:none;opacity:1}
+#menu .m-quem{padding:12px 8px 10px;border-bottom:1px solid var(--border2);margin-bottom:6px}
+#menu .m-quem b{display:block;font-size:15px}
+#menu .m-quem small{font-size:13px;color:var(--text3)}
+#menu button,#menu a{display:flex;align-items:center;gap:12px;width:100%;padding:14px 8px;font-size:15px;color:var(--text);text-decoration:none;border-radius:var(--r-md)}
+#menu button:active,#menu a:active{background:var(--border2)}
+#menu svg{width:20px;height:20px;stroke:var(--text3);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#menu .m-dica{font-size:12.5px;color:var(--text3);padding:6px 8px 0}
+
+#erro-rede{position:fixed;left:12px;right:12px;bottom:calc(var(--rodape) + 12px + env(safe-area-inset-bottom));z-index:30;background:var(--text);color:#fff;font-size:13.5px;padding:11px 14px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+</style>
+</head>
+<body>
+
+<!-- Entrada -->
+<div id="entrada" class="oculto">
+  <div class="ent-logo">
+    <svg class="logo-ico" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0B6B4F"/><path d="M10 9 L10 23 M10 16 L16 9 M10 16 L17 23" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="22" cy="10" r="2.2" fill="#FF7A1A"/></svg>
+    <span>Klinov</span>
+  </div>
+  <div id="ent-passo1">
+    <div class="ent-titulo">Sua agenda no celular</div>
+    <div class="ent-sub">Entre com o mesmo usuário e senha do Klinov.</div>
+    <div class="campo"><label for="ent-usuario">Usuário</label><input id="ent-usuario" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email"></div>
+    <div class="campo"><label for="ent-senha">Senha</label><input id="ent-senha" type="password" autocomplete="current-password"></div>
+    <button class="bt-principal" id="ent-bt">Entrar</button>
+    <div class="ent-erro" id="ent-erro"></div>
+    <div class="ent-links"><a href="/app">Esqueci minha senha</a></div>
+  </div>
+  <div id="ent-passo2" class="oculto">
+    <div class="ent-titulo">Código de acesso</div>
+    <div class="ent-sub" id="ent-codigo-sub">Enviamos um código de 6 dígitos.</div>
+    <div class="campo"><input id="ent-codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Código de 6 dígitos"></div>
+    <button class="bt-principal" id="ent-codigo-bt">Entrar</button>
+    <div class="ent-erro" id="ent-codigo-erro"></div>
+    <div class="ent-links"><a href="#" id="ent-voltar">Voltar</a></div>
+  </div>
+</div>
+
+<!-- App -->
+<div id="app" class="oculto">
+  <div class="topo">
+    <div class="topo-l">
+      <svg class="logo-ico" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0B6B4F"/><path d="M10 9 L10 23 M10 16 L16 9 M10 16 L17 23" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="22" cy="10" r="2.2" fill="#FF7A1A"/></svg>
+      <div class="topo-nome"><b id="topo-prof">Klinov</b><small id="topo-clinica"></small></div>
+      <button class="bt-ico" id="bt-atualizar" aria-label="Atualizar"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg></button>
+      <button class="avatar" id="bt-menu" aria-label="Menu">?</button>
+    </div>
+    <div class="escolha oculto" id="escolha"><select id="sel-prof" aria-label="Profissional"></select></div>
+  </div>
+
+  <div class="conteudo">
+    <section id="aba-agenda">
+      <div class="semana-cab"><h1 id="ag-titulo">Agenda<small></small></h1><button class="bt-hoje" id="bt-hoje">Hoje</button></div>
+      <div class="semana" id="semana"></div>
+      <div class="resumo" id="ag-resumo"></div>
+      <div class="lista" id="ag-lista"></div>
+    </section>
+    <section id="aba-meta" class="oculto">
+      <div class="metas-cab" id="metas-cab">Minhas metas<small></small></div>
+      <div id="metas-lista"></div>
+    </section>
+  </div>
+
+  <nav class="rodape">
+    <button id="tab-agenda" class="ativo"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Agenda</button>
+    <button id="tab-meta"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg>Meta</button>
+  </nav>
+</div>
+
+<div id="menu-fundo" class="oculto"></div>
+<div id="menu" class="oculto" role="dialog" aria-label="Menu">
+  <div class="m-quem"><b id="m-nome"></b><small id="m-clinica"></small></div>
+  <a href="/app"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Abrir o Klinov completo</a>
+  <button id="m-instalar"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Pôr na tela inicial</button>
+  <div class="m-dica oculto" id="m-dica-ios">No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".</div>
+  <button id="m-sair"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>Sair</button>
+</div>
+
+<div id="erro-rede" class="oculto"></div>
+
+<script src="/celular.js"></script>
+</body>
+</html>

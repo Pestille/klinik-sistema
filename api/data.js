@@ -28,6 +28,7 @@ var rotasFichas = require('../lib/rotas/fichas')
 var rotasVouchers = require('../lib/rotas/vouchers')
 var rotasPainel = require('../lib/rotas/painel')
 var rotasImportar = require('../lib/rotas/importar')
+var rotasCelular = require('../lib/rotas/celular')
 var cfgLib = require('../lib/config')
 var { gerarComissao, comissaoRecebimentoSegura, comissaoCheckoutSegura } = require('../lib/comissoes')
 
@@ -185,6 +186,7 @@ async function handlerInterno(req, res, cap) {
 
         // Rotas por módulo (lib/rotas/*) — respondem antes da cadeia antiga
         var ctxRota = { req: req, res: res, q: q, client: client, auth: auth, clinica_id: clinica_id }
+        if (auth && await rotasCelular.handle(route, ctxRota)) return
         if (auth && await rotasAgenda.handle(route, ctxRota)) return
         if (auth && await rotasPacientes.handle(route, ctxRota)) return
         if (auth && await rotasOrcamentos.handle(route, ctxRota)) return
