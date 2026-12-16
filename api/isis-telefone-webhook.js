@@ -170,11 +170,17 @@ function montarRecado(d) {
 async function enviarEmail(para, assunto, html) {
     var rk = String(process.env.RESEND_API_KEY || '').trim()
     if (!rk) { console.error('[isis-tel] RESEND_API_KEY ausente: recado não enviado'); return false }
-    var r = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { 'Authorization': 'Bearer ' + rk, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: process.env.RESEND_FROM_EMAIL || 'noreply@klinov.com.br', to: [para], subject: assunto, html: html })
-    })
+    var r
+    try {
+        r = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + rk, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ from: process.env.RESEND_FROM_EMAIL || 'noreply@klinov.com.br', to: [para], subject: assunto, html: html })
+        })
+    } catch (e) {
+        console.error('[isis-tel] Resend sem resposta: ' + e.message)
+        return false
+    }
     if (!r.ok) {
         var txt = ''
         try { txt = await r.text() } catch (e) {}
@@ -220,7 +226,9 @@ module.exports = async function handler(req, res) {
         var destino = String(process.env.ISIS_TELEFONE_EMAIL || DESTINO_PADRAO).trim()
         var enviado = await enviarEmail(destino, rec.assunto, rec.html)
         console.log('[isis-tel] conversa ' + (d.conversation_id || '?') + ': e-mail ' + (enviado ? 'enviado' : 'FALHOU'))
-        return res.status(200).json({ ok: true, email: enviado })
+        // Sem e-mail, responde erro para a ElevenLabs tentar de novo (reenvio ligado no webhook)
+        if (!enviado) return res.status(502).json({ ok: false, email: false })
+        return res.status(200).json({ ok: true, email: true })
     } catch (e) {
         console.error('[isis-tel] erro:', e.message)
         return res.status(200).json({ ok: false })
