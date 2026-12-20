@@ -10,6 +10,7 @@
 ;(function () {
   'use strict'
 
+  var ESCOLARIDADE = ['Analfabeto', 'Fundamental - Incompleto', 'Fundamental - Completo', 'Médio - Incompleto', 'Médio - Completo', 'Superior - Incompleto', 'Superior - Completo', 'Pós Graduação - Incompleta', 'Pós Graduação - Completa', 'Doutorado - Completo']
   var COMO_CONHECEU = ['Google', 'Instagram', 'Facebook', 'TikTok', 'Indicado por', 'Plano/Convênio', 'Escola', 'Outdoor', 'Panfleto', 'Placa', 'Rádio', 'TV', 'Revista', 'Outros']
   var UFS = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO']
   var STATUS_AG = { agendado: ['Agendado', '#757575'], confirmado: ['Confirmado', '#00695C'], em_espera: ['Em espera', '#FF6D00'], em_atendimento: ['Em atendimento', '#1976D2'],
@@ -100,7 +101,19 @@
   function formCadastro(p, pre) {
     p = p || {}
     function inp(id, rot, val, extra) { return '<div class="ag-f"><label>' + rot + '</label><input class="ag-in" id="' + pre + id + '" value="' + esc(val || '') + '"' + (extra || '') + '></div>' }
-    function sel(id, rot, val, ops, vazio) { return '<div class="ag-f"><label>' + rot + '</label><select class="ag-in" id="' + pre + id + '">' + (vazio != null ? '<option value="">' + vazio + '</option>' : '') + ops.map(function (o) { var v = Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : o; return '<option value="' + esc(v) + '"' + (String(v) === String(val || '') ? ' selected' : '') + '>' + esc(t) + '</option>' }).join('') + '</select></div>' }
+    // Aceita o valor gravado pelo valor ou pelo nome da opção (ex.: "Feminino" -> F) e, se não houver opção igual,
+    // mostra o valor atual como opção marcada: salvar a ficha nunca apaga um dado importado.
+    function sel(id, rot, val, ops, vazio) {
+      var atual = String(val == null ? '' : val), achou = !atual
+      var h = ops.map(function (o) {
+        var v = Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : o
+        var marca = !achou && (String(v) === atual || String(t).toLowerCase() === atual.toLowerCase())
+        if (marca) achou = true
+        return '<option value="' + esc(v) + '"' + (marca ? ' selected' : '') + '>' + esc(t) + '</option>'
+      }).join('')
+      if (!achou) h += '<option value="' + esc(atual) + '" selected>' + esc(atual) + '</option>'
+      return '<div class="ag-f"><label>' + rot + '</label><select class="ag-in" id="' + pre + id + '">' + (vazio != null ? '<option value="">' + vazio + '</option>' : '') + h + '</select></div>'
+    }
     return '<div id="' + pre + 'root"><div id="' + pre + 'err"></div>' +
       '<div class="ag-tabs" id="' + pre + 'tabs"><div class="ag-tab on" data-sec="dados">Dados pessoais</div><div class="ag-tab" data-sec="contato">Contato e endereço</div><div class="ag-tab" data-sec="comp">Complemento</div></div>' +
       '<div data-secbox="dados">' +
@@ -118,12 +131,14 @@
       '</div>' +
       '<div data-secbox="contato" style="display:none">' +
         '<div class="ag-row c3">' + inp('telefone', 'Celular', p.telefone, ' placeholder="(67) 9 9999-9999"') + inp('whatsapp', 'WhatsApp (se diferente)', p.whatsapp) + inp('fone_fixo', 'Telefone fixo', p.fone_fixo) + '</div>' +
+        inp('outros_telefones', 'Outros telefones', p.outros_telefones, ' placeholder="Recado, trabalho, familiar"') +
         '<div class="ag-row c2">' + inp('email', 'E-mail', p.email, ' type="email"') + '<div class="ag-f"><label>&nbsp;</label><label class="ag-chk"><input type="checkbox" id="' + pre + 'sem_email"' + (p.sem_email ? ' checked' : '') + '> Não possui e-mail</label></div></div>' +
         '<div class="ag-row c4">' + inp('cep', 'CEP', p.cep) + '<div style="grid-column:span 2">' + inp('endereco', 'Endereço', p.endereco) + '</div>' + inp('numero', 'Número', p.numero) + '</div>' +
         '<div class="ag-row c4">' + inp('complemento', 'Complemento', p.complemento) + inp('bairro', 'Bairro', p.bairro) + inp('cidade', 'Cidade', p.cidade) + sel('uf', 'UF', p.uf, UFS, '—') + '</div>' +
       '</div>' +
       '<div data-secbox="comp" style="display:none">' +
         '<div class="ag-row c2">' + inp('profissao', 'Profissão', p.profissao) + inp('local_trabalho', 'Local de trabalho', p.local_trabalho) + '</div>' +
+        '<div class="ag-row c2">' + sel('escolaridade', 'Escolaridade', p.escolaridade, ESCOLARIDADE, '—') + '<div></div></div>' +
         '<div class="ag-row c2">' + inp('mae', 'Nome da mãe', p.mae) + inp('pai', 'Nome do pai', p.pai) + '</div>' +
         '<div class="ag-row c2">' + inp('responsavel_nome', 'Responsável legal', p.responsavel_nome, ' placeholder="Para menores ou tutelados"') + inp('responsavel_cpf', 'CPF do responsável', p.responsavel_cpf) + '</div>' +
       '</div></div>'
@@ -174,7 +189,7 @@
 
   function coletar(pre, getInd) {
     var campos = ['nome', 'apelido', 'cpf', 'rg', 'data_nascimento', 'sexo', 'estado_civil', 'como_conheceu', 'convenio', 'numero_convenio', 'alerta_medico', 'observacoes',
-      'telefone', 'whatsapp', 'fone_fixo', 'email', 'cep', 'endereco', 'numero', 'complemento', 'bairro', 'cidade', 'uf', 'profissao', 'local_trabalho', 'mae', 'pai', 'responsavel_nome', 'responsavel_cpf']
+      'telefone', 'whatsapp', 'fone_fixo', 'outros_telefones', 'email', 'cep', 'endereco', 'numero', 'complemento', 'bairro', 'cidade', 'uf', 'profissao', 'local_trabalho', 'escolaridade', 'mae', 'pai', 'responsavel_nome', 'responsavel_cpf']
     var o = {}
     campos.forEach(function (c) { var i = el(pre + c); if (i) o[c] = i.value.trim() })
     o.sem_email = el(pre + 'sem_email').checked
@@ -237,10 +252,10 @@
   function pacImprimir() {
     var p = pacAtual(); if (!p) return
     var linhas = [['Nome', p.nome], ['Apelido', p.apelido], ['CPF', p.cpf], ['RG', p.rg], ['Nascimento', br(p.data_nascimento) + (p.data_nascimento ? ' (' + idade(p.data_nascimento) + ')' : '')],
-      ['Celular', p.telefone], ['WhatsApp', p.whatsapp], ['Telefone fixo', p.fone_fixo], ['E-mail', p.email],
+      ['Celular', p.telefone], ['WhatsApp', p.whatsapp], ['Telefone fixo', p.fone_fixo], ['Outros telefones', p.outros_telefones], ['E-mail', p.email],
       ['Endereço', [p.endereco, p.numero, p.complemento, p.bairro, p.cidade && (p.cidade + (p.uf ? '/' + p.uf : '')), p.cep].filter(Boolean).join(', ')],
       ['Convênio', [p.convenio, p.numero_convenio].filter(Boolean).join(' — ')], ['Como conheceu', p.como_conheceu + (p.indicado_por_nome ? ': ' + p.indicado_por_nome : '')],
-      ['Profissão', p.profissao], ['Mãe', p.mae], ['Pai', p.pai], ['Responsável legal', [p.responsavel_nome, p.responsavel_cpf].filter(Boolean).join(' — ')],
+      ['Profissão', p.profissao], ['Escolaridade', p.escolaridade], ['Mãe', p.mae], ['Pai', p.pai], ['Responsável legal', [p.responsavel_nome, p.responsavel_cpf].filter(Boolean).join(' — ')],
       ['Alerta médico', p.alerta_medico], ['Observações', p.observacoes]].filter(function (l) { return l[1] })
     var w = window.open('', '_blank'); if (!w) return alert('Permita pop-ups para imprimir.')
     w.document.write('<html><head><title>' + esc(p.nome) + '</title><style>body{font-family:Roboto,Arial,sans-serif;color:#212121;padding:24px}h2{font-weight:500}td{padding:6px 10px;border-bottom:1px solid #EEE;font-size:13px;vertical-align:top}td:first-child{color:#757575;width:180px}</style></head><body>' +
@@ -264,9 +279,9 @@
     function infos() {
       if (sec === 'cad') return kv('Nascimento', br(p.data_nascimento) + (p.data_nascimento ? ' · ' + idade(p.data_nascimento) : '')) + kv('CPF', p.cpf) + kv('RG', p.rg) + kv('Como conheceu', (p.como_conheceu || '') + (p.indicado_por_nome ? ' — ' + p.indicado_por_nome : '')) +
         kv('Convênio', [p.convenio, p.numero_convenio].filter(Boolean).join(' · ')) + kv('Cadastrado em', br(p.criado_em)) + kv('Observações', p.observacoes)
-      if (sec === 'con') return kv('Celular', p.telefone) + kv('WhatsApp', p.whatsapp) + kv('Telefone fixo', p.fone_fixo) + kv('E-mail', p.email || (p.sem_email ? 'Não possui' : '')) +
+      if (sec === 'con') return kv('Celular', p.telefone) + kv('WhatsApp', p.whatsapp) + kv('Telefone fixo', p.fone_fixo) + kv('Outros telefones', p.outros_telefones) + kv('E-mail', p.email || (p.sem_email ? 'Não possui' : '')) +
         kv('Endereço', [p.endereco, p.numero].filter(Boolean).join(', ')) + kv('Bairro / cidade', [p.bairro, p.cidade && (p.cidade + (p.uf ? '/' + p.uf : ''))].filter(Boolean).join(' · ')) + kv('CEP', p.cep)
-      return kv('Profissão', p.profissao) + kv('Local de trabalho', p.local_trabalho) + kv('Mãe', p.mae) + kv('Pai', p.pai) + kv('Responsável legal', [p.responsavel_nome, p.responsavel_cpf].filter(Boolean).join(' · '))
+      return kv('Profissão', p.profissao) + kv('Local de trabalho', p.local_trabalho) + kv('Escolaridade', p.escolaridade) + kv('Mãe', p.mae) + kv('Pai', p.pai) + kv('Responsável legal', [p.responsavel_nome, p.responsavel_cpf].filter(Boolean).join(' · '))
     }
     var prox = r.proximos[0]
     box.innerHTML =
