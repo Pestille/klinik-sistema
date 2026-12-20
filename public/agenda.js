@@ -68,7 +68,8 @@
       CategoryDescription: a.tipo || '', categoria_id: a.categoria_id, cadeira_id: a.cadeira_id || null, status: a.status || 'agendado',
       procedureName: a.procedimento || '', observations: a.observacoes || '', primeira_consulta: a.primeira_consulta,
       serie_id: a.serie_id, criado_por_nome: a.criado_por_nome, criado_em: a.criado_em,
-      confirmacao_envio: a.confirmacao_envio, canal_envio: a.canal_envio
+      confirmacao_envio: a.confirmacao_envio, canal_envio: a.canal_envio,
+      motivo_cancelamento: a.motivo_cancelamento || '', cancelado_por: a.cancelado_por || '', cancelado_em: a.cancelado_em || ''
     }
   }
 
@@ -556,6 +557,7 @@
       '<div class="ag-pop-row" id="ag-pop-procs"></div>' +
       '<div class="ag-pop-row" id="ag-pop-marc"><div class="lbl">Marcadores</div><span style="color:var(--text3)">…</span></div>' +
       (a.observations ? '<div class="ag-pop-row"><div class="lbl">Observações</div>' + esc(a.observations) + '</div>' : '') +
+      (desmarcado(a) && (a.motivo_cancelamento || a.cancelado_por) ? '<div class="ag-pop-row"><div class="lbl">Desmarcação</div>' + esc([({ paciente: 'Pelo paciente', profissional: 'Pela clínica' })[a.cancelado_por] || '', a.cancelado_em ? br(String(a.cancelado_em).slice(0, 10)) : '', a.motivo_cancelamento].filter(Boolean).join(' · ')) + '</div>' : '') +
       '<div class="ag-pop-foot"><span>' + (a.criado_por_nome ? 'Agendado por ' + esc(a.criado_por_nome) + (a.criado_em ? ' em ' + br(a.criado_em) + ' ' + String(a.criado_em).slice(11, 16) : '') : 'Agendamento #' + a.id) + (a.serie_id ? ' · série' : '') + '</span>' +
         '<select class="ag-sel" id="ag-pop-status" style="border-color:' + st.cor + '">' +
         STATUS.map(function (s) { return '<option value="' + s[0] + '"' + (s[0] === a.status || (s[0] === 'desmarcado' && a.status === 'cancelado') ? ' selected' : '') + '>' + s[1] + '</option>' }).join('') +

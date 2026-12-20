@@ -119,7 +119,7 @@
         '<div class="fn-dia-k">' + (ven ? '<span>Vendas ' + moeda(ven) + '</span>' : '') + (ent ? '<span class="ok">+ ' + moeda(ent) + '</span>' : '') + (sai ? '<span class="err">- ' + moeda(sai) + '</span>' : '') + '</div></div>' +
         '<div class="fn-dia-b"><div class="oc-scroll"><table class="pc-tbl"><thead><tr><th>Hora</th><th>Tipo</th><th class="hide-sm">Forma</th><th>Descrição</th><th class="hide-sm">Paciente</th><th style="text-align:right">Valor</th><th></th></tr></thead><tbody>' +
         ms.map(function (m) {
-          return '<tr><td>' + esc(m.hora || '—') + '</td><td><span class="pc-badge ' + TIPO_COR[m.tipo] + '">' + TIPO_NOME[m.tipo] + '</span></td><td class="hide-sm">' + esc(m.forma || '—') + '</td>' +
+          return '<tr><td>' + esc(m.hora || '—') + '</td><td><span class="pc-badge ' + TIPO_COR[m.tipo] + '">' + TIPO_NOME[m.tipo] + '</span></td><td class="hide-sm">' + esc(m.forma || '—') + (m.cartao ? '<div style="font-size:12px;color:var(--text3)">' + esc(m.cartao) + '</div>' : '') + '</td>' +
             '<td>' + esc(m.descricao || '') + (m.categoria ? '<div class="ag-hint" style="margin:0">' + esc(m.categoria) + '</div>' : '') + '</td><td class="hide-sm">' + linkPac(m.paciente_id, m.paciente_nome) + '</td>' +
             '<td class="fn-num ' + (m.tipo === 'saida' ? 'err' : m.tipo === 'entrada' ? 'ok' : '') + '">' + (m.tipo === 'saida' ? '- ' : '') + moeda(m.valor) + '</td>' +
             '<td style="text-align:right;white-space:nowrap">' + (m.editavel && pode('financeiro.conta_corrente') ? '<button class="btn btn-sm" data-ed="' + esc(m.id) + '">Editar</button>' : '') + '</td></tr>'
@@ -457,7 +457,7 @@
         d.itens.map(function (i) {
           var s = SIT_R[i.situacao]
           return '<tr><td><span class="pc-badge ' + s[1] + '">' + s[0] + '</span>' + (i.pagamento ? '<div class="ag-hint" style="margin:2px 0 0">em ' + br(i.pagamento) + '</div>' : '') + '</td><td>' + br(i.vencimento) + '</td><td>' + linkPac(i.paciente_id, i.paciente_nome) + '</td>' +
-            '<td class="hide-sm">' + esc(i.descricao) + '</td><td class="hide-sm">' + esc(i.forma) + '</td><td class="fn-num">' + moeda(i.valor) + '</td><td style="text-align:right;white-space:nowrap">' +
+            '<td class="hide-sm">' + esc(i.descricao) + '</td><td class="hide-sm">' + esc(i.forma) + (i.cartao ? '<div style="font-size:12px;color:var(--text3)">' + esc(i.cartao) + '</div>' : '') + '</td><td class="fn-num">' + moeda(i.valor) + '</td><td style="text-align:right;white-space:nowrap">' +
             (i.origem === 'sem_checkout' ? (window.gerarParcelasRetroativo ? '<button class="btn btn-sm" data-ck="' + i.id + '" data-pac="' + i.paciente_id + '">Definir pagamento</button>' : '') : i.situacao !== 'pago' ? ((i.origem === 'parcela' || i.origem === 'avulso' || i.origem === 'plano') && pode('financeiro.dar_baixa') ? '<button class="btn btn-sm btn-primary" data-rec="' + i.id + '" data-org="' + i.origem + '">Receber</button>' : i.origem === 'cobranca' ? '<span class="ag-hint" style="margin:0">via Asaas</span>' : '') : '') + '</td></tr>'
         }).join('') + '</tbody><tfoot><tr><td colspan="5"><b>Total</b></td><td class="fn-num"><b>' + moeda(total) + '</b></td><td></td></tr></tfoot></table></div></div>' : vazio('Nada a receber no período.'))
     ligarPacientes(res)
