@@ -4713,7 +4713,7 @@ async function renderProfConfigComissao(p){
   try{
     var d=await apiData('comissoes-config',{profissional_id:profId})
     var configs=d.configs||[]
-    var tabelas=['PARTICULAR','CASSEMS','SULAMERICA','VIVENTERIS','PREVIDENT','TODAS']
+    var tabelas=(ST.tabelasPreco||[]).filter(function(t){return t.ativo}).map(function(t){return t.nome});if(!tabelas.length)tabelas=['PARTICULAR'];tabelas.push('TODAS')
     var momentoLabel={'aprovacao':'Aprovação','execucao':'Execução','checkout':'Check Out','recebimento':'Recebimento'}
     var tipoLabel={'percentual':'Percentual','fixo':'Valor Fixo'}
 
@@ -4726,7 +4726,7 @@ async function renderProfConfigComissao(p){
     else{
       html+='<table class="tbl" style="width:100%"><thead><tr><th>Tabela de Preço</th><th>Momento</th><th>Tipo</th><th>Valor</th><th>Opções</th><th>Válido desde</th><th>Válido até</th><th>Editado por</th><th>Ações</th></tr></thead><tbody>'
       configs.forEach(function(c){
-        var valStr=c.tipo==='percentual'?('Geral '+c.valor+'%'+(c.percentual_plano!==null&&c.percentual_plano!==undefined&&c.percentual_plano!==''?' · Plano '+c.percentual_plano+'%':'')):fmtBrl(c.valor)
+        var temPl=c.percentual_plano!==null&&c.percentual_plano!==undefined&&c.percentual_plano!=='';var valStr=c.tipo==='percentual'?('Geral '+c.valor+'%'+(temPl?' · Plano '+c.percentual_plano+'%':'')):(temPl?'Particular '+fmtBrl(c.valor)+' · Plano '+fmtBrl(c.percentual_plano):fmtBrl(c.valor))
         html+='<tr><td><span class="badge badge-blue">'+(c.tabela_preco||'PARTICULAR')+'</span></td><td>'+(momentoLabel[c.momento]||c.momento)+'</td><td>'+(tipoLabel[c.tipo]||c.tipo)+'</td><td style="font-weight:600;color:#1B5E3B">'+valStr+'</td><td style="font-size:12px;color:var(--text3)">'+comOpcoesTxt(c)+'</td><td>'+(c.valido_desde?fmtDt(c.valido_desde):'—')+'</td><td>'+(c.valido_ate?fmtDt(c.valido_ate):'—')+'</td><td style="font-size:12px;color:var(--text3)">'+(c.editado_por||'—')+'</td><td style="white-space:nowrap">'+(c.tipo==='percentual'?'<button onclick="abrirComEspecialidade('+c.id+','+profId+')" title="Comissão por especialidade" style="background:transparent;color:#034030;border:1px solid #2E7D52;border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:Roboto,sans-serif;margin-right:4px">Especialidade'+(Number(c.n_especialidades)?' ('+c.n_especialidades+')':'')+'</button>':'')+'<button onclick="excluirComConfig('+c.id+','+profId+')" style="background:transparent;color:var(--red);border:1px solid var(--red);border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:Roboto,sans-serif">Excluir</button></td></tr>'
       })
       html+='</tbody></table>'
@@ -4738,7 +4738,7 @@ async function renderProfConfigComissao(p){
 
 function abrirModalComConfig(profId){
   var old=document.getElementById('modal-com-config');if(old)old.remove()
-  var tabelas=['PARTICULAR','CASSEMS','SULAMERICA','VIVENTERIS','PREVIDENT','TODAS']
+  var tabelas=(ST.tabelasPreco||[]).filter(function(t){return t.ativo}).map(function(t){return t.nome});if(!tabelas.length)tabelas=['PARTICULAR'];tabelas.push('TODAS')
   var m=document.createElement('div')
   m.id='modal-com-config'
   m.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:10001;display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease'
@@ -4754,7 +4754,7 @@ function abrirModalComConfig(profId){
         '<div><label id="cc-valor-lbl" style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Comissão Geral (%)</label><input id="cc-valor" type="number" step="0.01" placeholder="Ex: 30 para 30%" style="width:100%;border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;color:var(--text);outline:none;box-sizing:border-box"></div>'+
       '</div>'+
       '<div id="cc-plano-box" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px"><div></div>'+
-        '<div><label style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Comissão Plano (%)</label><input id="cc-plano" type="number" min="0" max="100" step="0.01" placeholder="Igual à Geral" style="width:100%;border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;color:var(--text);outline:none;box-sizing:border-box"></div>'+
+        '<div><label id="cc-plano-lbl" style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Comissão Plano (%)</label><input id="cc-plano" type="number" min="0" step="0.01" placeholder="Igual à Geral" style="width:100%;border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;color:var(--text);outline:none;box-sizing:border-box"></div>'+
       '</div>'+
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">'+
         '<div><label style="display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Válido desde</label><input id="cc-desde" type="date" value="'+new Date().toISOString().slice(0,10)+'" style="width:100%;border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;color:var(--text);outline:none;box-sizing:border-box"></div>'+
@@ -4777,7 +4777,7 @@ function abrirModalComConfig(profId){
   var sel=document.getElementById('cc-momento')
   sel.onchange=function(){document.getElementById('cc-rec-opc').style.display=sel.value==='recebimento'?'block':'none'}
   var tp=document.getElementById('cc-tipo')
-  tp.onchange=function(){var pc=tp.value==='percentual';document.getElementById('cc-plano-box').style.display=pc?'grid':'none';document.getElementById('cc-valor-lbl').textContent=pc?'Comissão Geral (%)':'Valor (R$)'}
+  tp.onchange=function(){var pc=tp.value==='percentual';document.getElementById('cc-plano-lbl').textContent=pc?'Comissão Plano (%)':'Valor no plano (R$)';document.getElementById('cc-plano').placeholder=pc?'Igual à Geral':'Igual ao particular';document.getElementById('cc-valor-lbl').textContent=pc?'Comissão Geral (%)':'Valor particular (R$)'}
 }
 
 function comOpcoesTxt(c){
@@ -4800,7 +4800,7 @@ async function salvarComConfig(profId){
   try{
     var r=await apiPost('comissoes-config',{profissional_id:profId,tabela_preco:tabela,momento:momento,tipo:tipo,valor:parseFloat(valor),valido_desde:desde,valido_ate:ate,editado_por:(ST.user||{}).nome||'',
       requer_aprovacao:document.getElementById('cc-aprov').checked?1:0,descontar_taxas:document.getElementById('cc-taxas').checked?1:0,imposto_pct:parseFloat(document.getElementById('cc-imposto').value)||0,
-      percentual_plano:tipo==='percentual'?document.getElementById('cc-plano').value:'',data_pagamento_cartao:momento==='recebimento'&&document.getElementById('cc-cartao').checked?1:0})
+      percentual_plano:document.getElementById('cc-plano').value,data_pagamento_cartao:momento==='recebimento'&&document.getElementById('cc-cartao').checked?1:0})
     if(r.success){document.getElementById('modal-com-config').remove();renderProfConfigComissao(_profDetData)}
     else alert(r.error||'Erro')
   }catch(e){alert('Erro: '+e.message)}

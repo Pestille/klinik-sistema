@@ -1858,12 +1858,19 @@ async function handlerInterno(req, res, cap) {
                 var aoPacNome = ''
                 if (aoPacId) { var aoPn = await client.execute({ sql: "SELECT nome FROM pacientes WHERE id=? AND clinica_id=?", args: [aoPacId, clinica_id] }); if (aoPn.rows.length) aoPacNome = aoPn.rows[0].nome }
 
+                var aoAprov = null
+                if (ao.profissional_aprovador_id) {
+                    var aoAp = await client.execute({ sql: "SELECT id, nome FROM profissionais WHERE id=? AND clinica_id=?", args: [ao.profissional_aprovador_id, clinica_id] })
+                    if (aoAp.rows.length) aoAprov = { id: Number(aoAp.rows[0].id), nome: aoAp.rows[0].nome || '' }
+                }
                 var aoItens = await client.execute({ sql: "SELECT * FROM orcamento_itens WHERE orcamento_id=? AND clinica_id=?", args: [ao.id, clinica_id] })
                 for (var aoi = 0; aoi < aoItens.rows.length; aoi++) {
                     var aoItem = aoItens.rows[aoi]
-                    var aoProfId = aoItem.profissional_id
+                    // Comissão de venda: vai para quem aprovou (escolhido na tela de aprovação);
+                    // sem aprovador informado, fica com o profissional do procedimento, como antes.
+                    var aoProfId = aoAprov ? aoAprov.id : aoItem.profissional_id
                     if (!aoProfId) continue
-                    var aoProfNome = aoItem.profissional_nome || ''
+                    var aoProfNome = aoAprov ? aoAprov.nome : (aoItem.profissional_nome || '')
                     if (!aoProfNome) { var aoProfN = await client.execute({ sql: "SELECT nome FROM profissionais WHERE id=? AND clinica_id=?", args: [aoProfId, clinica_id] }); if (aoProfN.rows.length) aoProfNome = aoProfN.rows[0].nome }
                     await gerarComissao(client, { clinica_id: clinica_id, momento: 'aprovacao', data: new Date(Date.now() - 4 * 3600 * 1000).toISOString().slice(0, 10), item: aoItem, profissional_id: aoProfId, profissional_nome: aoProfNome, orcamento_id: ao.id, paciente_id: aoPacId, paciente_nome: aoPacNome, tabela: aoTabela })
                 }
@@ -2659,8 +2666,10 @@ async function handlerInterno(req, res, cap) {
                 var ccRec = cc.momento === 'recebimento'
                 var ccOpc = [cc.requer_aprovacao ? 1 : 0, ccRec && cc.descontar_taxas ? 1 : 0, ccRec ? ccImp : 0]
                 if (cc.data_pagamento_cartao && !ccRec) return res.status(400).json({ success: false, error: 'A opção "Considerar data de pagamento para Cartão de Crédito" só pode ser utilizada quando o momento da comissão for "No recebimento do pagamento".' })
-                var ccPlano = cc.percentual_plano === '' || cc.percentual_plano === null || cc.percentual_plano === undefined || cc.tipo !== 'percentual' ? null : parseFloat(cc.percentual_plano)
-                if (ccPlano !== null && !(ccPlano >= 0 && ccPlano <= 100)) return res.status(400).json({ success: false, error: 'Comissão Plano deve ficar entre 0 e 100%' })
+                // Percentual: Comissão Plano (%). Valor fixo: valor no plano (R$). Vazio = igual ao particular.
+                var ccPlano = cc.percentual_plano === '' || cc.percentual_plano === null || cc.percentual_plano === undefined ? null : parseFloat(cc.percentual_plano)
+                if (ccPlano !== null && cc.tipo === 'percentual' && !(ccPlano >= 0 && ccPlano <= 100)) return res.status(400).json({ success: false, error: 'Comissão Plano deve ficar entre 0 e 100%' })
+                if (ccPlano !== null && cc.tipo !== 'percentual' && !(ccPlano >= 0)) return res.status(400).json({ success: false, error: 'Valor no plano inválido' })
                 var ccExtra = [ccPlano, ccRec && cc.data_pagamento_cartao ? 1 : 0]
                 if (cc.id) {
                     await client.execute({ sql: "UPDATE comissoes_config SET tabela_preco=?, momento=?, tipo=?, valor=?, valido_desde=?, valido_ate=?, editado_por=?, requer_aprovacao=?, descontar_taxas=?, imposto_pct=? WHERE id=? AND clinica_id=?", args: [cc.tabela_preco || 'PARTICULAR', cc.momento, cc.tipo, parseFloat(cc.valor), cc.valido_desde || '', cc.valido_ate || '', cc.editado_por || ''].concat(ccOpc, [cc.id, clinica_id]) })
