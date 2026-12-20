@@ -31,6 +31,7 @@ var rotasImportar = require('../lib/rotas/importar')
 var rotasCelular = require('../lib/rotas/celular')
 var cfgLib = require('../lib/config')
 var { gerarComissao, comissaoRecebimentoSegura, comissaoCheckoutSegura } = require('../lib/comissoes')
+var bonusMeta = require('../lib/bonus-meta')
 
 // Rota → recurso da matriz "Permissões por Perfil". String vale para qualquer
 // método; { GET, POST } quando leitura e escrita exigem recursos diferentes.
@@ -62,6 +63,7 @@ var ROTA_PERMISSAO = {
     'comissoes-relatorio': 'financeiro.comissoes', 'comissoes-pagar': 'financeiro.comissoes', 'comissoes-profissional': 'financeiro.comissoes',
     'comissoes-config': { GET: 'profissionais.acessar', POST: 'profissionais.editar', DELETE: 'profissionais.editar' },
     'comissoes-procedimento': { GET: 'profissionais.acessar', POST: 'profissionais.editar' },
+    'bonus-meta': { GET: 'financeiro.comissoes', POST: 'profissionais.editar' },
     'planos-recorrentes': 'financeiro.planos', 'planos-adesoes': 'financeiro.planos', 'plano-adesao': 'financeiro.planos', 'plano-uso': 'financeiro.planos', 'plano-parcela': 'financeiro.dar_baixa', 'plano-encargos': 'financeiro.dar_baixa',
     // Paciente
     'parcelas-paciente': 'pacientes.financeiro', 'parcelas-orcamento': 'pacientes.financeiro', 'cobrancas-paciente': 'pacientes.financeiro',
@@ -1923,6 +1925,8 @@ async function handlerInterno(req, res, cap) {
             if (daExec.length === 0) {
                 // TOTAL disapproval - no items executed
                 await client.execute({ sql: "UPDATE orcamentos SET status='desaprovado', motivo_reprovacao=?, updated_at=datetime('now') WHERE id=? AND clinica_id=?", args: [da.motivo, da.id, clinica_id] })
+                // Bônus por meta: a venda desaprovada sai do mês em que a desaprovação acontece
+                try { await bonusMeta.registrarEstorno(client, clinica_id, daO, (parseFloat(daO.valor_total) || 0) - (parseFloat(daO.desconto) || 0), new Date(Date.now() - 4 * 3600 * 1000).toISOString(), 'Desaprovação total: ' + da.motivo) } catch (e) { console.error('[bonus-meta] estorno: ' + e.message) }
 
                 // Cancel all parcelas
                 await client.execute({ sql: "UPDATE parcelas_orcamento SET status='cancelado', updated_at=datetime('now') WHERE orcamento_id=? AND clinica_id=? AND status='pendente'", args: [da.id, clinica_id] })
@@ -1962,6 +1966,7 @@ async function handlerInterno(req, res, cap) {
 
                 // Update orcamento with new total
                 await client.execute({ sql: "UPDATE orcamentos SET valor_total=?, motivo_reprovacao=?, updated_at=datetime('now') WHERE id=? AND clinica_id=?", args: [daNovoTotal, 'Desaprovação parcial: ' + da.motivo, da.id, clinica_id] })
+                try { await bonusMeta.registrarEstorno(client, clinica_id, daO, (parseFloat(daO.valor_total) || 0) - daNovoTotal, new Date(Date.now() - 4 * 3600 * 1000).toISOString(), 'Desaprovação parcial: ' + da.motivo) } catch (e) { console.error('[bonus-meta] estorno: ' + e.message) }
 
                 // Cancel non-executed item commissions
                 for (var dai = 0; dai < daNaoExec.length; dai++) {
@@ -2695,6 +2700,36 @@ async function handlerInterno(req, res, cap) {
             } catch(ccErr) { return res.status(200).json({ success: true, configs: [], error_debug: ccErr.message }) }
         }
 
+        // ── BONUS-META (bônus por meta de venda do profissional) ─────
+        if (route === 'bonus-meta') {
+            if (req.method === 'POST') {
+                var bm = req.body || {}
+                if (bm.action === 'delete') {
+                    var bmx = parseInt(bm.id) || 0
+                    if (!bmx) return res.status(400).json({ success: false, error: 'id obrigatório' })
+                    var bmDel = await client.execute({ sql: "DELETE FROM bonus_meta_config WHERE id=? AND clinica_id=?", args: [bmx, clinica_id] })
+                    return bmDel.rowsAffected ? res.status(200).json({ success: true }) : res.status(404).json({ success: false, error: 'Regra não encontrada' })
+                }
+                var bmProf = parseInt(bm.profissional_id) || 0, bmMeta = Number(bm.meta)
+                if (!bmProf) return res.status(400).json({ success: false, error: 'Informe o profissional' })
+                if (!(bmMeta > 0)) return res.status(400).json({ success: false, error: 'Informe a meta do mês' })
+                var bmFx = bonusMeta.faixasDe({ faixas: bm.faixas })
+                if (!bmFx.length) return res.status(400).json({ success: false, error: 'Informe pelo menos uma faixa de bônus' })
+                var bmNums = ['passo', 'incremento', 'trimestral_pct', 'semestral_pct', 'anual_pct'].map(function (k) { var v = bm[k]; return v === '' || v === null || v === undefined ? null : Number(v) })
+                if (bmNums.some(function (v) { return v !== null && !(v >= 0) })) return res.status(400).json({ success: false, error: 'Valores inválidos' })
+                if (bm.valido_ate && bm.valido_desde && bm.valido_ate < bm.valido_desde) return res.status(400).json({ success: false, error: 'A data final é anterior à inicial' })
+                var bmPr = await client.execute({ sql: "SELECT id FROM profissionais WHERE id=? AND clinica_id=?", args: [bmProf, clinica_id] })
+                if (!bmPr.rows.length) return res.status(404).json({ success: false, error: 'Profissional não encontrado' })
+                var bmIns = await client.execute({ sql: "INSERT INTO bonus_meta_config(clinica_id,profissional_id,meta,faixas,passo,incremento,trimestral_pct,semestral_pct,anual_pct,valido_desde,valido_ate,observacao,editado_por) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    args: [clinica_id, bmProf, bmMeta, JSON.stringify(bmFx)].concat(bmNums).concat([bm.valido_desde || '', bm.valido_ate || '', String(bm.observacao || '').slice(0, 500), auth.nome || '']) })
+                return res.status(200).json({ success: true, id: Number(bmIns.lastInsertRowid) })
+            }
+            var bmP = parseInt(q.profissional_id) || 0
+            if (!bmP) return res.status(400).json({ success: false, error: 'profissional_id obrigatório' })
+            var bmR = await bonusMeta.resultadoAno(client, clinica_id, bmP, parseInt(q.ano) || new Date(Date.now() - 4 * 3600 * 1000).getUTCFullYear())
+            return res.status(200).json({ success: true, resultado: bmR })
+        }
+
         // ── COMISSOES-PROCEDIMENTO (valor fixo por procedimento) ─────
         if (route === 'comissoes-procedimento') {
             if (req.method === 'POST') {
@@ -2708,10 +2743,12 @@ async function handlerInterno(req, res, cap) {
                 var cpProf = parseInt(cp.profissional_id) || 0, cpNome = String(cp.procedimento_nome || '').trim().slice(0, 200), cpValor = Number(cp.valor)
                 if (!cpProf || !cpNome) return res.status(400).json({ success: false, error: 'Informe o profissional e o procedimento' })
                 if (!isFinite(cpValor) || cpValor < 0) return res.status(400).json({ success: false, error: 'Valor inválido' })
+                var cpInd = cp.valor_indicacao === '' || cp.valor_indicacao === null || cp.valor_indicacao === undefined ? null : Number(cp.valor_indicacao)
+                if (cpInd !== null && (!isFinite(cpInd) || cpInd < 0)) return res.status(400).json({ success: false, error: 'Valor de indicação inválido' })
                 if (cp.valido_ate && cp.valido_desde && cp.valido_ate < cp.valido_desde) return res.status(400).json({ success: false, error: 'A data final é anterior à inicial' })
                 var cpPr = await client.execute({ sql: "SELECT id FROM profissionais WHERE id=? AND clinica_id=?", args: [cpProf, clinica_id] })
                 if (!cpPr.rows.length) return res.status(404).json({ success: false, error: 'Profissional não encontrado' })
-                var cpIns = await client.execute({ sql: "INSERT INTO comissoes_procedimento(clinica_id,profissional_id,tabela_preco,procedimento_nome,valor,valido_desde,valido_ate,editado_por) VALUES(?,?,?,?,?,?,?,?)", args: [clinica_id, cpProf, String(cp.tabela_preco || 'TODAS').slice(0, 60), cpNome, Math.round(cpValor * 100) / 100, cp.valido_desde || '', cp.valido_ate || '', auth.nome || ''] })
+                var cpIns = await client.execute({ sql: "INSERT INTO comissoes_procedimento(clinica_id,profissional_id,tabela_preco,procedimento_nome,valor,valor_indicacao,valido_desde,valido_ate,editado_por) VALUES(?,?,?,?,?,?,?,?,?)", args: [clinica_id, cpProf, String(cp.tabela_preco || 'TODAS').slice(0, 60), cpNome, Math.round(cpValor * 100) / 100, cpInd === null ? null : Math.round(cpInd * 100) / 100, cp.valido_desde || '', cp.valido_ate || '', auth.nome || ''] })
                 return res.status(200).json({ success: true, id: Number(cpIns.lastInsertRowid) })
             }
             var cpLista = await client.execute({ sql: "SELECT * FROM comissoes_procedimento WHERE clinica_id=? AND profissional_id=? ORDER BY procedimento_nome, tabela_preco, valido_desde DESC", args: [clinica_id, parseInt(q.profissional_id) || 0] })

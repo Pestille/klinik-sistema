@@ -4732,7 +4732,7 @@ async function renderProfConfigComissao(p){
       html+='</tbody></table>'
     }
     el.innerHTML=html
-    if(window.renderComissaoProcedimento)window.renderComissaoProcedimento(el,profId,tabelas)
+    if(window.renderComissaoProcedimento)window.renderComissaoProcedimento(el,profId,tabelas);if(window.renderBonusMeta)window.renderBonusMeta(el,profId)
   }catch(e){el.innerHTML='<div style="color:#D32F2F;padding:20px">'+e.message+'</div>'}
 }
 

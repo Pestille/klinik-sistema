@@ -125,6 +125,7 @@
         '<div class="ag-row c2"><div class="ag-f"><label>Canal preferido</label><select class="ag-in" id="' + pre + 'canal_preferido"><option value="">Sem preferência</option>' + [['whatsapp', 'WhatsApp'], ['ligacao', 'Ligação'], ['email', 'E-mail']].map(function (o) { return '<option value="' + o[0] + '"' + (p.canal_preferido === o[0] ? ' selected' : '') + '>' + o[1] + '</option>' }).join('') + '</select></div>' +
         '<div class="ag-f"><label>Campanhas e novidades</label><select class="ag-in" id="' + pre + 'aceita_marketing"><option value="1">Aceita receber</option><option value="0"' + (Number(p.aceita_marketing) === 0 ? ' selected' : '') + '>Não quer receber</option></select></div></div>' +
         '<div class="ag-f" id="' + pre + 'ind-box"' + (p.como_conheceu === 'Indicado por' ? '' : ' style="display:none"') + '><label>Indicado por</label><div id="' + pre + 'ind"></div></div>' +
+        '<div class="ag-row c2">' + sel('indicado_por_profissional_id', 'Trazido por dentista', p.indicado_por_profissional_id ? String(p.indicado_por_profissional_id) : '', (ST.profissionais || []).filter(function (x) { return x.ativo !== 0 || String(x.id) === String(p.indicado_por_profissional_id) }).map(function (x) { return [String(x.id), x.nome] }), 'Não') + '<div></div></div>' +
         '<div class="ag-row c2">' + inp('convenio', 'Plano / convênio', p.convenio) + inp('numero_convenio', 'Nº da carteirinha', p.numero_convenio) + '</div>' +
         '<div class="ag-f"><label>Alerta médico</label><input class="ag-in" id="' + pre + 'alerta_medico" value="' + esc(p.alerta_medico || '') + '" placeholder="Alergias, medicamentos, condições importantes"></div>' +
         '<div class="ag-f"><label>Observações</label><textarea class="ag-in" id="' + pre + 'observacoes" rows="2">' + esc(p.observacoes || '') + '</textarea></div>' +
@@ -193,6 +194,8 @@
     var o = {}
     campos.forEach(function (c) { var i = el(pre + c); if (i) o[c] = i.value.trim() })
     o.sem_email = el(pre + 'sem_email').checked
+    // Dentista que trouxe o paciente: define o valor "Indicação" da comissão por procedimento
+    if (el(pre + 'indicado_por_profissional_id')) o.indicado_por_profissional_id = parseInt(el(pre + 'indicado_por_profissional_id').value) || null
     if (el(pre + 'aceita_marketing')) { o.aceita_marketing = Number(el(pre + 'aceita_marketing').value); o.canal_preferido = el(pre + 'canal_preferido').value }
     var ind = o.como_conheceu === 'Indicado por' ? getInd() : null
     o.indicado_por_id = ind ? ind.id : null
