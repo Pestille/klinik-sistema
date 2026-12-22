@@ -88,7 +88,7 @@ var ROTA_PERMISSAO = {
     'aprovar-orcamento': 'pacientes.editar_orcamento', 'reprovar-orcamento': 'pacientes.editar_orcamento',
     'desaprovar-orcamento': 'pacientes.editar_orcamento', 'renegociar-orcamento': 'pacientes.editar_orcamento',
     'excluir-orcamento': 'pacientes.editar_orcamento',
-    'documentos-paciente': 'pacientes.documentos', 'salvar-documento': 'pacientes.documentos', 'excluir-documento': 'pacientes.documentos',
+    'documentos-paciente': 'pacientes.documentos', 'documento-arquivo': 'pacientes.documentos', 'salvar-documento': 'pacientes.documentos', 'excluir-documento': 'pacientes.documentos',
     'salvar-paciente': 'pacientes.editar_cadastro', 'salvar-paciente-edit': 'pacientes.editar_cadastro', 'salvar-foto-paciente': 'pacientes.editar_cadastro',
     // Agenda
     'salvar-agendamento': 'agenda.agendar_atendimento', 'excluir-agendamento': 'agenda.agendar_atendimento',
@@ -2009,12 +2009,29 @@ async function handlerInterno(req, res, cap) {
             if (!dpPacId) return res.status(400).json({ success: false, error: 'paciente_id obrigatório' })
             await client.execute("CREATE TABLE IF NOT EXISTS documentos (id INTEGER PRIMARY KEY AUTOINCREMENT, clinica_id INTEGER, paciente_id INTEGER, tipo TEXT, nome TEXT, descricao TEXT, url TEXT, created_at TEXT DEFAULT (datetime('now')))")
             try { await client.execute("ALTER TABLE documentos ADD COLUMN descricao TEXT") } catch(e) {}
-            if (q.tipo) {
-                var dpRows = await client.execute({ sql: "SELECT * FROM documentos WHERE paciente_id=? AND clinica_id=? AND tipo=? ORDER BY created_at DESC", args: [dpPacId, clinica_id, q.tipo] })
-                return res.status(200).json({ success: true, documentos: dpRows.rows })
+            // A resposta da Vercel tem limite (~4,5 MB): o arquivo vai junto até ~3 MB no total;
+            // os demais saem com sem_url=1 e a tela busca cada um em 'documento-arquivo'.
+            var dpSql = "SELECT id, clinica_id, paciente_id, tipo, nome, descricao, created_at, pasta, marcadores, LENGTH(url) tam FROM documentos WHERE paciente_id=? AND clinica_id=?" + (q.tipo ? " AND tipo=?" : "") + " ORDER BY created_at DESC"
+            var dpLista = (await client.execute({ sql: dpSql, args: q.tipo ? [dpPacId, clinica_id, q.tipo] : [dpPacId, clinica_id] })).rows.map(function (r) { return Object.assign({}, r) })
+            var dpOrc = 3000000, dpIds = []
+            dpLista.forEach(function (r) { var t = Number(r.tam) || 0; if (t <= dpOrc) { dpOrc -= t; dpIds.push(r.id) } else { r.url = null; r.sem_url = 1 } })
+            var dpUrls = {}
+            for (var dpi = 0; dpi < dpIds.length; dpi += 200) {
+                var dpLote = dpIds.slice(dpi, dpi + 200)
+                var dpU = await client.execute({ sql: "SELECT id, url FROM documentos WHERE clinica_id=? AND id IN (" + dpLote.map(function () { return '?' }).join(',') + ")", args: [clinica_id].concat(dpLote) })
+                dpU.rows.forEach(function (r) { dpUrls[r.id] = r.url })
             }
-            var dpRows2 = await client.execute({ sql: "SELECT * FROM documentos WHERE paciente_id=? AND clinica_id=? ORDER BY created_at DESC", args: [dpPacId, clinica_id] })
-            return res.status(200).json({ success: true, documentos: dpRows2.rows })
+            dpLista.forEach(function (r) { if (!r.sem_url) r.url = dpUrls[r.id] || null; delete r.tam })
+            return res.status(200).json({ success: true, documentos: dpLista })
+        }
+
+        // ── DOCUMENTO-ARQUIVO (um arquivo por vez) ────────────────
+        if (route === 'documento-arquivo') {
+            var daId = parseInt(q.id) || 0
+            if (!daId) return res.status(400).json({ success: false, error: 'id obrigatório' })
+            var daRow = (await client.execute({ sql: "SELECT id, paciente_id, tipo, nome, descricao, url FROM documentos WHERE id=? AND clinica_id=?", args: [daId, clinica_id] })).rows[0]
+            if (!daRow) return res.status(404).json({ success: false, error: 'Documento não encontrado' })
+            return res.status(200).json({ success: true, documento: daRow })
         }
 
         // ── SALVAR-DOCUMENTO ──────────────────────────────────────────

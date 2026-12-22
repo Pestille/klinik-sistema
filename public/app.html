@@ -1817,7 +1817,20 @@ async function apiData(rota,params){
   if(r.status===401){forceLogout();throw new Error('Sessão expirada')}
   if(r.status===403){var e403=await r.json().catch(function(){return {}});throw new Error(e403.error||'Sem permissão')}
   if(!r.ok)throw new Error('HTTP '+r.status)
-  return r.json()
+  var j=await r.json()
+  if(rota==='documentos-paciente'&&j&&Array.isArray(j.documentos))await _completarDocs(j.documentos)
+  return j
+}
+// Paciente com muitas fotos: a lista vem sem o arquivo das que passam do limite da resposta; busca uma a uma
+async function _completarDocs(docs){
+  var faltam=docs.filter(function(d){return d&&d.sem_url&&!d.url}),i=0
+  async function prox(){
+    while(i<faltam.length){
+      var d=faltam[i++]
+      try{var r=await fetch('/api/data?r=documento-arquivo&id='+encodeURIComponent(d.id),{headers:_apiHeaders()});if(r.ok){var j=await r.json();if(j&&j.documento)d.url=j.documento.url}}catch(e){}
+    }
+  }
+  await Promise.all([prox(),prox(),prox(),prox()])
 }
 async function apiPost(rota,body){
   var r=await fetch('/api/data?r='+rota,{method:'POST',headers:_apiHeaders(),body:JSON.stringify(body)})
@@ -9621,7 +9634,20 @@ async function apiData(rota,params){
   if(r.status===401){forceLogout();throw new Error('Sessão expirada')}
   if(r.status===403){var e403=await r.json().catch(function(){return {}});throw new Error(e403.error||'Sem permissão')}
   if(!r.ok)throw new Error('HTTP '+r.status)
-  return r.json()
+  var j=await r.json()
+  if(rota==='documentos-paciente'&&j&&Array.isArray(j.documentos))await _completarDocs(j.documentos)
+  return j
+}
+// Paciente com muitas fotos: a lista vem sem o arquivo das que passam do limite da resposta; busca uma a uma
+async function _completarDocs(docs){
+  var faltam=docs.filter(function(d){return d&&d.sem_url&&!d.url}),i=0
+  async function prox(){
+    while(i<faltam.length){
+      var d=faltam[i++]
+      try{var r=await fetch('/api/data?r=documento-arquivo&id='+encodeURIComponent(d.id),{headers:_apiHeaders()});if(r.ok){var j=await r.json();if(j&&j.documento)d.url=j.documento.url}}catch(e){}
+    }
+  }
+  await Promise.all([prox(),prox(),prox(),prox()])
 }
 async function apiPost(rota,body){
   var r=await fetch('/api/data?r='+rota,{method:'POST',headers:_apiHeaders(),body:JSON.stringify(body)})
