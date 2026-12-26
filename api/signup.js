@@ -2,11 +2,11 @@
 // Klinov — Campo Grande, MS
 // Actions:
 //   ?action=registrar → cadastra clínica + admin (trial 14 dias)
-//   ?action=lead      → registra lead do formulário da landing
+//   ?action=lead      → repassa à Dovex o pedido do formulário da landing
 
 var bcrypt = require('bcryptjs')
 var { getClient } = require('../lib/db')
-var { setCorsHeaders, checkRateLimit, escapeHtml } = require('../lib/middleware')
+var { setCorsHeaders, checkRateLimit } = require('../lib/middleware')
 
 async function enviarEmail(para, assunto, html) {
     var resendKey = process.env.RESEND_API_KEY || ''
@@ -37,7 +37,9 @@ function validarSenha(senha) {
     return null
 }
 
-async function handleLead(req, res, client) {
+var LEADS_DOVEX = 'https://app.dovex.com.br/api/signup?action=lead'
+
+async function handleLead(req, res) {
     var ip = (req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || 'unknown').split(',')[0].trim()
     if (!checkRateLimit('lead_' + ip, 5, 900000)) {
         return res.status(429).json({ ok:false, error:'Muitas tentativas. Tente novamente em alguns minutos.' })
@@ -56,38 +58,19 @@ async function handleLead(req, res, client) {
     if (!validarEmail(email))     return res.status(400).json({ ok:false, error:'Email inválido.' })
     if (!whatsapp || whatsapp.replace(/\D/g,'').length < 10) return res.status(400).json({ ok:false, error:'WhatsApp inválido.' })
 
+    // O Klinov é um produto da Dovex: quem recebe, guarda e responde o pedido é ela.
+    // Nada fica neste banco, que é o da clínica.
+    var FALHA = 'Não conseguimos registrar o seu pedido agora. Tente de novo em alguns minutos ou escreva para contato@dovex.com.br.'
     try {
-        await client.execute("CREATE TABLE IF NOT EXISTS leads (id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT, email TEXT, whatsapp TEXT, clinica TEXT, mensagem TEXT, ip TEXT, origem TEXT, criado_em TEXT DEFAULT (datetime('now')))")
-    } catch(e) { console.error('[lead] create table:', e.message) }
-
-    try {
-        await client.execute({
-            sql: "INSERT INTO leads (nome,email,whatsapp,clinica,mensagem,ip,origem) VALUES (?,?,?,?,?,?,?)",
-            args: [nome, email, whatsapp, clinica, mensagem, ip, 'landing']
+        var r = await fetch(LEADS_DOVEX, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(12000),
+            body: JSON.stringify({ nome: nome, email: email, whatsapp: whatsapp, clinica: clinica, mensagem: ('[klinov.com.br] ' + mensagem).slice(0, 500) })
         })
+        var d = await r.json().catch(function () { return {} })
+        if (!r.ok || !d.ok) { console.error('[lead] Dovex respondeu ' + r.status); return res.status(503).json({ ok:false, error: FALHA }) }
     } catch(e) {
-        console.error('[lead] insert:', e.message)
-    }
-
-    var destino = process.env.LEAD_EMAIL_TO || 'contato@klinov.com.br'
-    var html =
-        '<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1A1A1A">' +
-        '<h2 style="color:#034030;margin:0 0 16px">Novo lead — Klinov</h2>' +
-        '<table style="width:100%;border-collapse:collapse;font-size:14px">' +
-        '<tr><td style="padding:8px 0;color:#718096;width:120px">Nome</td><td style="padding:8px 0"><b>' + escapeHtml(nome) + '</b></td></tr>' +
-        '<tr><td style="padding:8px 0;color:#718096">Email</td><td style="padding:8px 0"><a href="mailto:' + escapeHtml(email) + '">' + escapeHtml(email) + '</a></td></tr>' +
-        '<tr><td style="padding:8px 0;color:#718096">WhatsApp</td><td style="padding:8px 0"><a href="https://wa.me/55' + escapeHtml(whatsapp.replace(/\D/g,'')) + '">' + escapeHtml(whatsapp) + '</a></td></tr>' +
-        '<tr><td style="padding:8px 0;color:#718096">Clínica</td><td style="padding:8px 0">' + escapeHtml(clinica || '—') + '</td></tr>' +
-        '<tr><td style="padding:8px 0;color:#718096;vertical-align:top">Mensagem</td><td style="padding:8px 0;white-space:pre-wrap">' + escapeHtml(mensagem || '—') + '</td></tr>' +
-        '<tr><td style="padding:8px 0;color:#718096">IP</td><td style="padding:8px 0;color:#718096">' + escapeHtml(ip) + '</td></tr>' +
-        '</table>' +
-        '<p style="margin-top:24px;padding-top:16px;border-top:1px solid #E2E8F0;color:#718096;font-size:12px">Recebido via landing page klinov.com.br</p>' +
-        '</div>'
-
-    try {
-        await enviarEmail(destino, 'Novo lead Klinov — ' + nome, html)
-    } catch(e) {
-        console.error('[lead] enviarEmail error:', e && e.message)
+        console.error('[lead] Dovex:', e.message)
+        return res.status(503).json({ ok:false, error: FALHA })
     }
 
     return res.status(200).json({ ok: true })
@@ -105,7 +88,7 @@ module.exports = async function handler(req, res) {
     // Public lead capture from landing page
     if (action === 'lead') {
         if (req.method !== 'POST') return res.status(405).json({ ok:false, error:'POST required' })
-        return await handleLead(req, res, client)
+        return await handleLead(req, res)
     }
 
     // Confirmação de e-mail do cadastro (link enviado por email)
