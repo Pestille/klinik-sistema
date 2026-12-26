@@ -7,7 +7,7 @@
 <meta name="description" content="Klinov: sistema de gestão para clínicas odontológicas. Agenda, prontuário, financeiro, orçamentos, comissões, WhatsApp e Alexa em uma única plataforma. Teste grátis por 14 dias.">
 <meta name="keywords" content="software odontologia, gestão clínica, sistema dentista, agenda dental, prontuário eletrônico, SaaS odontologia, clínica odontológica, DRE dentista, comissões dentista">
 <meta name="robots" content="index,follow">
-<meta name="author" content="Klinov">
+<meta name="author" content="Dovex.IA">
 <meta name="theme-color" content="#034030">
 <link rel="canonical" href="https://klinov.com.br/">
 
@@ -305,7 +305,7 @@ footer{background:#022B20;color:rgba(255,255,255,.66);padding:64px 0 28px}
     <p class="lead">Agenda, prontuário, financeiro, orçamentos, comissões, WhatsApp e assistente de voz em uma única plataforma. E todo dia o Klinov mostra quem a equipe precisa contatar.</p>
     <div class="hero-btns">
       <a href="#contato" class="btn btn-cta">Agendar demonstração<svg width="18" height="18"><use href="#i-seta"/></svg></a>
-      <a href="/app" class="btn btn-ghost">Começar 14 dias grátis</a>
+      <a href="#contato" class="btn btn-ghost" data-teste>Começar 14 dias grátis</a>
     </div>
     <div class="hero-nota">Sem cartão de crédito · Sem fidelidade · Funciona no navegador</div>
     <div class="hero-shot rev">
@@ -554,7 +554,7 @@ footer{background:#022B20;color:rgba(255,255,255,.66);padding:64px 0 28px}
       <div><label for="f-msg">Como podemos ajudar?</label><textarea id="f-msg" name="mensagem" maxlength="500" placeholder="Quantos profissionais, sistema atual, maior desafio..."></textarea></div>
       <div class="lead-msg" id="leadMsg"></div>
       <button type="submit" id="leadBtn" class="btn btn-cta">Solicitar demonstração</button>
-      <div class="lead-seg">Seus dados estão seguros e não são compartilhados com terceiros.</div>
+      <div class="lead-seg">Quem recebe e responde o seu pedido é a equipe da Dovex. Seus dados não são compartilhados com terceiros.</div>
     </form>
   </div>
 </section>
@@ -566,7 +566,7 @@ footer{background:#022B20;color:rgba(255,255,255,.66);padding:64px 0 28px}
     <p>Comece o teste de 14 dias ou agende uma demonstração com o nosso time.</p>
     <div class="hero-btns" style="margin-top:0">
       <a href="#contato" class="btn btn-cta">Agendar demonstração</a>
-      <a href="/app" class="btn btn-ghost">Começar 14 dias grátis</a>
+      <a href="#contato" class="btn btn-ghost" data-teste>Começar 14 dias grátis</a>
     </div>
   </div>
 </section>
@@ -577,13 +577,13 @@ footer{background:#022B20;color:rgba(255,255,255,.66);padding:64px 0 28px}
     <div class="ft">
       <div>
         <div class="logo"><svg><use href="#i-logo"/></svg>Klinov</div>
-        <p>Gestão para clínicas odontológicas. Agenda, prontuário, financeiro e comissões em uma só plataforma.</p>
+        <p>O sistema de gestão da Dovex para clínicas odontológicas. Agenda, prontuário, financeiro e comissões em uma só plataforma.</p>
       </div>
       <div><h4>Produto</h4><ul><li><a href="#funcionalidades">Funcionalidades</a></li><li><a href="#por-dentro">Por dentro</a></li><li><a href="#como-funciona">Como funciona</a></li><li><a href="#planos">Planos</a></li><li><a href="#faq">Dúvidas</a></li></ul></div>
-      <div><h4>Empresa</h4><ul><li><a href="#contato">Contato</a></li><li><a href="/politica-privacidade.html">Privacidade</a></li><li><a href="/termos-de-uso.html">Termos de uso</a></li></ul></div>
-      <div><h4>Conta</h4><ul><li><a href="/app">Acessar o sistema</a></li><li><a href="mailto:contato@klinov.com.br">contato@klinov.com.br</a></li></ul></div>
+      <div><h4>Empresa</h4><ul><li><a href="#contato">Contato</a></li><li><a href="https://app.dovex.com.br/politica-privacidade.html">Privacidade</a></li><li><a href="https://app.dovex.com.br/termos-de-uso.html">Termos de uso</a></li></ul></div>
+      <div><h4>Conta</h4><ul><li><a href="/app">Acessar o sistema</a></li><li><a href="mailto:contato@dovex.com.br">contato@dovex.com.br</a></li></ul></div>
     </div>
-    <div class="ft-b">© 2026 Klinov. Todos os direitos reservados.</div>
+    <div class="ft-b">© 2026 Dovex.IA. Klinov é um produto da <a href="https://dovex.com.br">Dovex</a>.</div>
   </div>
 </footer>
 
@@ -661,12 +661,16 @@ async function enviarLead(ev) {
     }
   } catch (e) {
     msg.className = 'lead-msg err'
-    msg.textContent = 'Erro de conexão. Tente novamente ou envie e-mail para contato@klinov.com.br'
+    msg.textContent = 'Erro de conexão. Tente novamente ou envie e-mail para contato@dovex.com.br'
   }
   btn.disabled = false
   btn.textContent = 'Solicitar demonstração'
   return false
 }
+
+document.querySelectorAll('[data-teste]').forEach(function (a) {
+  a.addEventListener('click', function () { var m = document.getElementById('f-msg'); if (m && !m.value) m.value = 'Quero começar o teste de 14 dias.' })
+})
 </script>
 
 </body>

@@ -105,7 +105,7 @@
         INT.map(function (x) { return '<div class="ct-item">' + ic(I.integracoes) + '<span><b>' + x[0] + '</b><small>' + x[1] + '</small></span>' + (admin() ? '<button type="button" class="btn btn-sm" data-cfg="' + x[2] + '">Configurar</button>' : '') + '</div>' }).join('') + '</div>'
     },
     suporte: function () {
-      return cabecalho('suporte') + '<p class="ct-txt">Fale com o suporte pelo WhatsApp ou veja os tutoriais do sistema.</p>' +
+      return cabecalho('suporte') + '<p class="ct-txt">Escreva para <b>contato@dovex.com.br</b> ou veja os tutoriais do sistema.</p>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ag-btn-novo" data-sup>Falar com o suporte</button><button type="button" class="btn" data-tut>Tutoriais em vídeo</button></div>'
     }
   }
